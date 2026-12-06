@@ -1430,9 +1430,10 @@ function imgFallback(img){
   const cur = img.getAttribute("src") || "";
   // 正在显示的是原图却没加载出来：可能是慢网/断网，也可能云端图被删了
   // 先退回缩略图保底显示；是否真的被删由 verifyFullCache 的 404 判定来清记录，避免网络抖动误删
-  if(full && cur.indexOf(full) === 0){
+  if(full && (cur.indexOf(full) === 0 || cur.indexOf("blob:") === 0)){
     img.dataset.retried = "";
     img.dataset.fellBack = "1";
+    img.dataset.blobFull = "";
     const thumb = getThumbnailUrl(full);
     img.dataset.src = thumb;
     img.src = thumb + (thumb.includes("?") ? "&" : "?") + "_r=" + Date.now();
@@ -1688,6 +1689,7 @@ function renderAllCards(){
   renderFootBadges();
   bindFootLongPress();
   applyNoteCollapse();
+  setTimeout(applyBlobFullToCards, 0);   // 本地存过的原图直接显示，不再走网络
 }
 
 // 备注超过 6 行自动折叠，可点击展开/收起
@@ -2226,6 +2228,7 @@ function forgetFullUrl(u){
   if(s.delete(u)) saveFullUrlSet(s);
   const meta = loadFullMeta();
   if(meta[u]){ delete meta[u]; saveFullMeta(meta); }
+  try{ fullImgDelete(u); }catch(e){}   // 本地存的原图文件一并删掉
 }
 
 /* 原图指纹：etag / 文件大小，用来判断云端同一路径的图是否已被换掉 */
@@ -2235,6 +2238,174 @@ function loadFullMeta(){
 }
 function saveFullMeta(o){
   try{ localStorage.setItem("loaded_full_meta", JSON.stringify(o)); }catch(e){}
+}
+
+/* ===== 原图本地 Blob 缓存（IndexedDB）=====
+   看过一次原图后把图片本身存到本地库，下次打开直接读本地，不用再从云端下（大图 1–7MB，很慢）。
+   只有登录页「清空」才整体删除；云端拉取/恢复、重新登录都不动它。 */
+const FULL_IDB_NAME = "jlt_full_imgs", FULL_IDB_STORE = "imgs";
+let _fullDbPromise = null;
+function fullImgDb(){
+  if(_fullDbPromise) return _fullDbPromise;
+  _fullDbPromise = new Promise((res, rej) => {
+    if(!("indexedDB" in window)) return rej(new Error("no indexDB"));
+    const req = indexedDB.open(FULL_IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if(!db.objectStoreNames.contains(FULL_IDB_STORE)) db.createObjectStore(FULL_IDB_STORE);
+    };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+  return _fullDbPromise;
+}
+const _fullBlobUrls = new Map();     // url -> 本地 objectURL（本会话内复用）
+let _fullBlobKeys = null;            // 本地库里已有的 url 清单
+async function fullImgPut(url, blob){
+  try{
+    const db = await fullImgDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(FULL_IDB_STORE, "readwrite");
+      tx.objectStore(FULL_IDB_STORE).put({ blob, ts: Date.now() }, url);
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error || new Error("put fail"));
+    });
+    if(_fullBlobKeys) _fullBlobKeys.add(url);
+    fullImgTrim();
+    return true;
+  }catch(e){ return false; }
+}
+/* 本地原图库限量：最多留 80 张，超了就删最旧的，避免占满手机空间 */
+const FULL_IDB_MAX = 80;
+let _fullTrimBusy = false;
+async function fullImgTrim(){
+  if(_fullTrimBusy) return;
+  const keys = await fullImgKeys();
+  if(keys.size <= FULL_IDB_MAX) return;
+  _fullTrimBusy = true;
+  try{
+    const db = await fullImgDb();
+    const all = await new Promise((res, rej) => {
+      const tx = db.transaction(FULL_IDB_STORE, "readonly");
+      const rq = tx.objectStore(FULL_IDB_STORE).openCursor();
+      const arr = [];
+      rq.onsuccess = () => {
+        const c = rq.result;
+        if(c){ arr.push({ key: c.key, ts: (c.value && c.value.ts) || 0 }); c.continue(); }
+        else res(arr);
+      };
+      rq.onerror = () => rej(rq.error);
+    });
+    all.sort((a, b) => a.ts - b.ts);
+    const extra = all.length - FULL_IDB_MAX;
+    for(let i = 0; i < extra; i++){ await fullImgDelete(all[i].key); }
+  }catch(e){}finally{ _fullTrimBusy = false; }
+}
+async function fullImgGetBlob(url){
+  try{
+    const db = await fullImgDb();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(FULL_IDB_STORE, "readonly");
+      const rq = tx.objectStore(FULL_IDB_STORE).get(url);
+      rq.onsuccess = () => res(rq.result && rq.result.blob ? rq.result.blob : null);
+      rq.onerror = () => rej(rq.error);
+    });
+  }catch(e){ return null; }
+}
+async function fullImgKeys(){
+  if(_fullBlobKeys) return _fullBlobKeys;
+  try{
+    const db = await fullImgDb();
+    const keys = await new Promise((res, rej) => {
+      const tx = db.transaction(FULL_IDB_STORE, "readonly");
+      const rq = tx.objectStore(FULL_IDB_STORE).getAllKeys();
+      rq.onsuccess = () => res(rq.result || []);
+      rq.onerror = () => rej(rq.error);
+    });
+    _fullBlobKeys = new Set(keys);
+  }catch(e){ _fullBlobKeys = new Set(); }
+  return _fullBlobKeys;
+}
+async function fullImgDelete(url){
+  _fullBlobUrls.delete(url);
+  if(_fullBlobKeys) _fullBlobKeys.delete(url);
+  try{
+    const db = await fullImgDb();
+    await new Promise((res) => {
+      const tx = db.transaction(FULL_IDB_STORE, "readwrite");
+      tx.objectStore(FULL_IDB_STORE).delete(url);
+      tx.oncomplete = res; tx.onerror = res;
+    });
+  }catch(e){}
+}
+async function fullImgClearAll(){
+  try{
+    _fullBlobUrls.forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
+    _fullBlobUrls.clear();
+    _fullBlobKeys = new Set();
+    const db = await fullImgDb();
+    await new Promise((res) => {
+      const tx = db.transaction(FULL_IDB_STORE, "readwrite");
+      tx.objectStore(FULL_IDB_STORE).clear();
+      tx.oncomplete = res; tx.onerror = res;
+    });
+  }catch(e){}
+}
+/* 拿这张原图的本地可显示地址：本地有就返回 blob: 地址，没有返回 "" */
+async function fullDisplayUrl(u, limit){
+  if(!u) return "";
+  if(_fullBlobUrls.has(u)) return _fullBlobUrls.get(u);
+  const keys = await fullImgKeys();
+  if(!keys.has(u)) return "";
+  const blob = await fullImgGetBlob(u);
+  if(!blob) { keys.delete(u); return ""; }
+  const ourl = URL.createObjectURL(blob);
+  _fullBlobUrls.set(u, ourl);
+  const cap = limit || 60;
+  while(_fullBlobUrls.size > cap){
+    const k = _fullBlobUrls.keys().next().value;
+    if(k === u) break;
+    try{ URL.revokeObjectURL(_fullBlobUrls.get(k)); }catch(e){}
+    _fullBlobUrls.delete(k);
+  }
+  return ourl;
+}
+/* 把原图下到本地库（已存在则跳过）；失败忽略，不影响显示 */
+async function cacheFullImage(u){
+  if(!u || !fullCacheCheckable(u)) return;
+  try{
+    const keys = await fullImgKeys();
+    if(keys.has(u)) return;
+    const r = await fetch(u, { cache: "force-cache" });
+    if(!r.ok) return;
+    const blob = await r.blob();
+    if(!blob || blob.size < 512) return;
+    await fullImgPut(u, blob);
+  }catch(e){}
+}
+/* 卡片封面：原图记录过的，本地有原图就直接换成原图（秒开）；没有则保持缩略图并后台把原图存下来 */
+let _blobApplyToken = 0;
+async function applyBlobFullToCards(){
+  const my = ++_blobApplyToken;
+  const list = [...document.querySelectorAll(".card-imgs img[data-full]")];
+  for(const img of list){
+    if(my !== _blobApplyToken) return;
+    const full = img.dataset.full;
+    if(!full) continue;
+    const cached = loadFullUrlSet().has(full);
+    if(!cached) continue;
+    if(img.dataset.blobFull === full) continue;
+    const local = await fullDisplayUrl(full);
+    if(my !== _blobApplyToken) return;
+    if(local){
+      img.dataset.blobFull = full;
+      img.dataset.src = full;
+      img.style.backgroundImage = "";
+      img.src = local;
+    }else{
+      cacheFullImage(full);   // 本地还没有：后台存一份，下次进站就秒开了
+    }
+  }
 }
 
 /* 卡片封面用哪张：这张图的原图本地缓存过 → 直接原图；没下过 → 缩略图 */
@@ -2288,7 +2459,9 @@ async function verifyFullCache(){
   return changed;
 }
 
+let _galleryToken = 0;
 function showGalleryImage(){
+  const my = ++_galleryToken;
   state.fullImageLoaded = false;
   const img = document.getElementById("galleryImg");
   const btn = document.getElementById("loadFullBtn");
@@ -2306,11 +2479,22 @@ function showGalleryImage(){
   img.dataset.full = cur || "";
   img.onerror = () => imgFallback(img);
   if(loadFullUrlSet().has(cur)){
-    // 这张原图之前已加载过（浏览器有缓存），直接显示原图
+    // 这张原图之前已加载过：本地存过就直接用本地（秒开），没存则先走网络再顺手存到本地
     state.fullImageLoaded = true;
     img.dataset.src = cur;
-    img.src = cur;
+    img.dataset.blobFull = "";
     btn.style.display = "none";
+    const local = _fullBlobUrls.get(cur);
+    if(local){
+      img.src = local;
+    }else{
+      img.src = cur;
+      fullDisplayUrl(cur).then(localUrl => {
+        if(my !== _galleryToken) return;
+        if(localUrl){ img.dataset.blobFull = cur; img.src = localUrl; }
+      }).catch(() => {});
+      cacheFullImage(cur);
+    }
   }else{
     // 先加载缩略图（几十KB，快）；点「查看原图」才按需加载原图，不影响缩略图速度
     img.src = thumb;
@@ -2325,10 +2509,18 @@ function loadFullRes(){
   btn.textContent = "原图加载中…";
   btn.disabled = true;
   img.onload = () => {
+    const cur = state.galleryImages[state.galleryIndex];
     state.fullImageLoaded = true;
-    rememberFullUrl(state.galleryImages[state.galleryIndex]);
+    rememberFullUrl(cur);
     btn.style.display = "none";
     btn.disabled = false;
+    cacheFullImage(cur);   // 存到本地库，下次打开直接秒开
+    // 卡片封面立刻跟着换成原图，不用等下次渲染
+    document.querySelectorAll('.card-imgs img[data-full]').forEach(im => {
+      if(im.dataset.full === cur){
+        im.dataset.src = cur; im.style.backgroundImage = ""; im.src = cur;
+      }
+    });
   };
   img.onerror = () => {
     btn.textContent = "查看原图（失败，重试）";
@@ -2338,10 +2530,45 @@ function loadFullRes(){
   img.src = state.galleryImages[state.galleryIndex];   // 原图较大，按需加载
 }
 // 刷新当前图片：真正去仓库检查 .thumb/ 缩略图是否存在；不存在就从原图重新生成并上传，再显示
+/* 刷新当前图片：真正去仓库检查 .thumb/ 缩略图是否存在；不存在就从原图重新生成并上传。
+   注意：这里是「刷新缩略图」，不是「退出原图状态」。之前已经看过原图的，刷新完仍然显示原图，
+   不能因为点了一下刷新就退回缩略图。 */
+function __galleryApplyAfterRefresh(thumbUrl, fullUrl, wasFull){
+  const img = document.getElementById("galleryImg");
+  const btn = document.getElementById("loadFullBtn");
+  img.dataset.full = fullUrl || "";
+  img.onerror = () => imgFallback(img);
+  if(wasFull && fullUrl){
+    state.fullImageLoaded = true;
+    btn.style.display = "none";
+    btn.disabled = false;
+    img.dataset.blobFull = "";
+    const local = _fullBlobUrls.get(fullUrl);
+    if(local){
+      img.dataset.src = fullUrl;
+      img.src = local;
+    }else{
+      img.dataset.src = fullUrl;
+      img.src = fullUrl + (fullUrl.includes("?") ? "&" : "?") + "_rf=" + Date.now();
+      cacheFullImage(fullUrl);
+    }
+    return;
+  }
+  state.fullImageLoaded = false;
+  btn.textContent = "查看原图";
+  btn.disabled = false;
+  btn.style.display = "inline-block";
+  img.dataset.src = thumbUrl;
+  img.dataset.blobFull = "";
+  img.src = thumbUrl;
+}
+
 async function refreshGalleryImage(){
   const img = document.getElementById("galleryImg");
   const btn = document.getElementById("loadFullBtn");
   const cur = state.galleryImages[state.galleryIndex];
+  const wasFull = !!(state.fullImageLoaded || (cur && loadFullUrlSet().has(cur)));   // 刷新前是不是原图状态
+  const my = ++_galleryToken;
   state.fullImageLoaded = false;
   btn.textContent = "查看原图";
   btn.disabled = false;
@@ -2354,14 +2581,12 @@ async function refreshGalleryImage(){
   let thumbToShow = thumbCdn + (thumbCdn.includes("?") ? "&" : "?") + "_r=" + Date.now();
 
   try{
-    // 1) 先 HEAD/GET 检查仓库里 .thumb/ 是否已存在
+    // 1) 先检查仓库里 .thumb/ 是否已存在
     const r = await fetch(thumbCdn + "?check=" + Date.now(), { method: "GET", cache: "no-store" });
+    if(my !== _galleryToken) return;
     if(r.ok){
-      // 已存在，直接刷
       img.dataset.retried = ""; img.dataset.fellBack = "";
-      img.dataset.src = thumbCdn; img.dataset.full = cur;
-      img.onerror = () => imgFallback(img);
-      img.src = thumbToShow;
+      __galleryApplyAfterRefresh(thumbToShow, cur, wasFull);
       return;
     }
     // 2) 不存在：从原图 canvas 重新生成缩略图并上传
@@ -2395,17 +2620,14 @@ async function refreshGalleryImage(){
       headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders()),
       body: JSON.stringify({ message: "重建缩略图: " + thumbPath, content: thumbB64, branch: GH.branch })
     });
-    // 3) 成功，显示新缩略图
+    if(my !== _galleryToken) return;
     img.dataset.retried = ""; img.dataset.fellBack = "";
-    img.dataset.src = thumbCdn; img.dataset.full = cur;
-    img.onerror = () => imgFallback(img);
-    img.src = thumbCdn + "?v=" + Date.now();
+    __galleryApplyAfterRefresh(thumbCdn + "?v=" + Date.now(), cur, wasFull);
   }catch(e){
-    // 失败：回退原图
+    if(my !== _galleryToken) return;
+    // 失败：能显示原图就直接显示原图（本来就在原图状态的，这里也保持原图）
     img.dataset.retried = ""; img.dataset.fellBack = "1";
-    img.dataset.src = thumbCdn; img.dataset.full = cur;
-    img.onerror = () => { img.onerror = null; img.src = IMG_PLACEHOLDER; };
-    img.src = cur;
+    __galleryApplyAfterRefresh(thumbCdn, cur, true);
     setTimeout(() => alert("缩略图重建失败：" + e.message + "，已直接显示原图"), 300);
   }
 }
@@ -6500,6 +6722,7 @@ function clearLocalCache(){
   if("caches" in window){
     caches.keys().then(keys => keys.forEach(key => caches.delete(key)));
   }
+  fullImgClearAll();   // 本地存的原图一起清掉
   document.getElementById("pageTitle").textContent = getPageTitle();
   renderAllCards();
 }
@@ -6514,6 +6737,7 @@ function confirmClearCache(){
   if("caches" in window){
     caches.keys().then(keys => keys.forEach(key => caches.delete(key)));
   }
+  fullImgClearAll();                                  // 本地存的原图全部清掉
   localStorage.setItem("jlt_mode", "cleared");      // 持久化：以后打开网址都进入清理缓存模式
   sessionStorage.setItem("auth_granted", "0");
   sessionStorage.setItem("view_mode", "view");
