@@ -1614,6 +1614,78 @@ function refreshFilterOptions(){
   locSel.value = oldLoc;
 }
 
+/* ===== 卡片封面加载调度 =====
+   手机带宽有限：只有真正进入视口（前后多 300px）的图才去请求；
+   离屏幕中心最近的先加载，用户点开的那张插到队首；
+   先请求缩略图（20~30KB），实在没有缩略图才一张一张回落原图。 */
+const IMG_CONCURRENCY = 4;
+const _cardImgJobs = new Map();     // img -> {url, prio, seq}
+let _imgRunning = 0, _imgSeq = 0;
+function _distToCenter(el){
+  const r = el.getBoundingClientRect();
+  const c = (window.innerHeight || 800) / 2;
+  return Math.abs((r.top + r.bottom) / 2 - c);
+}
+function enqueueCardImg(img, prio){
+  if(!img || !img.dataset || !img.dataset.thumb) return;
+  if(img.getAttribute("src") || img.dataset.done || img.dataset.failed) return;
+  _cardImgJobs.set(img, { url: img.dataset.thumb, prio: (prio === undefined ? _distToCenter(img) : prio), seq: ++_imgSeq });
+  pumpCardImgs();
+}
+function pumpCardImgs(){
+  while(_imgRunning < IMG_CONCURRENCY && _cardImgJobs.size){
+    let bestImg = null, best = null;
+    _cardImgJobs.forEach((j, im) => {
+      if(!best || j.prio < best.prio || (j.prio === best.prio && j.seq < best.seq)){ best = j; bestImg = im; }
+    });
+    if(!bestImg) return;
+    _cardImgJobs.delete(bestImg);
+    _imgRunning++;
+    loadOneCardImg(bestImg, best.url);
+  }
+}
+function loadOneCardImg(img, url){
+  let settled = false;
+  const finish = () => { if(settled) return false; settled = true; _imgRunning--; setTimeout(pumpCardImgs, 0); return true; };
+  img.onload = () => { img.dataset.done = "1"; finish(); };
+  img.onerror = () => {
+    // 没有缩略图：转去加载原图，但串行来，绝不让几张大图同时拖
+    const full = img.dataset.full;
+    if(full && url !== full){
+      img.onerror = () => { img.dataset.failed = "1"; finish(); };
+      img.onload = () => { img.dataset.done = "1"; finish(); };
+      img.src = full;
+      return;
+    }
+    img.dataset.failed = "1"; finish();
+  };
+  img.src = url;
+  // 兜底：万一 load/error 都没来，20 秒后释放并发名额
+  setTimeout(() => { if(!settled) finish(); }, 20000);
+}
+let _cardImgObserver = null;
+function observeCardImgs(){
+  const list = [...document.querySelectorAll(".card-imgs img[data-thumb]")];
+  if(!list.length) return;
+  if(!("IntersectionObserver" in window)){ list.forEach(im => enqueueCardImg(im, 0)); return; }
+  if(!_cardImgObserver){
+    _cardImgObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if(!e.isIntersecting) return;
+        enqueueCardImg(e.target, _distToCenter(e.target));
+        _cardImgObserver.unobserve(e.target);
+      });
+    }, { root: null, rootMargin: "300px 0px 300px 0px", threshold: 0.01 });
+  }
+  list.forEach(im => _cardImgObserver.observe(im));
+}
+/* 用户点开某张：这张和同卡的其它图立刻插到队首 */
+function prioritizeCardImgs(imgEl){
+  const wrap = imgEl && imgEl.closest && imgEl.closest(".card-imgs");
+  if(!wrap) return;
+  const ims = [...wrap.querySelectorAll("img[data-thumb]")];
+  ims.forEach((im, i) => enqueueCardImg(im, -1000 + i));
+}
 function renderAllCards(){
   const wrap = document.getElementById("timelineWrap");
   const pathNode = document.getElementById("timelinePath");
@@ -1667,7 +1739,7 @@ function renderAllCards(){
         ${checkbox}
         <div class="date" onclick="${viewMode === "view" ? `openComboView('${card.id}')` : `openComboEdit('${card.id}')`}">${makeCardLabel(card.date, card.locs)}</div>
         <div class="card-imgs" data-imgs='${JSON.stringify(card.imgs)}'>
-          <img loading="lazy" decoding="async" src="${escapeHtml(coverSrc)}" data-src="${escapeHtml(coverSrc)}" data-full="${escapeHtml(coverFull)}"${coverStyle} onerror="imgFallback(this)" onclick="openGallery(this)" alt="${card.locs.join(',')}">
+          <img loading="eager" decoding="async" data-thumb="${escapeHtml(coverThumb)}" data-full="${escapeHtml(coverFull)}"${coverStyle} onclick="openGallery(this)" alt="${card.locs.join(',')}">
         </div>
         <div class="card-note">
           <p class="desc" ${viewMode === "view" ? "" : `onclick="openNote(this)"`}>${linkifyNote(card.note)}</p>
@@ -1686,7 +1758,7 @@ function renderAllCards(){
   renderFootBadges();
   bindFootLongPress();
   applyNoteCollapse();
-  setTimeout(applyBlobFullToCards, 0);   // 本地存过的原图直接显示，不再走网络
+  observeCardImgs();   // 进入视口才去加载，先缩略图，屏幕中心的优先
 }
 
 // 备注超过 6 行自动折叠，可点击展开/收起
@@ -1946,6 +2018,7 @@ function updateGalleryPageInfo(){
 }
 
 function openGallery(imgEl){
+  prioritizeCardImgs(imgEl);      // 点哪张，哪张先加载
   const imgWrap = imgEl.closest(".card-imgs");
   state.activeCardDom = imgEl.closest(".timeline-item");
   state.galleryImages = JSON.parse(imgWrap.dataset.imgs);
@@ -2269,46 +2342,45 @@ async function fullImgPut(url, blob){
       tx.onerror = () => rej(tx.error || new Error("put fail"));
     });
     if(_fullBlobKeys) _fullBlobKeys.add(url);
+    _touchFullOrder(url);
     fullImgTrim();
     return true;
   }catch(e){ return false; }
 }
 /* 本地原图库限量：最多留 80 张，超了就删最旧的，避免占满手机空间 */
-const FULL_IDB_MAX = 80;
+const FULL_IDB_MAX = 8;   // 手机内存有限：只留最近看过的几张，别囤几十张 4~10MB 的大图
 let _fullTrimBusy = false;
+/* 清理本地原图库：只按「记录顺序」删 key，绝不把 blob 读出来。
+   以前这里用 cursor 读整条记录取值来排序，等于把上百 MB 大图全拉进内存，
+   手机上一进页面就卡死几十秒——这正是「过一阵再打开就特别慢」的原因。 */
+const FULL_ORDER_KEY = "jlt_full_order";
+function _fullOrder(){ try{ return JSON.parse(localStorage.getItem(FULL_ORDER_KEY) || "[]"); }catch(e){ return []; } }
+function _setFullOrder(list){ try{ localStorage.setItem(FULL_ORDER_KEY, JSON.stringify(list.slice(-FULL_IDB_MAX * 2))); }catch(e){} }
+function _touchFullOrder(url){
+  const list = _fullOrder().filter(u => u !== url);
+  list.push(url);
+  _setFullOrder(list);
+}
 async function fullImgTrim(){
   if(_fullTrimBusy) return;
   const keys = await fullImgKeys();
   if(keys.size <= FULL_IDB_MAX) return;
   _fullTrimBusy = true;
   try{
-    const db = await fullImgDb();
-    const all = await new Promise((res, rej) => {
-      const tx = db.transaction(FULL_IDB_STORE, "readonly");
-      const rq = tx.objectStore(FULL_IDB_STORE).openCursor();
-      const arr = [];
-      rq.onsuccess = () => {
-        const c = rq.result;
-        if(c){ arr.push({ key: c.key, ts: (c.value && c.value.ts) || 0 }); c.continue(); }
-        else res(arr);
-      };
-      rq.onerror = () => rej(rq.error);
-    });
-    all.sort((a, b) => a.ts - b.ts);
-    const extra = all.length - FULL_IDB_MAX;
-    for(let i = 0; i < extra; i++){ await fullImgDelete(all[i].key); }
+    let order = _fullOrder().filter(u => keys.has(u));   // 只保留还存在的
+    const keep = order.slice(-FULL_IDB_MAX);
+    const drop = new Set([...keys].filter(u => keep.indexOf(u) === -1));
+    if(drop.size){
+      const db = await fullImgDb();
+      await new Promise((res) => {
+        const tx = db.transaction(FULL_IDB_STORE, "readwrite");
+        const st = tx.objectStore(FULL_IDB_STORE);
+        drop.forEach(u => { st.delete(u); if(_fullBlobKeys) _fullBlobKeys.delete(u); });
+        tx.oncomplete = res; tx.onerror = res;
+      });
+    }
+    _setFullOrder(keep);
   }catch(e){}finally{ _fullTrimBusy = false; }
-}
-async function fullImgGetBlob(url){
-  try{
-    const db = await fullImgDb();
-    return await new Promise((res, rej) => {
-      const tx = db.transaction(FULL_IDB_STORE, "readonly");
-      const rq = tx.objectStore(FULL_IDB_STORE).get(url);
-      rq.onsuccess = () => res(rq.result && rq.result.blob ? rq.result.blob : null);
-      rq.onerror = () => rej(rq.error);
-    });
-  }catch(e){ return null; }
 }
 async function fullImgKeys(){
   if(_fullBlobKeys) return _fullBlobKeys;
@@ -2327,6 +2399,7 @@ async function fullImgKeys(){
 async function fullImgDelete(url){
   _fullBlobUrls.delete(url);
   if(_fullBlobKeys) _fullBlobKeys.delete(url);
+  try{ _setFullOrder(_fullOrder().filter(u => u !== url)); }catch(e){}
   try{
     const db = await fullImgDb();
     await new Promise((res) => {
@@ -2341,6 +2414,7 @@ async function fullImgClearAll(){
     _fullBlobUrls.forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
     _fullBlobUrls.clear();
     _fullBlobKeys = new Set();
+    try{ localStorage.removeItem(FULL_ORDER_KEY); }catch(e){}
     const db = await fullImgDb();
     await new Promise((res) => {
       const tx = db.transaction(FULL_IDB_STORE, "readwrite");
@@ -2359,7 +2433,7 @@ async function fullDisplayUrl(u, limit){
   if(!blob) { keys.delete(u); return ""; }
   const ourl = URL.createObjectURL(blob);
   _fullBlobUrls.set(u, ourl);
-  const cap = limit || 60;
+  const cap = limit || 4;   // 只留最近 4 张原图的内存副本，手机内存有限
   while(_fullBlobUrls.size > cap){
     const k = _fullBlobUrls.keys().next().value;
     if(k === u) break;
@@ -2419,7 +2493,6 @@ function pumpSilentQueue(){
     _silentRunning--;
     if(ac && _silentAbort === ac) _silentAbort = null;
     if(u && _silentTarget === u){
-      applyBlobFullToCards();     // 卡片：本地有了才换成原图
       refreshGalleryFromBlob(u);  // 灯箱：正显示这张就悄悄换成原图
     }
   }).catch(() => {
@@ -2625,7 +2698,6 @@ function loadFullRes(){
     img.src = src;
     cacheFullImage(cur).then(() => {
       refreshGalleryFromBlob(cur);
-      applyBlobFullToCards();
     });
   };
   const local = _fullBlobUrls.get(cur);
@@ -8060,7 +8132,9 @@ function bindGalleryKeys(){
 /* 离线缓存：Service Worker（页面永远取最新，图片走缓存，没网也能看） */
 function registerSW(){
   if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=5").then(reg => {
+      try{ reg.update(); }catch(e){}   // 立刻拉新 sw，别让旧缓存挡着
+    }).catch(() => {});
   }
 }
 function init(){
