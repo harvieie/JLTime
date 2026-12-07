@@ -1958,6 +1958,7 @@ function openGallery(imgEl){
   setTimeout(() => { if(Math.random() < 0.3) launchFireworks(innerWidth / 2, innerHeight * 0.45, 26); }, 350);
 }
 function closeGallery(){
+  try{ cancelSilentFull(); }catch(e){}     // 关掉灯箱就别在后台拖着大图了
   document.getElementById("lightbox").style.display = "none";
   // 若拼图视图还开着，关闭灯箱后回到拼图（保持锁定滚动）；否则恢复页面滚动
   const mosaicOpen = document.getElementById("mosaicModal").style.display === "flex";
@@ -2368,50 +2369,64 @@ async function fullDisplayUrl(u, limit){
   return ourl;
 }
 /* 把原图下到本地库（已存在则跳过）；失败忽略，不影响显示 */
-async function cacheFullImage(u){
-  if(!u || !fullCacheCheckable(u)) return;
+async function cacheFullImage(u, signal){
+  if(!u || !fullCacheCheckable(u)) return false;
   try{
     const keys = await fullImgKeys();
-    if(keys.has(u)) return;
-    const r = await fetch(u, { cache: "force-cache" });
-    if(!r.ok) return;
+    if(keys.has(u)) return true;
+    const r = await fetch(u, { cache: "force-cache", signal });
+    if(!r.ok) return false;
     const blob = await r.blob();
-    if(!blob || blob.size < 512) return;
+    if(!blob || blob.size < 512) return false;
+    if(signal && signal.aborted) return false;
     await fullImgPut(u, blob);
-  }catch(e){}
+    return true;
+  }catch(e){ return false; }
 }
 /* ===== 原图静默加载 =====
    规则：任何地方都先把缩略图亮出来，原图只在后台悄悄下（本地已有则直接换）。
    原图下好之前，屏幕上永远有缩略图，不会空白、不会转圈。 */
 let _suppressFullSet = new Set();   // 点过「刷新」的那些图：先显示缩略图，不再自动切回原图
-let _silentQueue = [];
+let _silentTarget = "";             // 唯一允许在后台下载的原图：灯箱当前这张
 const _silentLoading = new Set();
 let _silentRunning = 0;
-const SILENT_CONCURRENCY = 2;
+const SILENT_CONCURRENCY = 1;
+let _silentAbort = null;            // 切图/关灯箱时中断上一张的大图下载，别让它继续占带宽
 function queueSilentFull(u){
   if(!u || !fullCacheCheckable(u)) return;
-  if(_fullBlobUrls.has(u) || _silentLoading.has(u) || _silentQueue.indexOf(u) !== -1) return;
-  _silentQueue.push(u);
+  if(_fullBlobUrls.has(u) || _silentLoading.has(u)) return;
+  if(_silentTarget !== u){          // 换目标：作废上一张的下载
+    _silentTarget = u;
+    if(_silentAbort){ try{ _silentAbort.abort(); }catch(e){} _silentAbort = null; }
+  }
   pumpSilentQueue();
 }
+/* 切换图片 / 关闭灯箱时调用 */
+function cancelSilentFull(){
+  _silentTarget = "";
+  if(_silentAbort){ try{ _silentAbort.abort(); }catch(e){} _silentAbort = null; }
+}
 function pumpSilentQueue(){
-  while(_silentRunning < SILENT_CONCURRENCY && _silentQueue.length){
-    const u = _silentQueue.shift();
-    if(_silentLoading.has(u)) continue;
-    _silentRunning++;
-    _silentLoading.add(u);
-    cacheFullImage(u).then(() => {
-      _silentLoading.delete(u);
-      _silentRunning--;
-      applyBlobFullToCards();      // 卡片：本地有了就换成本地原图
-      refreshGalleryFromBlob(u);   // 灯箱：正显示这张就悄悄换成原图
-      pumpSilentQueue();
-    }).catch(() => {
-      _silentLoading.delete(u);
-      _silentRunning--;
-      pumpSilentQueue();
-    });
-  }
+  if(_silentRunning >= SILENT_CONCURRENCY) return;
+  const u = _silentTarget;
+  if(!u || _silentLoading.has(u) || _fullBlobUrls.has(u)) return;
+  _silentRunning++;
+  _silentLoading.add(u);
+  const ac = ("AbortController" in window) ? new AbortController() : null;
+  _silentAbort = ac;
+  cacheFullImage(u, ac ? ac.signal : undefined).then(() => {
+    _silentLoading.delete(u);
+    _silentRunning--;
+    if(ac && _silentAbort === ac) _silentAbort = null;
+    if(u && _silentTarget === u){
+      applyBlobFullToCards();     // 卡片：本地有了才换成原图
+      refreshGalleryFromBlob(u);  // 灯箱：正显示这张就悄悄换成原图
+    }
+  }).catch(() => {
+    _silentLoading.delete(u);
+    _silentRunning--;
+    if(ac && _silentAbort === ac) _silentAbort = null;
+  });
 }
 /* 灯箱正显示 u 时，本地原图已就绪 → 悄悄换上去（先把图预加载好再替换，避免中途空白） */
 function refreshGalleryFromBlob(u){
@@ -2446,26 +2461,27 @@ function swapGalleryToFull(src, u){
   pre.src = src;
 }
 
-/* 卡片封面：原图记录过的，本地有原图就直接换成原图（秒开）；没有则保持缩略图并后台把原图存下来 */
+/* 卡片封面：只有手机本地已存过原图的才换成原图（读本地 blob，秒开不联网）。
+   本地没有的一律保持缩略图，绝不在后台偷偷下大图——那会把带宽吃干净，缩略图都出不来。 */
 let _blobApplyToken = 0;
 async function applyBlobFullToCards(){
   const my = ++_blobApplyToken;
   const list = [...document.querySelectorAll(".card-imgs img[data-full]")];
+  let keys;
+  try{ keys = await fullImgKeys(); }catch(e){ return; }   // 索引只读一次，别每张都查
+  if(my !== _blobApplyToken) return;
   for(const img of list){
     if(my !== _blobApplyToken) return;
     const full = img.dataset.full;
-    if(!full) continue;
-    if(img.dataset.blobFull === full) continue;
-    const local = await fullDisplayUrl(full);   // 先找本地库：有就秒换原图
+    if(!full || img.dataset.blobFull === full) continue;
+    if(!keys.has(full)) continue;                           // 本地没存过：就一直用缩略图
+    const local = await fullDisplayUrl(full);
     if(my !== _blobApplyToken) return;
-    if(local){
-      img.dataset.blobFull = full;
-      img.dataset.src = full;
-      img.style.backgroundImage = "";
-      img.src = local;
-    }else{
-      queueSilentFull(full);   // 本地没有：保持缩略图，后台静默把原图下下来
-    }
+    if(!local) continue;
+    img.dataset.blobFull = full;
+    img.dataset.src = full;
+    img.style.backgroundImage = "";
+    img.src = local;
   }
 }
 
@@ -2484,9 +2500,23 @@ function fullCacheCheckable(u){
 /* 静默校验本地原图是否还和云端一致：404/被删 → 清掉记录；etag/大小变了 → 也清掉
    网络异常一律不动本地记录。返回被清掉的条数。 */
 let _verifyingFull = false;
+let _verifyScheduled = false;
+/* 慢网络下这几个 HEAD 请求一扎堆，缩略图就排不上队：延后到页面空闲再验，一次只验一小撮。 */
+function scheduleVerifyFullCache(){
+  if(_verifyScheduled) return;
+  _verifyScheduled = true;
+  const run = () => { try{ verifyFullCache().catch(() => {}); }catch(e){} };
+  setTimeout(() => {
+    if(document.visibilityState === "hidden"){ _verifyScheduled = false; return; }
+    if("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 4000 });
+    else run();
+  }, 15000);
+}
 async function verifyFullCache(){
   if(_verifyingFull) return 0;
-  const urls = [...loadFullUrlSet()].filter(fullCacheCheckable);
+  // 只验最近的一小批（最多 20 条），不是把历史全部翻出来查一遍
+  const all = [...loadFullUrlSet()].filter(fullCacheCheckable);
+  const urls = all.slice(-20).reverse();
   if(!urls.length) return 0;
   _verifyingFull = true;
   let changed = 0;
@@ -2511,9 +2541,10 @@ async function verifyFullCache(){
       if(rec.miss >= 2){ forgetFullUrl(u); changed++; }
     }catch(e){ /* 断网/超时：保留本地原图 */ }
   };
-  // 并发 4 慢慢过，避免一次性打爆
-  for(let i = 0; i < urls.length; i += 4){
-    await Promise.all(urls.slice(i, i + 4).map(one));
+  // 一次 2 个、每批间隔 1.2 秒，把网络留给缩略图
+  for(let i = 0; i < urls.length; i += 2){
+    await Promise.all(urls.slice(i, i + 2).map(one));
+    if(i + 2 < urls.length) await new Promise(r => setTimeout(r, 1200));
   }
   _verifyingFull = false;
   if(changed){ try{ renderAllCards(); }catch(e){} }
@@ -2525,6 +2556,7 @@ let _galleryToken = 0;
    没点过「查看原图」的、以及本地还没存过的，都走这条路径，绝不会卡住等大图。 */
 function showGalleryImage(){
   const my = ++_galleryToken;
+  cancelSilentFull();          // 切图先掐掉上一张还在跑的大图下载，别占着带宽
   state.fullImageLoaded = false;
   state.fullRequested = false;
   const img = document.getElementById("galleryImg");
@@ -2554,6 +2586,25 @@ function showGalleryImage(){
     }).catch(() => {});
   }
   updateGalleryPageInfo();
+  preloadNeighborThumbs();   // 顺手把前后两张的缩略图（几十KB）先拉下来，切图不用等
+}
+/* 预取灯箱里前后各一张缩略图：都很小，切「上一张/下一张」时不再空白等待 */
+let _neighborPreloaded = new Set();
+function preloadNeighborThumbs(){
+  const list = state.galleryImages || [];
+  if(list.length < 2) return;
+  const i = state.galleryIndex;
+  [i + 1, i - 1].forEach(j => {
+    const idx = (j + list.length) % list.length;
+    const u = list[idx];
+    if(!u) return;
+    const t = getThumbnailUrl(u);
+    if(!t || _neighborPreloaded.has(t)) return;
+    _neighborPreloaded.add(t);
+    const im = new Image();
+    im.decoding = "async";
+    im.src = t;
+  });
 }
 function loadFullRes(){
   const btn = document.getElementById("loadFullBtn");
@@ -2639,7 +2690,7 @@ async function refreshGalleryImage(){
 
   try{
     // 1) 先检查仓库里 .thumb/ 是否已存在
-    const r = await fetch(thumbCdn + "?check=" + Date.now(), { method: "GET", cache: "no-store" });
+    const r = await fetch(thumbCdn + "?check=" + Date.now(), { method: "HEAD", cache: "no-store" });
     if(my !== _galleryToken) return;
     if(r.ok){
       img.dataset.retried = ""; img.dataset.fellBack = "";
@@ -6883,7 +6934,7 @@ async function cloudPullAfterClear(){
   }finally{
     setTimeout(()=>showCloudLoading(false), 400);
     // 拉完顺带核对一次：本地缓存过的原图在云端是否还在、有没有被换成别的图（不匹配就清掉本地记录）
-    setTimeout(() => { verifyFullCache().catch(() => {}); }, 2500);
+    scheduleVerifyFullCache();
   }
 }
 
@@ -8066,7 +8117,7 @@ function init(){
   startSurprises();
   checkAnniToday();
   // 打开页面静默核对一次本地原图缓存（只影响「用原图还是缩略图」，不弹任何提示）
-  setTimeout(() => { if(isAuthGranted()) verifyFullCache().catch(() => {}); }, 2000);
+  if(isAuthGranted()) scheduleVerifyFullCache();
 }
 if(document.readyState === "loading"){
   document.addEventListener("DOMContentLoaded", init);
