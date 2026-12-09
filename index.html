@@ -1646,10 +1646,20 @@ function pumpCardImgs(){
 }
 function loadOneCardImg(img, url){
   let settled = false;
-  const finish = () => { if(settled) return false; settled = true; _imgRunning--; setTimeout(pumpCardImgs, 0); return true; };
-  img.onload = () => { img.dataset.done = "1"; finish(); };
+  const finish = () => {
+    if(settled) return false;
+    settled = true; _imgRunning--;
+    setTimeout(pumpCardImgs, 0);
+    maybeIdleOriginals();     // 缩略图都排完了，空闲时再考虑把看过的原图补上
+    return true;
+  };
+  img.onload = () => {
+    img.dataset.done = "1";
+    if(url === img.dataset.thumb) img.dataset.thumbDone = "1";
+    finish();
+  };
   img.onerror = () => {
-    // 没有缩略图：转去加载原图，但串行来，绝不让几张大图同时拖
+    // 没有缩略图：转去加载原图（这张是唯一能看的，必须加载）
     const full = img.dataset.full;
     if(full && url !== full){
       img.onerror = () => { img.dataset.failed = "1"; finish(); };
@@ -1663,6 +1673,55 @@ function loadOneCardImg(img, url){
   // 兜底：万一 load/error 都没来，20 秒后释放并发名额
   setTimeout(() => { if(!settled) finish(); }, 20000);
 }
+/* ===== 空闲期把「看过的原图」显示到主页卡片上 =====
+   顺序严格是：先把要看的那几张缩略图加载完 → 再在浏览器空闲时，
+   一张一张从本地库（不发请求）读出来换到卡片上，显示成缩略尺寸的原图。
+   只要还有缩略图在排队，这里立刻让路，绝不影响看图流畅度。 */
+let _idleBlobBusy = false, _idleBlobTimer = 0;
+function maybeIdleOriginals(){
+  if(_idleBlobTimer) return;
+  if(_cardImgJobs.size > 0 || _imgRunning > 0) return;   // 缩略图还没排完，别抢
+  _idleBlobTimer = setTimeout(() => {
+    _idleBlobTimer = 0;
+    if("requestIdleCallback" in window) requestIdleCallback(() => idleApplyCachedOriginals(), { timeout: 2500 });
+    else idleApplyCachedOriginals();
+  }, 700);
+}
+async function idleApplyCachedOriginals(){
+  if(_idleBlobBusy) return;
+  if(_cardImgJobs.size > 0 || _imgRunning > 0) return;   // 有缩略图要加载就先停手
+  _idleBlobBusy = true;
+  try{
+    let keys;
+    try{ keys = await fullImgKeys(); }catch(e){ return; }
+    if(!keys || !keys.size) return;
+    const vh = window.innerHeight || 800;
+    const list = [...document.querySelectorAll(".card-imgs img[data-full]")].filter(im => {
+      const f = im.dataset.full;
+      if(!f || !keys.has(f)) return false;
+      if(im.dataset.blobFull === f) return false;
+      if(im.dataset.failed === "1") return false;
+      if(im.dataset.thumbDone !== "1") return false;      // 缩略图还没出来，先不动它
+      const r = im.getBoundingClientRect();
+      return r.bottom > -400 && r.top < vh + 400;         // 只处理视野附近
+    });
+    for(const im of list){
+      if(_cardImgJobs.size > 0 || _imgRunning > 0) break; // 缩略图来了，马上让路
+      const uuid = im.dataset.full;
+      const local = await fullDisplayUrl(uuid);           // 只读本地库，不联网
+      if(!local) continue;
+      im.dataset.blobFull = uuid;
+      im.src = local;                                     // 显示原图（按卡片尺寸缩放）
+      await new Promise(r => setTimeout(r, 260));         // 一张一张来，别让主线程卡顿
+    }
+  }catch(e){}finally{ _idleBlobBusy = false; }
+}
+/* 滚动时新露出来的卡片，也补上本地原图 */
+let _scrollIdleTimer = 0;
+window.addEventListener("scroll", () => {
+  if(_scrollIdleTimer) return;
+  _scrollIdleTimer = setTimeout(() => { _scrollIdleTimer = 0; maybeIdleOriginals(); }, 600);
+}, { passive: true });
 let _cardImgObserver = null;
 function observeCardImgs(){
   const list = [...document.querySelectorAll(".card-imgs img[data-thumb]")];
@@ -1759,6 +1818,7 @@ function renderAllCards(){
   bindFootLongPress();
   applyNoteCollapse();
   observeCardImgs();   // 进入视口才去加载，先缩略图，屏幕中心的优先
+  maybeIdleOriginals();
 }
 
 // 备注超过 6 行自动折叠，可点击展开/收起
@@ -2032,6 +2092,7 @@ function openGallery(imgEl){
 }
 function closeGallery(){
   try{ cancelSilentFull(); }catch(e){}     // 关掉灯箱就别在后台拖着大图了
+  if(_manualFullAbort){ try{ _manualFullAbort.abort(); }catch(e){} _manualFullAbort = null; }
   document.getElementById("lightbox").style.display = "none";
   // 若拼图视图还开着，关闭灯箱后回到拼图（保持锁定滚动）；否则恢复页面滚动
   const mosaicOpen = document.getElementById("mosaicModal").style.display === "flex";
@@ -2464,6 +2525,21 @@ async function fullDisplayUrl(u, limit){
   return ourl;
 }
 /* 把原图下到本地库（已存在则跳过）；失败忽略，不影响显示 */
+/* 同一张原图只允许有一个下载在跑：手动点「查看原图」和后台静默队列共用它，
+   否则两路各下一遍 4~10MB，互相抢带宽，谁都下不完。 */
+const _fullInflight = new Map();   // url -> Promise<Blob|null>
+function fetchFullBlob(u, signal){
+  if(_fullInflight.has(u)) return _fullInflight.get(u);
+  const pr = (async () => {
+    const r = await fetch(u, { cache: "force-cache", signal });
+    if(!r.ok) return null;
+    const b = await r.blob();
+    if(!b || b.size < 512) return null;
+    return b;
+  })().catch(() => null).then(b => { _fullInflight.delete(u); return b; });
+  _fullInflight.set(u, pr);
+  return pr;
+}
 async function cacheFullImage(u, signal){
   if(!u || !fullCacheCheckable(u)) return false;
   try{
@@ -2490,6 +2566,7 @@ let _silentAbort = null;            // 切图/关灯箱时中断上一张的大�
 function queueSilentFull(u){
   if(!u || !fullCacheCheckable(u)) return;
   if(_fullBlobUrls.has(u) || _silentLoading.has(u)) return;
+  if(_fullInflight.has(u)) return;   // 已经在下了（比如手动点了查看原图），别再起一路
   if(_silentTarget !== u){          // 换目标：作废上一张的下载
     _silentTarget = u;
     if(_silentAbort){ try{ _silentAbort.abort(); }catch(e){} _silentAbort = null; }
@@ -2555,29 +2632,9 @@ function swapGalleryToFull(src, u){
   pre.src = src;
 }
 
-/* 卡片封面：只有手机本地已存过原图的才换成原图（读本地 blob，秒开不联网）。
-   本地没有的一律保持缩略图，绝不在后台偷偷下大图——那会把带宽吃干净，缩略图都出不来。 */
+/* 兼容旧调用：现在改由 idleApplyCachedOriginals 在空闲时处理 */
 let _blobApplyToken = 0;
-async function applyBlobFullToCards(){
-  const my = ++_blobApplyToken;
-  const list = [...document.querySelectorAll(".card-imgs img[data-full]")];
-  let keys;
-  try{ keys = await fullImgKeys(); }catch(e){ return; }   // 索引只读一次，别每张都查
-  if(my !== _blobApplyToken) return;
-  for(const img of list){
-    if(my !== _blobApplyToken) return;
-    const full = img.dataset.full;
-    if(!full || img.dataset.blobFull === full) continue;
-    if(!keys.has(full)) continue;                           // 本地没存过：就一直用缩略图
-    const local = await fullDisplayUrl(full);
-    if(my !== _blobApplyToken) return;
-    if(!local) continue;
-    img.dataset.blobFull = full;
-    img.dataset.src = full;
-    img.style.backgroundImage = "";
-    img.src = local;
-  }
-}
+async function applyBlobFullToCards(){ maybeIdleOriginals(); }
 
 /* 卡片封面用哪张：这张图的原图本地缓存过 → 直接原图；没下过 → 缩略图 */
 function cardCoverUrl(u){
@@ -2651,6 +2708,7 @@ let _galleryToken = 0;
 function showGalleryImage(){
   const my = ++_galleryToken;
   cancelSilentFull();          // 切图先掐掉上一张还在跑的大图下载，别占着带宽
+  if(_manualFullAbort){ try{ _manualFullAbort.abort(); }catch(e){} _manualFullAbort = null; }
   state.fullImageLoaded = false;
   state.fullRequested = false;
   const img = document.getElementById("galleryImg");
@@ -2680,7 +2738,34 @@ function showGalleryImage(){
     }).catch(() => {});
   }
   updateGalleryPageInfo();
-  preloadNeighborThumbs();   // 顺手把前后两张的缩略图（几十KB）先拉下来，切图不用等
+  preloadNeighborThumbs();   // 先把前后两张的缩略图（几十KB）拉下来，切图不用等
+  prefetchGalleryThumbs();   // 空闲时再把这张卡的其它缩略图补全，连点下一张也不卡
+}
+/* 空闲时把当前这张卡片里其余图的缩略图也预取一遍（每张 20~30KB），
+   这样在灯箱里连点「下一张」不会一层层等网络。只在浏览器空闲时做，且一次一张。 */
+let _galleryPrefetching = false;
+function prefetchGalleryThumbs(){
+  const list = state.galleryImages || [];
+  if(list.length < 2) return;
+  const run = () => {
+    if(_galleryPrefetching) return;
+    _galleryPrefetching = true;
+    let i = 0;
+    const step = () => {
+      if(i >= list.length){ _galleryPrefetching = false; return; }
+      const u = list[i++];
+      const t = u && getThumbnailUrl(u);
+      if(!t || _neighborPreloaded.has(t)){ step(); return; }
+      _neighborPreloaded.add(t);
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = im.onerror = () => setTimeout(step, 60);
+      im.src = t;
+    };
+    step();
+  };
+  if("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 3000 });
+  else setTimeout(run, 1200);
 }
 /* 预取灯箱里前后各一张缩略图：都很小，切「上一张/下一张」时不再空白等待 */
 let _neighborPreloaded = new Set();
@@ -2704,6 +2789,7 @@ function preloadNeighborThumbs(){
    以前是直接把 <img>.src 指到远程大图，网络一抖就整张失败、还写出"错误"，
    而且下次打开仍然没有本地副本。现在拿到的 blob 顺手存进本地库，下次秒开。 */
 let _fullLoadToken = 0;
+let _manualFullAbort = null;   // 手动下载的原图：切图或关灯箱就中断，别跟缩略图抢带宽
 function loadFullRes(){
   const btn = document.getElementById("loadFullBtn");
   const img = document.getElementById("galleryImg");
@@ -2737,6 +2823,10 @@ function loadFullRes(){
   const local = _fullBlobUrls.get(cur);
   if(local){ show(local); return; }                       // 内存里已有：立刻显示
 
+  if(_manualFullAbort){ try{ _manualFullAbort.abort(); }catch(e){} }
+  const ac = ("AbortController" in window) ? new AbortController() : null;
+  _manualFullAbort = ac;
+
   (async () => {
     // 1) 本地库里有没有
     const localUrl = await fullDisplayUrl(cur);
@@ -2748,18 +2838,15 @@ function loadFullRes(){
     for(const u of urls){
       if(my !== _fullLoadToken) return;
       try{
-        const r = await fetch(u, { cache: "force-cache" });
-        if(r.ok){
-          const blob = await r.blob();
-          if(blob && blob.size > 512){
-            if(my !== _fullLoadToken) return;
-            try{ await fullImgPut(cur, blob); }catch(e){}
-            rememberFullUrl(cur);
-            const ourl = URL.createObjectURL(blob);
-            _fullBlobUrls.set(cur, ourl);
-            show(ourl);
-            return;
-          }
+        const blob = await fetchFullBlob(u, ac ? ac.signal : undefined);
+        if(blob){
+          if(my !== _fullLoadToken) return;
+          try{ await fullImgPut(cur, blob); }catch(e){}
+          rememberFullUrl(cur);
+          const ourl = URL.createObjectURL(blob);
+          _fullBlobUrls.set(cur, ourl);
+          show(ourl);
+          return;
         }
       }catch(e){ /* 换下一个地址重试 */ }
     }
