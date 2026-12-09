@@ -701,6 +701,9 @@ button{border-radius:12px;}
   100%{transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(var(--rot));opacity:0;}
 }
 </style>
+<link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://gcore.jsdelivr.net">
+<link rel="preconnect" href="https://harvieie.github.io" crossorigin>
 </head>
 <body>
 
@@ -1618,7 +1621,7 @@ function refreshFilterOptions(){
    手机带宽有限：只有真正进入视口（前后多 300px）的图才去请求；
    离屏幕中心最近的先加载，用户点开的那张插到队首；
    先请求缩略图（20~30KB），实在没有缩略图才一张一张回落原图。 */
-const IMG_CONCURRENCY = 4;
+const IMG_CONCURRENCY = 6;
 const _cardImgJobs = new Map();     // img -> {url, prio, seq}
 let _imgRunning = 0, _imgSeq = 0;
 function _distToCenter(el){
@@ -1646,6 +1649,10 @@ function pumpCardImgs(){
 }
 function loadOneCardImg(img, url){
   let settled = false;
+  const isThumb = (url === img.dataset.thumb);
+  // 缩略图：CDN 优先、失败换源站；缩略图整体没有时，才回落原图
+  const cands = isThumb ? orderedImgSources(url).concat([img.dataset.full || ""]) : [url];
+  let ci = 0;
   const finish = () => {
     if(settled) return false;
     settled = true; _imgRunning--;
@@ -1653,25 +1660,25 @@ function loadOneCardImg(img, url){
     maybeIdleOriginals();     // 缩略图都排完了，空闲时再考虑把看过的原图补上
     return true;
   };
-  img.onload = () => {
-    img.dataset.done = "1";
-    if(url === img.dataset.thumb) img.dataset.thumbDone = "1";
-    finish();
+  const tryNext = () => {
+    while(ci < cands.length && !cands[ci]) ci++;
+    if(ci >= cands.length){ img.dataset.failed = "1"; finish(); return; }
+    const u = cands[ci++];
+    img.onload = () => {
+      img.dataset.done = "1";
+      if(isThumb && ci <= 2) img.dataset.thumbDone = "1";   // 前两个是缩略图的两个源
+      if(u) rememberImgSource(url, u);
+      finish();
+    };
+    img.onerror = () => { tryNext(); };   // 换下一个源 / 最后回落原图
+    img.src = u;
   };
-  img.onerror = () => {
-    // 没有缩略图：转去加载原图（这张是唯一能看的，必须加载）
-    const full = img.dataset.full;
-    if(full && url !== full){
-      img.onerror = () => { img.dataset.failed = "1"; finish(); };
-      img.onload = () => { img.dataset.done = "1"; finish(); };
-      img.src = full;
-      return;
-    }
-    img.dataset.failed = "1"; finish();
-  };
-  img.src = url;
-  // 兜底：万一 load/error 都没来，20 秒后释放并发名额
-  setTimeout(() => { if(!settled) finish(); }, 20000);
+  tryNext();
+  // 兜底：一个源卡住 12 秒就换下一个
+  const guard = () => { if(!settled){ try{ tryNext(); }catch(e){ finish(); } } };
+  setTimeout(guard, 12000);
+  setTimeout(guard, 26000);
+  setTimeout(() => { if(!settled) finish(); }, 40000);
 }
 /* ===== 空闲期把「看过的原图」显示到主页卡片上 =====
    顺序严格是：先把要看的那几张缩略图加载完 → 再在浏览器空闲时，
@@ -2528,19 +2535,46 @@ async function fullDisplayUrl(u, limit){
 /* 同一张原图只允许有一个下载在跑：手动点「查看原图」和后台静默队列共用它，
    否则两路各下一遍 4~10MB，互相抢带宽，谁都下不完。 */
 const _fullInflight = new Map();   // url -> Promise<Blob|null>
-function fetchFullBlob(u, signal){
+function fetchFullBlob(u, signal, onProgress){
   if(_fullInflight.has(u)) return _fullInflight.get(u);
   const pr = (async () => {
-    const r = await fetch(u, { cache: "force-cache", signal });
-    if(!r.ok) return null;
-    const b = await r.blob();
-    if(!b || b.size < 512) return null;
-    return b;
+    for(const src of orderedImgSources(u)){
+      let to = 0, ac = null;
+      try{
+        if("AbortController" in window){
+          ac = new AbortController();
+          // 单个源 45 秒还没完就换下一个（大图慢网也别一刀切死）
+          to = setTimeout(() => { try{ ac.abort(); }catch(e){} }, 45000);
+          if(signal) signal.addEventListener("abort", () => { try{ ac.abort(); }catch(e){} });
+        }
+        const r = await fetch(src, { signal: ac ? ac.signal : signal });
+        if(!r || !r.ok){ if(to) clearTimeout(to); continue; }
+        let blob = null;
+        const total = Number(r.headers.get("content-length") || 0);
+        if(r.body && r.body.getReader && onProgress){
+          const reader = r.body.getReader();
+          const chunks = []; let got = 0;
+          while(true){
+            const { done, value } = await reader.read();
+            if(done) break;
+            chunks.push(value); got += value.length;
+            if(total) onProgress(Math.min(99, Math.round(got / total * 100)));
+          }
+          blob = new Blob(chunks, { type: r.headers.get("content-type") || "image/jpeg" });
+        }else{
+          blob = await r.blob();
+        }
+        if(to) clearTimeout(to);
+        if(!blob || blob.size < 512) continue;
+        rememberImgSource(u, src);
+        return blob;
+      }catch(e){ if(to) clearTimeout(to); /* 换下一个源 */ }
+    }
+    return null;
   })().catch(() => null).then(b => { _fullInflight.delete(u); return b; });
   _fullInflight.set(u, pr);
   return pr;
-}
-async function cacheFullImage(u, signal){
+}async function cacheFullImage(u, signal){
   if(!u || !fullCacheCheckable(u)) return false;
   try{
     const keys = await fullImgKeys();
@@ -2636,6 +2670,64 @@ function swapGalleryToFull(src, u){
 let _blobApplyToken = 0;
 async function applyBlobFullToCards(){ maybeIdleOriginals(); }
 
+/* ===== 图片加速：jsDelivr 优先，失败回落 github.io =====
+   国内直连 github.io 经常几百毫秒握手 + 反复超时；jsDelivr(gcore) 实测快一倍。
+   新上传的图 jsDelivr 可能还没索引（404），所以一律「先 CDN、失败立刻换回源站」。 */
+const IMG_CDN_BASE = "https://gcore.jsdelivr.net/gh/harvieie/JLTime@main/";
+function imgAltUrl(u){
+  if(!u) return "";
+  const m = /^https:\/\/[\w.-]+\.github\.io\/[\w.-]+\/(images\/.*)$/.exec(u);
+  return m ? IMG_CDN_BASE + m[1] : "";
+}
+/* 按优先级给出可尝试的地址：CDN 在前，原站兜底 */
+function imgSources(u){
+  if(!u) return [];
+  const alt = imgAltUrl(u);
+  return alt && alt !== u ? [alt, u] : [u];
+}
+/* 这张图上次是从哪个源拿到的（成功的源下次直接用，少一次失败尝试） */
+let _imgSrcMap = null, _imgSrcTimer = 0;
+function _imgSrcLoad(){
+  if(_imgSrcMap) return _imgSrcMap;
+  try{ _imgSrcMap = JSON.parse(localStorage.getItem("jlt_img_src") || "{}") || {}; }catch(e){ _imgSrcMap = {}; }
+  return _imgSrcMap;
+}
+function rememberImgSource(u, src){
+  if(!u) return;
+  const m = _imgSrcLoad();
+  const v = src.indexOf("jsdelivr") !== -1 ? "cdn" : "src";
+  if(m[u] === v) return;                 // 没变化不写
+  m[u] = v;
+  // 攒一下再落盘，避免每张图都写 localStorage
+  if(_imgSrcTimer) return;
+  _imgSrcTimer = setTimeout(() => {
+    _imgSrcTimer = 0;
+    try{
+      const keys = Object.keys(m);
+      if(keys.length > 300) keys.slice(0, 150).forEach(k => delete m[k]);
+      localStorage.setItem("jlt_img_src", JSON.stringify(m));
+    }catch(e){}
+  }, 800);
+}
+function orderedImgSources(u){
+  const list = imgSources(u);
+  let pref = "";
+  try{ pref = (JSON.parse(localStorage.getItem("jlt_img_src") || "{}") || {})[u] || ""; }catch(e){}
+  if(pref === "src" && list.length > 1) return list.slice().reverse();
+  return list;
+}
+/* 给 <img> 依次尝试多个地址，全失败才走 onFail */
+function setImgWithFallback(img, list, onFail){
+  const cands = (list || []).filter(Boolean);
+  let i = 0;
+  const next = () => {
+    if(i >= cands.length){ if(onFail) onFail(); return; }
+    const u = cands[i++];
+    img.onerror = () => next();
+    img.src = u;
+  };
+  next();
+}
 /* 卡片封面用哪张：这张图的原图本地缓存过 → 直接原图；没下过 → 缩略图 */
 function cardCoverUrl(u){
   if(!u) return u;
@@ -2727,8 +2819,7 @@ function showGalleryImage(){
   const thumb = getThumbnailUrl(cur);
   img.dataset.src = thumb;
   img.dataset.full = cur || "";
-  img.onerror = () => imgFallback(img);
-  img.src = thumb;                          // 先缩略图，保证有画面
+  setImgWithFallback(img, orderedImgSources(thumb).concat([cur]), () => imgFallback(img));   // 先缩略图（CDN 优先）
   btn.style.display = "inline-block";       // 万一后台一直没下好，还能手动点
   if(!_suppressFullSet.has(cur)){             // 点过刷新的那张不自动切原图
     fullDisplayUrl(cur).then(local => {
@@ -2838,7 +2929,10 @@ function loadFullRes(){
     for(const u of urls){
       if(my !== _fullLoadToken) return;
       try{
-        const blob = await fetchFullBlob(u, ac ? ac.signal : undefined);
+        const blob = await fetchFullBlob(u, ac ? ac.signal : undefined, pct => {
+          if(my !== _fullLoadToken) return;
+          btn.textContent = "原图加载中… " + pct + "%";
+        });
         if(blob){
           if(my !== _fullLoadToken) return;
           try{ await fullImgPut(cur, blob); }catch(e){}
@@ -2864,8 +2958,7 @@ function __galleryApplyAfterRefresh(thumbUrl, fullUrl){
   img.dataset.full = fullUrl || "";
   img.dataset.blobFull = "";
   img.dataset.src = thumbUrl;
-  img.onerror = () => imgFallback(img);
-  img.src = thumbUrl;
+  setImgWithFallback(img, orderedImgSources(thumbUrl).concat([fullUrl || ""]), () => imgFallback(img));
   state.fullImageLoaded = false;
   state.fullRequested = false;
   btn.textContent = "查看原图";
@@ -2885,7 +2978,7 @@ async function refreshGalleryImage(){
   _suppressFullSet.add(cur);                    // 点过刷新：这张先回到缩略图，不再自动切原图
   img.dataset.blobFull = "";
   img.dataset.src = thumbFirst;
-  img.src = thumbFirst;                         // 立刻显示缩略图
+  setImgWithFallback(img, orderedImgSources(thumbFirst).concat([cur]), () => imgFallback(img));   // 立刻显示缩略图
   btn.textContent = "查看原图";
   btn.disabled = false;
   btn.style.display = "inline-block";
@@ -7028,44 +7121,56 @@ function isAuthGranted(){ return sessionStorage.getItem("auth_granted") === "1";
 function isCloudLocked(){ return sessionStorage.getItem("cloud_locked") === "1"; }
 
 // 清除本地缓存（含下载/恢复写入的数据与“当前载入”版本记录；令牌与暗号保留）
+/* 清空本地一切，回到首次进入的状态 */
 function clearLocalCache(){
-  localStorage.removeItem(STORAGE.cards);
-  localStorage.removeItem(STORAGE.title);
-  localStorage.removeItem("cloud_loaded");
-  localStorage.removeItem("loaded_full_urls");   // 清缓存后原图需重新点「查看原图」
-  localStorage.removeItem("loaded_full_meta");
-  sessionStorage.setItem("cache_prompt_shown", "1");
-  if("caches" in window){
-    caches.keys().then(keys => keys.forEach(key => caches.delete(key)));
-  }
-  fullImgClearAll();   // 本地存的原图一起清掉
-  document.getElementById("pageTitle").textContent = getPageTitle();
-  renderAllCards();
+  try{ showToast("正在清除所有缓存…", 2); }catch(e){}
+  try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
+  try{ if(window.fullImgClearAll) fullImgClearAll(); }catch(e){}
+  wipeEverythingAndReload();
 }
 
 // 弹窗「确定」：清空页面所有本地内容（含拾趣/树洞/纪念日/主题等全部缓存），进入清理缓存模式
+/* 彻底清空：localStorage / sessionStorage / 所有 IndexedDB（含看过的原图）/ Cache Storage /
+   Service Worker 全清，然后重载，回到第一次打开这个网址的状态。 */
+async function wipeEverythingAndReload(){
+  try{ localStorage.clear(); }catch(e){}
+  try{ sessionStorage.clear(); }catch(e){}
+  // 所有 IndexedDB（原图库、草稿等）
+  try{
+    if(indexedDB.databases){
+      const dbs = await indexedDB.databases();
+      await Promise.all((dbs || []).map(d => d && d.name ? new Promise(res => {
+        const rq = indexedDB.deleteDatabase(d.name);
+        rq.onsuccess = rq.onerror = rq.onblocked = () => res();
+      }) : Promise.resolve()));
+    }else{
+      await new Promise(res => { const rq = indexedDB.deleteDatabase("jlt_full_imgs"); rq.onsuccess = rq.onerror = rq.onblocked = () => res(); });
+    }
+  }catch(e){}
+  // 离线缓存 + Service Worker
+  try{
+    if("caches" in window){
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => caches.delete(k)));
+    }
+  }catch(e){}
+  try{
+    if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all((regs || []).map(r => r.unregister()));
+    }
+  }catch(e){}
+  // 重载：加时间戳，保证不是从缓存里恢复
+  const base = location.pathname;
+  location.replace(base + "?fresh=" + Date.now());
+}
 function confirmClearCache(){
-  [
-    STORAGE.cards, STORAGE.title, "anniversaries", "jlt_theme", "jlt_fun", "jlt_treehole",
-    "jlt_daynight", "card_badges", "last_music", "cloud_loaded", "loaded_full_urls", "loaded_full_meta",
-    "jlt_th_quick", "jlt_th_recent_avatars", "jlt_th_first_done", "jlt_fun_edit", "jlt_captions", "jlt_xinze"
-  ].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
-  if("caches" in window){
-    caches.keys().then(keys => keys.forEach(key => caches.delete(key)));
-  }
-  fullImgClearAll();                                  // 本地存的原图全部清掉
-  localStorage.setItem("jlt_mode", "cleared");      // 持久化：以后打开网址都进入清理缓存模式
-  sessionStorage.setItem("auth_granted", "0");
-  sessionStorage.setItem("view_mode", "view");
-  viewMode = "view";
-  sessionStorage.setItem("cloud_locked", "1");
-  sessionStorage.setItem("cache_prompt_shown", "1");
-  applyViewMode("view");
-  document.getElementById("pageTitle").textContent = getPageTitle();
-  renderAllCards();
-  renderFun();
-  closeCacheConfirm();
-  showToast("已清除所有本地缓存", 3);
+  try{ closeCacheConfirm(); }catch(e){}
+  try{ showToast("正在清除所有缓存…", 2); }catch(e){}
+  // 老浏览器没有 async IndexedDB 时，兜底同步清一遍再重载
+  try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
+  try{ if(window.fullImgClearAll) fullImgClearAll(); }catch(e){}
+  wipeEverythingAndReload();
 }
 
 // 进入：校验暗号（访客/编辑两种模式），解锁云端；先清掉旧版页面缓存与SW，重载到最新版再拉取云端
@@ -8265,13 +8370,28 @@ function bindGalleryKeys(){
     }
   });
 }
-/* 离线缓存：Service Worker（页面永远取最新，图片走缓存，没网也能看） */
+/* 离线缓存：Service Worker（页面先出缓存秒开，后台校验版本；图片走缓存） */
+let _userTouched = false;
+let _swReloading = false;
 function registerSW(){
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("sw.js?v=5").then(reg => {
-      try{ reg.update(); }catch(e){}   // 立刻拉新 sw，别让旧缓存挡着
-    }).catch(() => {});
-  }
+  if(!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.register("sw.js?v=6").then(reg => {
+    try{ reg.update(); }catch(e){}   // 立刻拉新 sw，别让旧缓存挡着
+  }).catch(() => {});
+  // 后台发现线上有新版本：还没操作就自动刷新一次，已经动过就提示一下，不打扰
+  navigator.serviceWorker.addEventListener("message", ev => {
+    const d = ev.data || {};
+    if(d.type !== "jlt-update" || _swReloading) return;
+    _swReloading = true;
+    if(!_userTouched){
+      try{ showToast("发现新版本，正在更新…", 2); }catch(e){}
+      setTimeout(() => location.reload(), 900);
+    }else{
+      try{ showToast("页面有新版本，下拉/刷新后生效", 4); }catch(e){}
+    }
+  });
+  ["pointerdown","keydown","touchstart","wheel"].forEach(t =>
+    window.addEventListener(t, () => { _userTouched = true; }, { once: true, passive: true }));
 }
 function init(){
   document.getElementById("pageTitle").textContent = getPageTitle();
