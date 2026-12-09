@@ -361,6 +361,12 @@ body.dark .gs-tx i{color:#9a8f97;}
 .th-emoji-pick span:hover{background:#fff6ec;}
 
 /* ===== 大图灯箱（居中查看） ===== */
+.full-progress{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:none;
+  flex-direction:column;align-items:center;gap:6px;padding:14px 20px;border-radius:14px;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(4px);color:#fff;font-size:14px;letter-spacing:.5px;pointer-events:none;}
+.full-progress b{font-weight:600;font-variant-numeric:tabular-nums;}
+.full-progress i{display:block;width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden;}
+.full-progress em{display:block;height:100%;width:0;background:#fff;border-radius:2px;transition:width .2s ease;}
 .lightbox{
   position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.87);z-index:999;padding:20px;
   display:none;flex-direction:column;align-items:center;justify-content:center;
@@ -1063,7 +1069,9 @@ button{border-radius:12px;}
 
 <!-- 大图灯箱 -->
 <div class="lightbox" id="lightbox">
-  <div class="lightbox-img-wrap"><img id="galleryImg" style="transition:transform .25s ease;"></div>
+  <div class="lightbox-img-wrap"><img id="galleryImg" style="transition:transform .25s ease;">
+    <div class="full-progress" id="fullProgress"><b id="fullProgressText">原图 0%</b><i><em id="fullProgressBar"></em></i></div>
+  </div>
   <div class="nav">
     <button onclick="galleryFirst()">最前</button>
     <button onclick="galleryPrev()">上一张</button>
@@ -1621,7 +1629,7 @@ function refreshFilterOptions(){
    手机带宽有限：只有真正进入视口（前后多 300px）的图才去请求；
    离屏幕中心最近的先加载，用户点开的那张插到队首；
    先请求缩略图（20~30KB），实在没有缩略图才一张一张回落原图。 */
-const IMG_CONCURRENCY = 6;
+const IMG_CONCURRENCY = 8;
 const _cardImgJobs = new Map();     // img -> {url, prio, seq}
 let _imgRunning = 0, _imgSeq = 0;
 function _distToCenter(el){
@@ -1658,6 +1666,7 @@ function loadOneCardImg(img, url){
     settled = true; _imgRunning--;
     setTimeout(pumpCardImgs, 0);
     maybeIdleOriginals();     // 缩略图都排完了，空闲时再考虑把看过的原图补上
+    if(_cardImgJobs.size === 0 && _imgRunning === 0) setTimeout(() => { try{ maybeBackgroundFull(); }catch(e){} }, 600);
     return true;
   };
   const tryNext = () => {
@@ -2099,6 +2108,7 @@ function openGallery(imgEl){
 }
 function closeGallery(){
   try{ cancelSilentFull(); }catch(e){}     // 关掉灯箱就别在后台拖着大图了
+  try{ hideFullProgress(); }catch(e){}
   if(_manualFullAbort){ try{ _manualFullAbort.abort(); }catch(e){} _manualFullAbort = null; }
   document.getElementById("lightbox").style.display = "none";
   // 若拼图视图还开着，关闭灯箱后回到拼图（保持锁定滚动）；否则恢复页面滚动
@@ -2535,56 +2545,150 @@ async function fullDisplayUrl(u, limit){
 /* 同一张原图只允许有一个下载在跑：手动点「查看原图」和后台静默队列共用它，
    否则两路各下一遍 4~10MB，互相抢带宽，谁都下不完。 */
 const _fullInflight = new Map();   // url -> Promise<Blob|null>
-function fetchFullBlob(u, signal, onProgress){
-  if(_fullInflight.has(u)) return _fullInflight.get(u);
-  const pr = (async () => {
-    for(const src of orderedImgSources(u)){
-      let to = 0, ac = null;
-      try{
-        if("AbortController" in window){
-          ac = new AbortController();
-          // 单个源 45 秒还没完就换下一个（大图慢网也别一刀切死）
-          to = setTimeout(() => { try{ ac.abort(); }catch(e){} }, 45000);
-          if(signal) signal.addEventListener("abort", () => { try{ ac.abort(); }catch(e){} });
-        }
-        const r = await fetch(src, { signal: ac ? ac.signal : signal });
-        if(!r || !r.ok){ if(to) clearTimeout(to); continue; }
-        let blob = null;
-        const total = Number(r.headers.get("content-length") || 0);
-        if(r.body && r.body.getReader && onProgress){
-          const reader = r.body.getReader();
-          const chunks = []; let got = 0;
-          while(true){
-            const { done, value } = await reader.read();
-            if(done) break;
-            chunks.push(value); got += value.length;
-            if(total) onProgress(Math.min(99, Math.round(got / total * 100)));
-          }
-          blob = new Blob(chunks, { type: r.headers.get("content-type") || "image/jpeg" });
-        }else{
-          blob = await r.blob();
-        }
-        if(to) clearTimeout(to);
-        if(!blob || blob.size < 512) continue;
-        rememberImgSource(u, src);
-        return blob;
-      }catch(e){ if(to) clearTimeout(to); /* 换下一个源 */ }
+/* ===== 可续传的原图下载 =====
+   - 用 Range 分块下载，进度实时回调；中途被打断（切图/关灯箱/缩略图要带宽）
+     已经下到的字节留在内存里，下次回来从断点继续，不重下。
+   - 同一张图永远只有一路在跑。 */
+const _dl = new Map();          // url -> {chunks, got, total, done, blob, busy}
+const DL_MAX_KEEP = 6;          // 最多同时保留 6 张的未完成分片，防止吃内存
+function dlState(u){
+  let st = _dl.get(u);
+  if(!st){
+    st = { chunks: [], got: 0, total: 0, done: false, blob: null, busy: false };
+    _dl.set(u, st);
+    if(_dl.size > DL_MAX_KEEP){
+      for(const [k, v] of _dl){
+        if(k === u || v.busy || v.done) continue;
+        _dl.delete(k); break;
+      }
     }
-    return null;
-  })().catch(() => null).then(b => { _fullInflight.delete(u); return b; });
-  _fullInflight.set(u, pr);
-  return pr;
-}async function cacheFullImage(u, signal){
+  }
+  return st;
+}
+function dlPct(u){
+  const st = _dl.get(u);
+  if(!st || !st.total) return 0;
+  return Math.min(100, Math.round(st.got / st.total * 100));
+}
+function dlDone(u){
+  const st = _dl.get(u);
+  return !!(st && st.done && st.blob);
+}
+/* onProgress(got, total, pct) */
+async function downloadFull(u, onProgress, signal){
+  if(!u) return null;
+  const st = dlState(u);
+  if(st.done) return st.blob;
+  if(st.busy){
+    for(let i = 0; i < 600; i++){
+      if(st.done) return st.blob;
+      if(!st.busy) break;
+      await new Promise(r => setTimeout(r, 100));
+    }
+    if(st.done) return st.blob;
+  }
+  st.busy = true;
+  try{
+    for(const src of orderedImgSources(u)){
+      if(signal && signal.aborted) break;
+      try{
+        let guard = 0;
+        while(!st.done && guard++ < 400){
+          if(signal && signal.aborted) throw new Error("abort");
+          const headers = {};
+          if(st.got > 0) headers.Range = "bytes=" + st.got + "-";
+          const ac = ("AbortController" in window) ? new AbortController() : null;
+          let to = 0;
+          if(ac){
+            to = setTimeout(() => { try{ ac.abort(); }catch(e){} }, 45000);
+            if(signal) signal.addEventListener("abort", () => { try{ ac.abort(); }catch(e){} }, { once: true });
+          }
+          const r = await fetch(src, { headers, signal: ac ? ac.signal : signal });
+          if(!r || (!r.ok && r.status !== 206)){ if(to) clearTimeout(to); throw new Error("http " + (r && r.status)); }
+          const cr = r.headers.get("content-range") || "";
+          if(r.status === 206 && cr.indexOf("/") !== -1){
+            const t = Number(cr.split("/")[1]);
+            if(t) st.total = t;
+          }else if(r.status === 200){
+            st.got = 0; st.chunks = [];
+            const len = Number(r.headers.get("content-length") || 0);
+            if(len) st.total = len;
+          }
+          if(r.body && r.body.getReader){
+            const reader = r.body.getReader();
+            while(true){
+              const { done, value } = await reader.read();
+              if(done) break;
+              if(value && value.length){
+                st.chunks.push(value); st.got += value.length;
+                if(onProgress) onProgress(st.got, st.total, st.total ? Math.min(99, Math.round(st.got / st.total * 100)) : -1);
+              }
+              if(signal && signal.aborted){ try{ reader.cancel(); }catch(e){} throw new Error("abort"); }
+            }
+          }else{
+            const buf = new Uint8Array(await r.arrayBuffer());
+            st.chunks.push(buf); st.got += buf.length;
+            if(onProgress) onProgress(st.got, st.total, st.total ? Math.min(99, Math.round(st.got / st.total * 100)) : -1);
+          }
+          if(to) clearTimeout(to);
+          if(st.total && st.got >= st.total) break;
+          if(!st.total) break;
+        }
+        if(st.got >= 512 && (!st.total || st.got >= st.total)){
+          const blob = new Blob(st.chunks, { type: "image/jpeg" });
+          st.blob = blob; st.done = true; st.chunks = [];
+          rememberImgSource(u, src);
+          try{ await fullImgPut(u, blob); }catch(e){}
+          removePendingFull(u);
+          return blob;
+        }
+      }catch(e){
+        if(signal && signal.aborted) return null;   // 主动中断：进度留着，下次接着下
+      }
+    }
+    return st.done ? st.blob : null;
+  } finally {
+    st.busy = false;
+    if(onProgress) onProgress(st.got, st.total, st.total && st.got >= st.total ? 100 : (st.total ? Math.round(st.got / st.total * 100) : -1));
+  }
+}
+/* 兼容老调用：拿 blob，不关心进度 */
+function fetchFullBlob(u, signal, onProgress){
+  return downloadFull(u, onProgress, signal);
+}
+/* ===== 待下载原图清单：点过「查看原图」但还没下完的，空闲时静默补完 ===== */
+const PENDING_FULL_KEY = "jlt_pending_full";
+function pendingFullList(){
+  try{
+    const a = JSON.parse(localStorage.getItem(PENDING_FULL_KEY) || "[]");
+    return Array.isArray(a) ? a : [];
+  }catch(e){ return []; }
+}
+function _savePendingFull(list){
+  try{ localStorage.setItem(PENDING_FULL_KEY, JSON.stringify(list.slice(0, 12))); }catch(e){}
+}
+function addPendingFull(u){
+  if(!u || !fullCacheCheckable(u)) return;
+  const list = pendingFullList();
+  if(list.indexOf(u) !== -1) return;
+  list.unshift(u);
+  _savePendingFull(list);
+}
+function removePendingFull(u){
+  const list = pendingFullList();
+  const i = list.indexOf(u);
+  if(i === -1) return;
+  list.splice(i, 1);
+  _savePendingFull(list);
+}
+async function cacheFullImage(u, signal){
   if(!u || !fullCacheCheckable(u)) return false;
   try{
+    if(dlDone(u)) return true;
     const keys = await fullImgKeys();
     if(keys.has(u)) return true;
-    const r = await fetch(u, { cache: "force-cache", signal });
-    if(!r.ok) return false;
-    const blob = await r.blob();
+    const blob = await downloadFull(u, null, signal);   // 可续传：上次下到一半的接着下
     if(!blob || blob.size < 512) return false;
-    if(signal && signal.aborted) return false;
-    await fullImgPut(u, blob);
     return true;
   }catch(e){ return false; }
 }
@@ -2633,6 +2737,48 @@ function pumpSilentQueue(){
     if(ac && _silentAbort === ac) _silentAbort = null;
   });
 }
+/* ===== 后台补完「点过查看原图但没下完」的图 =====
+   规则：只要缩略图还在加载（_cardImgJobs 非空 / _imgRunning>0）就让路；
+   缩略图都安静了，就一张一张接着下，进度保留、可随时被打断。 */
+let _bgFullRunning = false;
+let _bgFullAbort = null;
+function thumbsBusy(){
+  return _imgRunning > 0 || _cardImgJobs.size > 0 || (_idleBlobBusy === true);
+}
+function maybeBackgroundFull(){
+  if(_bgFullRunning) return;
+  if(document.visibilityState && document.visibilityState !== "visible") return;
+  if(thumbsBusy()) return;                       // 缩略图优先，绝不让原图抢带宽
+  const list = pendingFullList();
+  if(!list.length) return;
+  const lb = document.getElementById("lightbox");
+  const galleryOpen = lb && lb.style.display !== "none";
+  const cur = galleryOpen ? state.galleryImages[state.galleryIndex] : "";
+  const u = list.find(x => !dlDone(x) && x !== cur);   // 当前这张归它自己的静默队列管
+  if(!u) return;
+  _bgFullRunning = true;
+  const ac = ("AbortController" in window) ? new AbortController() : null;
+  _bgFullAbort = ac;
+  // 下载途中一旦有缩略图要加载，立刻让路（已下部分保留，下次接着下）
+  const watcher = setInterval(() => {
+    if(ac && thumbsBusy()){ try{ ac.abort(); }catch(e){} }
+  }, 1200);
+  downloadFull(u, null, ac ? ac.signal : undefined).then(blob => {
+    clearInterval(watcher);
+    if(_bgFullAbort === ac) _bgFullAbort = null;
+    _bgFullRunning = false;
+    if(blob){
+      removePendingFull(u);
+      try{ if(cur === u) refreshGalleryFromBlob(u); }catch(e){}
+    }
+    setTimeout(maybeBackgroundFull, 1500);
+  }).catch(() => {
+    clearInterval(watcher);
+    if(_bgFullAbort === ac) _bgFullAbort = null;
+    _bgFullRunning = false;
+  });
+}
+setInterval(() => { try{ maybeBackgroundFull(); }catch(e){} }, 6000);
 /* 灯箱正显示 u 时，本地原图已就绪 → 悄悄换上去（先把图预加载好再替换，避免中途空白） */
 function refreshGalleryFromBlob(u){
   if(!u) return;
@@ -2670,20 +2816,39 @@ function swapGalleryToFull(src, u){
 let _blobApplyToken = 0;
 async function applyBlobFullToCards(){ maybeIdleOriginals(); }
 
-/* ===== 图片加速：jsDelivr 优先，失败回落 github.io =====
-   国内直连 github.io 经常几百毫秒握手 + 反复超时；jsDelivr(gcore) 实测快一倍。
-   新上传的图 jsDelivr 可能还没索引（404），所以一律「先 CDN、失败立刻换回源站」。 */
-const IMG_CDN_BASE = "https://gcore.jsdelivr.net/gh/harvieie/JLTime@main/";
-function imgAltUrl(u){
+/* ===== 图片加速：jsDelivr 多节点，失败回落 github.io =====
+   国内直连 github.io 慢且缓存只有 10 分钟；jsDelivr 缓存 7 天。
+   多个节点里先用「上次测出来最快」的那个，失败自动换下一个，最后回落源站。
+   新上传的图 jsDelivr 可能还没索引（404），所以必须能即时回落。 */
+const IMG_CDN_HOSTS = [
+  "https://testingcf.jsdelivr.net",   // 国内优化节点
+  "https://gcore.jsdelivr.net",
+  "https://cdn.jsdelivr.net",
+  "https://fastly.jsdelivr.net"
+];
+const CDN_HOST_KEY = "jlt_cdn_host";
+function cdnHostNow(){
+  try{
+    const h = localStorage.getItem(CDN_HOST_KEY);
+    if(h && IMG_CDN_HOSTS.indexOf(h) !== -1) return h;
+  }catch(e){}
+  return IMG_CDN_HOSTS[0];
+}
+function imgAltUrl(u, host){
   if(!u) return "";
   const m = /^https:\/\/[\w.-]+\.github\.io\/[\w.-]+\/(images\/.*)$/.exec(u);
-  return m ? IMG_CDN_BASE + m[1] : "";
+  return m ? (host || cdnHostNow()) + "/gh/harvieie/JLTime@main/" + m[1] : "";
 }
-/* 按优先级给出可尝试的地址：CDN 在前，原站兜底 */
+/* 可尝试的地址链：最优 CDN → 备选 CDN → 源站 */
 function imgSources(u){
   if(!u) return [];
-  const alt = imgAltUrl(u);
-  return alt && alt !== u ? [alt, u] : [u];
+  const base = imgAltUrl(u);
+  if(!base) return [u];
+  const host = cdnHostNow();
+  const list = [base];
+  IMG_CDN_HOSTS.forEach(h => { if(h !== host) list.push(imgAltUrl(u, h)); });
+  list.push(u);
+  return list;
 }
 /* 这张图上次是从哪个源拿到的（成功的源下次直接用，少一次失败尝试） */
 let _imgSrcMap = null, _imgSrcTimer = 0;
@@ -2709,12 +2874,44 @@ function rememberImgSource(u, src){
     }catch(e){}
   }, 800);
 }
+/* 只挑两个源试：上次成功的那个优先，不行就换一个，再不行回源站 —— 别让一张图连跑四个节点 */
 function orderedImgSources(u){
-  const list = imgSources(u);
+  const all = imgSources(u);
   let pref = "";
-  try{ pref = (JSON.parse(localStorage.getItem("jlt_img_src") || "{}") || {})[u] || ""; }catch(e){}
-  if(pref === "src" && list.length > 1) return list.slice().reverse();
-  return list;
+  try{ pref = (_imgSrcLoad())[u] || ""; }catch(e){}
+  if(pref === "src" && all.length > 1){
+    return [all[all.length - 1]].concat(all.slice(0, 2));
+  }
+  return all.length > 3 ? all.slice(0, 3) : all;
+}
+/* 启动后空闲时测一下哪个节点最快，记住它（一周测一次就够） */
+function probeCdnHost(){
+  try{
+    const last = Number(localStorage.getItem("jlt_cdn_probe_ts") || 0);
+    if(Date.now() - last < 7 * 24 * 3600 * 1000) return;
+  }catch(e){}
+  const sample = imgAltUrl("https://harvieie.github.io/JLTime/images/2026-09-30/.thumb/img_20261012_091751.jpg", IMG_CDN_HOSTS[0]);
+  if(!sample) return;
+  const run = () => {
+    const jobs = IMG_CDN_HOSTS.map(h => {
+      const u = sample.replace(IMG_CDN_HOSTS[0], h);
+      const t0 = performance.now();
+      return fetch(u, { headers: { Range: "bytes=0-0" }, cache: "no-store" })
+        .then(r => (r.ok || r.status === 206) ? { h, t: performance.now() - t0 } : null)
+        .catch(() => null);
+    });
+    Promise.all(jobs).then(rs => {
+      const ok = rs.filter(Boolean).sort((a, b) => a.t - b.t);
+      if(ok.length){
+        try{
+          localStorage.setItem(CDN_HOST_KEY, ok[0].h);
+          localStorage.setItem("jlt_cdn_probe_ts", String(Date.now()));
+        }catch(e){}
+      }
+    }).catch(() => {});
+  };
+  if("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 2500);
 }
 /* 给 <img> 依次尝试多个地址，全失败才走 onFail */
 function setImgWithFallback(img, list, onFail){
@@ -2799,6 +2996,7 @@ let _galleryToken = 0;
    没点过「查看原图」的、以及本地还没存过的，都走这条路径，绝不会卡住等大图。 */
 function showGalleryImage(){
   const my = ++_galleryToken;
+  _fullLoadToken++;            // 让上一张还没回来的原图回调失效，别把「失败」写到新图上
   cancelSilentFull();          // 切图先掐掉上一张还在跑的大图下载，别占着带宽
   if(_manualFullAbort){ try{ _manualFullAbort.abort(); }catch(e){} _manualFullAbort = null; }
   state.fullImageLoaded = false;
@@ -2812,9 +3010,14 @@ function showGalleryImage(){
   img.dataset.s = 1; img.dataset.tx = 0; img.dataset.ty = 0;
   img.dataset.retried = "";
   img.dataset.blobFull = "";
+  hideFullProgress();
   btn.textContent = "查看原图";
   btn.disabled = false;
   const cur = state.galleryImages[state.galleryIndex];
+  if(cur){
+    const p0 = dlPct(cur);
+    if(p0 > 0 && !dlDone(cur)) btn.textContent = "查看原图（已下 " + p0 + "%）";   // 回来能接着下
+  }
   if(!cur){ img.dataset.src = ""; img.dataset.full = ""; img.src = IMG_PLACEHOLDER; btn.style.display = "none"; return; }
   const thumb = getThumbnailUrl(cur);
   img.dataset.src = thumb;
@@ -2881,6 +3084,20 @@ function preloadNeighborThumbs(){
    而且下次打开仍然没有本地副本。现在拿到的 blob 顺手存进本地库，下次秒开。 */
 let _fullLoadToken = 0;
 let _manualFullAbort = null;   // 手动下载的原图：切图或关灯箱就中断，别跟缩略图抢带宽
+/* 原图下载进度：直接盖在图中间显示「原图 42%」 */
+function showFullProgress(pct){
+  const box = document.getElementById("fullProgress");
+  const txt = document.getElementById("fullProgressText");
+  const bar = document.getElementById("fullProgressBar");
+  if(!box) return;
+  box.style.display = "flex";
+  if(txt) txt.textContent = (pct && pct > 0) ? ("原图 " + pct + "%") : "原图 连接中…";
+  if(bar) bar.style.width = Math.max(0, Math.min(100, pct || 0)) + "%";
+}
+function hideFullProgress(){
+  const box = document.getElementById("fullProgress");
+  if(box) box.style.display = "none";
+}
 function loadFullRes(){
   const btn = document.getElementById("loadFullBtn");
   const img = document.getElementById("galleryImg");
@@ -2891,11 +3108,14 @@ function loadFullRes(){
   state.fullRequested = true;
   btn.disabled = true;
   btn.style.display = "inline-block";
-  btn.textContent = "原图加载中…";
+  const resumePct = dlPct(cur);
+  btn.textContent = resumePct > 0 ? ("继续加载原图 " + resumePct + "%") : "原图 0%";
 
+  const stillMine = () => my === _fullLoadToken && state.galleryImages[state.galleryIndex] === cur;
   const show = src => {
-    if(my !== _fullLoadToken) return;
+    if(!stillMine()) return;
     state.fullImageLoaded = true;
+    hideFullProgress();
     btn.style.display = "none";
     btn.disabled = false;
     btn.textContent = "查看原图";
@@ -2904,8 +3124,9 @@ function loadFullRes(){
     img.src = src;
   };
   const fail = (msg) => {
-    if(my !== _fullLoadToken) return;
+    if(!stillMine()) return;
     state.fullRequested = false;
+    hideFullProgress();
     btn.disabled = false;
     btn.style.display = "inline-block";
     btn.textContent = msg || "查看原图（失败，点击重试）";
@@ -2914,6 +3135,7 @@ function loadFullRes(){
   const local = _fullBlobUrls.get(cur);
   if(local){ show(local); return; }                       // 内存里已有：立刻显示
 
+  if(_bgFullAbort){ try{ _bgFullAbort.abort(); }catch(e){} _bgFullAbort = null; }   // 用户手动点了：后台那路让开，进度保留
   if(_manualFullAbort){ try{ _manualFullAbort.abort(); }catch(e){} }
   const ac = ("AbortController" in window) ? new AbortController() : null;
   _manualFullAbort = ac;
@@ -2921,29 +3143,29 @@ function loadFullRes(){
   (async () => {
     // 1) 本地库里有没有
     const localUrl = await fullDisplayUrl(cur);
-    if(my !== _fullLoadToken) return;
+    if(!stillMine()) return;
     if(localUrl){ show(localUrl); rememberFullUrl(cur); return; }
 
-    // 2) 没有就下载；先按正常地址，失败再带时间戳重试一次（绕过坏缓存）
-    const urls = [cur, cur + (cur.includes("?") ? "&" : "?") + "_f=" + Date.now()];
-    for(const u of urls){
-      if(my !== _fullLoadToken) return;
-      try{
-        const blob = await fetchFullBlob(u, ac ? ac.signal : undefined, pct => {
-          if(my !== _fullLoadToken) return;
-          btn.textContent = "原图加载中… " + pct + "%";
-        });
-        if(blob){
-          if(my !== _fullLoadToken) return;
-          try{ await fullImgPut(cur, blob); }catch(e){}
-          rememberFullUrl(cur);
-          const ourl = URL.createObjectURL(blob);
-          _fullBlobUrls.set(cur, ourl);
-          show(ourl);
-          return;
-        }
-      }catch(e){ /* 换下一个地址重试 */ }
-    }
+    // 2) 记进「待下完」清单：这次没下完，等会儿空闲时后台接着下
+    addPendingFull(cur);
+    showFullProgress(resumePct);
+    // 3) 可续传下载：上次下到一半的，从这里接着下
+    try{
+      const blob = await downloadFull(cur, (got, total, pct) => {
+        if(!stillMine()) return;
+        showFullProgress(pct);
+        btn.textContent = pct > 0 ? ("原图 " + pct + "%") : "原图 连接中…";
+      }, ac ? ac.signal : undefined);
+      if(!stillMine()) return;
+      if(blob){
+        rememberFullUrl(cur);
+        const ourl = URL.createObjectURL(blob);
+        _fullBlobUrls.set(cur, ourl);
+        show(ourl);
+        return;
+      }
+    }catch(e){}
+    if(!stillMine()) return;
     fail();
   })();
 }
@@ -8433,6 +8655,7 @@ function init(){
   themeFabShowOnce();  // 进入页面显示 5 秒后隐藏，交互不再重新显示
   setInterval(() => { if(getDayNight() === "auto") applyDayNight(); }, 60000);  // 自动模式按时段刷新深浅
   registerSW();
+  setTimeout(() => { try{ probeCdnHost(); }catch(e){} }, 2000);   // 空闲时测一下哪个 CDN 节点最快
   renderAnniChips();
   seedAnniversaries();
   renderAnniChips();
