@@ -2367,10 +2367,15 @@ async function fullImgTrim(){
   if(keys.size <= FULL_IDB_MAX) return;
   _fullTrimBusy = true;
   try{
-    let order = _fullOrder().filter(u => keys.has(u));   // 只保留还存在的
+    const known = _fullOrder().filter(u => keys.has(u));
+    const unknown = [...keys].filter(u => known.indexOf(u) === -1);   // 老版本存进来、没有顺序记录的
+    // 没顺序记录的当作「更早的」，放在最前面，但绝不直接删除——
+    // 以前这里在顺序表为空时会把整个库当成多余项清空，导致以前存过的原图全打不开。
+    const order = unknown.concat(known);
+    if(order.length <= FULL_IDB_MAX){ _setFullOrder(order); return; }
     const keep = order.slice(-FULL_IDB_MAX);
-    const drop = new Set([...keys].filter(u => keep.indexOf(u) === -1));
-    if(drop.size){
+    const drop = order.slice(0, order.length - FULL_IDB_MAX);
+    if(drop.length){
       const db = await fullImgDb();
       await new Promise((res) => {
         const tx = db.transaction(FULL_IDB_STORE, "readwrite");
@@ -2393,8 +2398,24 @@ async function fullImgKeys(){
       rq.onerror = () => rej(rq.error);
     });
     _fullBlobKeys = new Set(keys);
-  }catch(e){ _fullBlobKeys = new Set(); }
+  }catch(e){ _fullBlobKeys = new Set(); }   // 只做临时兜底，不写入缓存，下次还能重新读
   return _fullBlobKeys;
+}
+/* 从本地库取原图 blob（以前漏了这个函数，导致本地明明存着原图却读不出来、点「查看原图」直接报错） */
+async function fullImgGetBlob(url){
+  if(!url) return null;
+  try{
+    const db = await fullImgDb();
+    return await new Promise((res) => {
+      const tx = db.transaction(FULL_IDB_STORE, "readonly");
+      const rq = tx.objectStore(FULL_IDB_STORE).get(url);
+      rq.onsuccess = () => {
+        const v = rq.result;
+        res(v && v.blob ? v.blob : null);
+      };
+      rq.onerror = () => res(null);
+    });
+  }catch(e){ return null; }
 }
 async function fullImgDelete(url){
   _fullBlobUrls.delete(url);
@@ -2428,12 +2449,12 @@ async function fullDisplayUrl(u, limit){
   if(!u) return "";
   if(_fullBlobUrls.has(u)) return _fullBlobUrls.get(u);
   const keys = await fullImgKeys();
-  if(!keys.has(u)) return "";
   const blob = await fullImgGetBlob(u);
-  if(!blob) { keys.delete(u); return ""; }
+  if(!blob){ keys.delete(u); return ""; }   // 索引说有、库里却没有：清掉脏索引
+  keys.add(u);                              // 库里有就补回索引（索引曾经被误清时也能救回来）
   const ourl = URL.createObjectURL(blob);
   _fullBlobUrls.set(u, ourl);
-  const cap = limit || 4;   // 只留最近 4 张原图的内存副本，手机内存有限
+  const cap = limit || 8;   // 留最近 8 张原图的内存副本（含当前正在显示的那张，别被回收）
   while(_fullBlobUrls.size > cap){
     const k = _fullBlobUrls.keys().next().value;
     if(k === u) break;
@@ -2679,43 +2700,71 @@ function preloadNeighborThumbs(){
     im.src = t;
   });
 }
+/* 点「查看原图」：一定走「取 blob → 用 blob: 地址显示」这一条路。
+   以前是直接把 <img>.src 指到远程大图，网络一抖就整张失败、还写出"错误"，
+   而且下次打开仍然没有本地副本。现在拿到的 blob 顺手存进本地库，下次秒开。 */
+let _fullLoadToken = 0;
 function loadFullRes(){
   const btn = document.getElementById("loadFullBtn");
   const img = document.getElementById("galleryImg");
   const cur = state.galleryImages[state.galleryIndex];
   if(!cur) return;
+  const my = ++_fullLoadToken;
   _suppressFullSet.delete(cur);      // 手动点了，就允许显示原图
-  btn.textContent = "原图加载中…";
-  btn.disabled = true;
   state.fullRequested = true;
-  rememberFullUrl(cur);
+  btn.disabled = true;
+  btn.style.display = "inline-block";
+  btn.textContent = "原图加载中…";
+
   const show = src => {
+    if(my !== _fullLoadToken) return;
     state.fullImageLoaded = true;
     btn.style.display = "none";
     btn.disabled = false;
-    img.dataset.blobFull = "";
+    btn.textContent = "查看原图";
+    img.dataset.blobFull = cur;
     img.dataset.src = cur;
     img.src = src;
-    cacheFullImage(cur).then(() => {
-      refreshGalleryFromBlob(cur);
-    });
   };
-  const local = _fullBlobUrls.get(cur);
-  if(local){ show(local); return; }                       // 本地已有原图，立刻显示
-  fullDisplayUrl(cur).then(localUrl => {
-    if(localUrl){ show(localUrl); return; }
-    const pre = new Image();                              // 没存过：下完再切换，避免中途空白
-    pre.onload = () => show(cur);
-    pre.onerror = () => {
-      state.fullRequested = false;
-      btn.textContent = "查看原图（失败，重试）";
-      btn.disabled = false;
-    };
-    pre.src = cur;
-  }).catch(() => {
-    btn.textContent = "查看原图（失败，重试）";
+  const fail = (msg) => {
+    if(my !== _fullLoadToken) return;
+    state.fullRequested = false;
     btn.disabled = false;
-  });
+    btn.style.display = "inline-block";
+    btn.textContent = msg || "查看原图（失败，点击重试）";
+  };
+
+  const local = _fullBlobUrls.get(cur);
+  if(local){ show(local); return; }                       // 内存里已有：立刻显示
+
+  (async () => {
+    // 1) 本地库里有没有
+    const localUrl = await fullDisplayUrl(cur);
+    if(my !== _fullLoadToken) return;
+    if(localUrl){ show(localUrl); rememberFullUrl(cur); return; }
+
+    // 2) 没有就下载；先按正常地址，失败再带时间戳重试一次（绕过坏缓存）
+    const urls = [cur, cur + (cur.includes("?") ? "&" : "?") + "_f=" + Date.now()];
+    for(const u of urls){
+      if(my !== _fullLoadToken) return;
+      try{
+        const r = await fetch(u, { cache: "force-cache" });
+        if(r.ok){
+          const blob = await r.blob();
+          if(blob && blob.size > 512){
+            if(my !== _fullLoadToken) return;
+            try{ await fullImgPut(cur, blob); }catch(e){}
+            rememberFullUrl(cur);
+            const ourl = URL.createObjectURL(blob);
+            _fullBlobUrls.set(cur, ourl);
+            show(ourl);
+            return;
+          }
+        }
+      }catch(e){ /* 换下一个地址重试 */ }
+    }
+    fail();
+  })();
 }
 // 刷新当前图片：真正去仓库检查 .thumb/ 缩略图是否存在；不存在就从原图重新生成并上传，再显示
 /* 刷新当前图片：真正去仓库检查 .thumb/ 缩略图是否存在；不存在就从原图重新生成并上传。
