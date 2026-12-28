@@ -1111,6 +1111,86 @@ body.dark .pd-sym-chip.on{background:#4a2b36;color:#ff9fbb;border-color:#7a3f52;
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://gcore.jsdelivr.net">
 <link rel="preconnect" href="https://harvieie.github.io" crossorigin>
+
+<style id="jtNewCss">
+/* ===== 清空后的锁定页 ===== */
+body.jt-locked .topbar,
+body.jt-locked #timelineWrap,
+body.jt-locked .music-fab,
+body.jt-locked .theme-fab,
+body.jt-locked #backTopBtn,
+body.jt-locked #btnBottom,
+body.jt-locked #anniChips{display:none!important;}
+#lockScreen{display:none;max-width:800px;margin:0 auto;padding:70px 18px 40px;text-align:center;}
+body.jt-locked #lockScreen{display:block;}
+.lk-card{background:#fff;border:1px solid #ffe3ee;border-radius:22px;padding:34px 20px 28px;box-shadow:0 10px 30px rgba(255,140,175,.14);}
+.lk-heart{font-size:38px;line-height:1;color:#ff9ec4;margin-bottom:14px;}
+.lk-t1{font-size:17px;font-weight:800;color:#3f4a5c;letter-spacing:1px;}
+.lk-t2{font-size:13px;color:#9aa6b8;margin-top:8px;}
+.lk-btn{margin-top:22px;height:44px;padding:0 30px;border-radius:14px;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;box-shadow:0 6px 16px rgba(255,125,169,.35);}
+.lk-tip{margin-top:14px;font-size:12px;color:#c2c9d3;}
+body.dark .lk-card{background:#26282f;border-color:#373b45;}
+body.dark .lk-t1{color:#e6e8ee;}
+body.dark .lk-tip{color:#7c8494;}
+
+/* ===== 日历头：上传按钮 ===== */
+.cal-head .cal-today-btn{margin-left:0;}
+.cal-head .cal-up-btn{margin-left:auto;background:#fff0f6;border-color:#ffd9e6;color:#d4407a;}
+.cal-head .cal-up-btn:active{background:#ffe3ee;}
+
+/* ===== 移步：收藏 ===== */
+.fun-chip.fun-fav{background:#eef4ff;border-color:#c9dcff;color:#3b6fd4;font-weight:600;flex:none;}
+.fun-chip.fun-fav:hover{background:#e3edff;border-color:#a9c8ff;}
+
+/* ===== 收藏页（iTab 风格） ===== */
+.fav-page{position:fixed;inset:0;z-index:4300;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(165deg,#fff1f7 0%,#eef3ff 46%,#fff6ea 100%);}
+.fav-page.on{display:block;}
+.fav-blob{position:fixed;border-radius:50%;filter:blur(46px);opacity:.55;pointer-events:none;}
+.fav-blob.b1{width:260px;height:260px;left:-70px;top:-40px;background:#ffc2da;}
+.fav-blob.b2{width:300px;height:300px;right:-90px;top:120px;background:#c7d9ff;}
+.fav-blob.b3{width:240px;height:240px;left:20%;bottom:-80px;background:#ffe0b8;}
+.fav-inner{position:relative;max-width:760px;margin:0 auto;padding:14px 18px 46px;}
+.fav-top{display:flex;align-items:center;gap:10px;}
+.fav-back,.fav-add,.fav-mng{width:34px;height:34px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.8);
+  background:rgba(255,255,255,.66);color:#5b6b82;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(120,110,160,.1);padding:0;}
+.fav-mng{width:auto;padding:0 12px;font-size:12.5px;}
+.fav-title{flex:1;text-align:center;font-size:15px;font-weight:800;color:#4b5563;letter-spacing:2px;}
+.fav-hero{text-align:center;margin:22px 0 16px;}
+.fav-clock{font-size:44px;font-weight:200;letter-spacing:2px;color:#4a5568;line-height:1;font-variant-numeric:tabular-nums;}
+.fav-date{margin-top:8px;font-size:13px;color:#8a94a6;letter-spacing:1px;}
+.fav-search{margin:0 auto 20px;max-width:420px;}
+.fav-search input{width:100%;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.9);
+  background:rgba(255,255,255,.72);padding:0 18px;font-size:13.5px;color:#4b5563;
+  box-shadow:0 6px 18px rgba(120,110,160,.09);backdrop-filter:blur(8px);outline:none;min-width:0;}
+.fav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px;}
+@media(min-width:560px){.fav-grid{grid-template-columns:repeat(5,1fr);gap:10px 6px;}}
+.fav-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 2px 11px;
+  border-radius:16px;cursor:pointer;transition:transform .16s,background .16s,box-shadow .16s;}
+.fav-item:hover{background:rgba(255,255,255,.78);box-shadow:0 10px 22px rgba(120,110,160,.13);transform:translateY(-3px);}
+.fav-item:active{transform:scale(.95);}
+.fav-ico{position:relative;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;box-shadow:0 5px 14px rgba(120,110,160,.16);background:#fff;}
+.fav-ico b{font-size:20px;font-weight:700;color:#fff;letter-spacing:0;}
+.fav-ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff;}
+.fav-nm{font-size:11.5px;color:#55607a;line-height:1.32;text-align:center;max-width:82px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;}
+.fav-del{display:none;position:absolute;top:4px;right:4px;width:19px;height:19px;border-radius:50%;
+  background:#ff6b81;color:#fff;font-size:12px;line-height:19px;text-align:center;box-shadow:0 2px 6px rgba(255,90,120,.35);z-index:2;}
+.fav-grid.manage .fav-del{display:block;}
+.fav-grid.manage .fav-item:hover{transform:none;box-shadow:none;}
+.fav-new .fav-ico{background:rgba(255,255,255,.7);border:1.5px dashed #c7cee0;box-shadow:none;color:#9aa6b8;font-size:24px;font-weight:400;}
+.fav-empty{text-align:center;font-size:13px;color:#9aa6b8;padding:26px 0 6px;}
+body.dark .fav-page{background:linear-gradient(165deg,#221c22 0%,#1a1f2b 46%,#241f1a 100%);}
+body.dark .fav-blob{opacity:.24;}
+body.dark .fav-clock{color:#e6e8ee;}
+body.dark .fav-date,body.dark .fav-nm{color:#a9b2c2;}
+body.dark .fav-back,body.dark .fav-add,body.dark .fav-mng,body.dark .fav-search input{background:rgba(48,52,62,.7);color:#dfe3ea;border-color:rgba(90,96,110,.6);}
+body.dark .fav-ico{background:#2b2f38;}
+body.dark .fav-title{color:#dfe3ea;}
+body.dark .fav-item:hover{background:rgba(60,66,78,.6);}
+</style>
 </head>
 <body>
 
@@ -1185,6 +1265,17 @@ body.dark .pd-sym-chip.on{background:#4a2b36;color:#ff9fbb;border-color:#7a3f52;
   <div class="anni-chips" id="anniChips" onclick="openAnniModal()"></div>
 </div>
 
+<!-- 清空后锁屏：不显示时光页，点任何位置都会弹登录 -->
+<div id="lockScreen">
+  <div class="lk-card">
+    <div class="lk-heart">❤</div>
+    <div class="lk-t1">本地内容已清空</div>
+    <div class="lk-t2">登录云端后才能查看与记录</div>
+    <button class="lk-btn" onclick="openCacheConfirm()">🔑 登录</button>
+    <div class="lk-tip">所有按钮都需要先登录</div>
+  </div>
+</div>
+
 <!-- 背景音乐 -->
 <button class="music-fab" id="musicFab" title="背景音乐（长按管理）" onclick="toggleMusic()">♪</button>
 <!-- 主页左上角月亮按钮：快速切换黑夜/白昼/自动（访客与编辑均生效） -->
@@ -1241,13 +1332,13 @@ body.dark .pd-sym-chip.on{background:#4a2b36;color:#ff9fbb;border-color:#7a3f52;
 
 <div class="topbar">
   <div class="tab-bar" id="tabBar">
-    <button type="button" class="tab-btn" id="tabTime" onclick="switchTab('time')">时光</button>
-    <button type="button" class="tab-btn active" id="tabFilter" onclick="switchTab('filter')">轨迹</button>
+    <button type="button" class="tab-btn active" id="tabTime" onclick="switchTab('time')">时光</button>
+    <button type="button" class="tab-btn" id="tabFilter" onclick="switchTab('filter')">轨迹</button>
     <button type="button" class="tab-btn" id="tabFun" onclick="switchTab('fun')">拾趣</button>
   </div>
 
   <!-- 时光：日历（表头左边日期、中间账户复选、右边月份切换） -->
-  <div class="tab-panel" id="panelTime">
+  <div class="tab-panel active" id="panelTime">
     <div class="tp-wrap">
       <div class="tp-hero" id="pdHero" style="display:none;">
         <div class="tp-hero-date" id="pdHeroDate">2026/12/28</div>
@@ -1265,6 +1356,7 @@ body.dark .pd-sym-chip.on{background:#4a2b36;color:#ff9fbb;border-color:#7a3f52;
             <span class="acct-pill-tx" id="acctPillText">全部账户</span>
             <span class="acct-caret">▾</span>
           </div>
+          <button type="button" class="cal-today-btn cal-up-btn ju-edit" onclick="calUpload()" title="上传到云端">上传</button>
           <button type="button" class="cal-today-btn" onclick="calBackToday()">今天</button>
         </div>
         <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span><span class="sun">日</span></div>
@@ -1283,7 +1375,7 @@ body.dark .pd-sym-chip.on{background:#4a2b36;color:#ff9fbb;border-color:#7a3f52;
   </div>
 
   <!-- 筛选面板 -->
-  <div class="tab-panel active" id="panelFilter">
+  <div class="tab-panel" id="panelFilter">
     <select id="yearSel" onchange="doSearch()"><option value="">全部年份</option></select>
     <select id="monthSel" onchange="doSearch()">
       <option value="">全部月份</option>
@@ -1339,6 +1431,41 @@ body.dark .pd-sym-chip.on{background:#4a2b36;color:#ff9fbb;border-color:#7a3f52;
         <span class="xz-foot-btn" onclick="xzOpenSearch()" title="搜索">🔍</span>
         <span class="xz-foot-btn" onclick="xzAdd()" title="添加">＋</span>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 收藏页（iTab 风格整页） -->
+<div class="fav-page" id="favPage">
+  <div class="fav-blob b1"></div><div class="fav-blob b2"></div><div class="fav-blob b3"></div>
+  <div class="fav-inner">
+    <div class="fav-top">
+      <button class="fav-back" onclick="closeFavPage()" aria-label="返回">‹</button>
+      <div class="fav-title">收藏</div>
+      <button class="fav-mng" id="favMngBtn" onclick="favToggleManage()">管理</button>
+      <button class="fav-add" onclick="favAdd()" aria-label="添加">＋</button>
+    </div>
+    <div class="fav-hero">
+      <div class="fav-clock" id="favClock">00:00</div>
+      <div class="fav-date" id="favDate"></div>
+    </div>
+    <div class="fav-search"><input id="favSearch" placeholder="搜索收藏的网站…" oninput="favRender()" autocomplete="off"></div>
+    <div class="fav-grid" id="favGrid"></div>
+    <div class="fav-empty" id="favEmpty" style="display:none;">还没有收藏，点右上角「＋」添加网站</div>
+  </div>
+</div>
+
+<!-- 新增/编辑收藏 -->
+<div class="modal-overlay" id="favModal" onclick="if(event.target===this) closeFavModal()">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="modal-title" id="favModalTitle">新增收藏</div>
+    <div style="text-align:left;font-size:13px;color:#888;margin:6px 0 4px;">名称：</div>
+    <input type="text" id="favNameInput" placeholder="例如：B站 / 小红书" autocomplete="off">
+    <div style="text-align:left;font-size:13px;color:#888;margin:8px 0 4px;">网址：</div>
+    <input type="text" id="favUrlInput" placeholder="https://..." autocomplete="off" style="width:100%;">
+    <div class="btn-row" style="justify-content:flex-end;margin-top:12px;">
+      <button class="btn-sec" onclick="closeFavModal()">取消</button>
+      <button class="btn-pri" onclick="favSaveModal()">保存</button>
     </div>
   </div>
 </div>
@@ -4160,6 +4287,7 @@ function packCloudData(){
     card_badges: localStorage.getItem("card_badges"),
     last_music: localStorage.getItem("last_music"),
     fun: localStorage.getItem("jlt_fun"),
+    fav: localStorage.getItem("jlt_fav"),                   // 收藏页网站
     treehole: localStorage.getItem("jlt_treehole"),
     daynight: localStorage.getItem("jlt_daynight"),
     thQuick: localStorage.getItem("jlt_th_quick"),            // 树洞用过的人（快捷用户名）
@@ -4327,6 +4455,7 @@ function applyImportedData(imported){
     if(imported.card_badges) localStorage.setItem("card_badges", typeof imported.card_badges === "string" ? imported.card_badges : JSON.stringify(imported.card_badges));
     if(imported.last_music) localStorage.setItem("last_music", imported.last_music);
     if(imported.fun) localStorage.setItem("jlt_fun", typeof imported.fun === "string" ? imported.fun : JSON.stringify(imported.fun));
+    if(imported.fav) localStorage.setItem("jlt_fav", typeof imported.fav === "string" ? imported.fav : JSON.stringify(imported.fav));
     if(imported.treehole) localStorage.setItem("jlt_treehole", typeof imported.treehole === "string" ? imported.treehole : JSON.stringify(imported.treehole));
     if(imported.daynight) localStorage.setItem("jlt_daynight", imported.daynight);
     if(imported.thQuick) localStorage.setItem("jlt_th_quick", typeof imported.thQuick === "string" ? imported.thQuick : JSON.stringify(imported.thQuick));
@@ -5686,7 +5815,7 @@ function fallbackCopy(text, done){
 const VIEW_PWD = atob("MTIz");     // 访客模式（编码混淆）
 const EDIT_PWD = atob("MzI4");     // 编辑模式（编码混淆）
 let viewMode = "full";   // "full" | "view"
-let currentTab = "filter";  // 当前激活选项卡：time(时光) / filter(轨迹) / fun(拾趣)
+let currentTab = "time";  // 当前激活选项卡：time(时光) / filter(轨迹) / fun(拾趣)
 function openCacheConfirm(){
   document.getElementById("cachePwd").value = "";
   document.getElementById("cacheConfirmModal").style.display = "flex";
@@ -5704,6 +5833,15 @@ function openCacheConfirm(){
   ov.addEventListener("touchstart", tryFocus, { once: true, passive: true });
 }
 function closeCacheConfirm(){ document.getElementById("cacheConfirmModal").style.display = "none"; }
+
+/* 清空后的锁定态：页面上除登录弹窗外的任何点击，都先弹出登录 */
+document.addEventListener("click", function(e){
+  if(!document.body.classList.contains("jt-locked")) return;
+  const t = e.target;
+  if(t && t.closest && t.closest("#cacheConfirmModal")) return;
+  e.preventDefault(); e.stopPropagation();
+  openCacheConfirm();
+}, true);
 
 // 应用显示模式：full 完整 / view 访客（隐藏编辑相关）
 function applyViewMode(mode){
@@ -7860,7 +7998,8 @@ function renderFun(){
   const list = document.getElementById("funList");
   if(!list) return;
   const editMode = isFunEditMode() && funEditActive;
-  const rand = `<span class="fun-chip fun-random" onclick="funRandom()" title="随机进入一个拾趣">🎲 随机</span>`;
+  const rand = `<span class="fun-chip fun-random" onclick="funRandom()" title="随机进入一个拾趣">🎲 随机</span>`
+    + `<span class="fun-chip fun-fav" onclick="openFavPage()" title="打开收藏页">⭐ 收藏</span>`;
   list.innerHTML = rand + items.map((it, i) => {
     const x = editMode ? `<span class="fun-del" onclick="event.stopPropagation();delFun(${i})" title="删除">×</span>` : "";
     return `<span class="fun-chip${it.url ? "" : " fun-no-url"}${editMode ? " fun-edit-mode" : ""}" data-idx="${i}">${escapeHtml(it.name)}${x}</span>`;
@@ -7870,6 +8009,148 @@ function renderFun(){
   }
 }
 function isFunEditMode(){ return viewMode === "full" && isAuthGranted(); }
+
+/* ---------- 收藏页（iTab 风格：时钟 + 搜索 + 图标网格） ---------- */
+const FAV_KEY = "jlt_fav";
+function loadFav(){ try{ return JSON.parse(localStorage.getItem(FAV_KEY)) || []; }catch(e){ return []; } }
+function saveFav(list){
+  localStorage.setItem(FAV_KEY, JSON.stringify(list));
+  try{ markDirty("fav"); }catch(e){}
+  favRender();
+}
+let favManage = false, favHoldTimer = null, favClockTimer = null, favEditIdx = -1;
+function favHost(u){ try{ return new URL(u).hostname.replace(/^www\./, ""); }catch(e){ return ""; } }
+function favHue(t){ let h = 0; t = t || "x"; for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return h; }
+function favIconHtml(it){
+  const host = favHost(it.url) || "";
+  const ch = ((it.name || host || "?").trim().charAt(0) || "?").toUpperCase();
+  const hue = favHue(host || it.name);
+  const bg = "linear-gradient(135deg,hsl(" + hue + ",80%,70%),hsl(" + ((hue + 38) % 360) + ",72%,58%))";
+  const src = it.icon || (host ? "https://" + host + "/favicon.ico" : "");
+  return '<span class="fav-ico" style="background:' + bg + '"><b>' + escapeHtml(ch) + "</b>"
+    + (src ? '<img src="' + escapeHtml(src) + '" alt="" loading="lazy" onerror="this.remove()">' : "")
+    + "</span>";
+}
+function favClock(){
+  const c = document.getElementById("favClock"), d = document.getElementById("favDate");
+  const now = new Date();
+  if(c) c.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  if(d) d.textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日 星期" + (WEEK_CN[now.getDay()] || "");
+}
+function favRender(){
+  const grid = document.getElementById("favGrid");
+  if(!grid) return;
+  const inp = document.getElementById("favSearch");
+  const kw = ((inp && inp.value) || "").trim().toLowerCase();
+  const all = loadFav();
+  const rows = all.map((it, i) => ({ it: it, i: i })).filter(r => {
+    if(!kw) return true;
+    return ((r.it.name || "") + " " + (r.it.url || "")).toLowerCase().indexOf(kw) >= 0;
+  });
+  const empty = document.getElementById("favEmpty");
+  if(empty) empty.style.display = rows.length ? "none" : "";
+  grid.classList.toggle("manage", favManage);
+  grid.innerHTML = rows.map(r =>
+    '<div class="fav-item" data-i="' + r.i + '" title="' + escapeHtml(r.it.name || r.it.url || "") + '">'
+      + '<span class="fav-del" onclick="event.stopPropagation();favDel(' + r.i + ')">×</span>'
+      + favIconHtml(r.it)
+      + '<span class="fav-nm">' + escapeHtml(r.it.name || favHost(r.it.url) || "未命名") + "</span>"
+    + "</div>").join("")
+    + '<div class="fav-item fav-new" onclick="favAdd()" title="添加收藏"><span class="fav-ico"><b>＋</b></span><span class="fav-nm">添加</span></div>';
+}
+function openFavPage(){
+  const el = document.getElementById("favPage");
+  if(!el) return;
+  favManage = false;
+  const mb = document.getElementById("favMngBtn"); if(mb) mb.textContent = "管理";
+  const si = document.getElementById("favSearch"); if(si) si.value = "";
+  el.classList.add("on");
+  document.body.style.overflow = "hidden";
+  favRender(); favClock();
+  clearInterval(favClockTimer);
+  favClockTimer = setInterval(favClock, 15000);
+}
+function closeFavPage(){
+  const el = document.getElementById("favPage");
+  if(el) el.classList.remove("on");
+  document.body.style.overflow = "";
+  favManage = false;
+  clearInterval(favClockTimer); favClockTimer = null;
+}
+function favToggleManage(force){
+  favManage = typeof force === "boolean" ? force : !favManage;
+  const grid = document.getElementById("favGrid");
+  if(grid) grid.classList.toggle("manage", favManage);
+  const b = document.getElementById("favMngBtn");
+  if(b) b.textContent = favManage ? "完成" : "管理";
+}
+function favAdd(){
+  favEditIdx = -1;
+  const t = document.getElementById("favModalTitle"); if(t) t.textContent = "新增收藏";
+  document.getElementById("favNameInput").value = "";
+  document.getElementById("favUrlInput").value = "";
+  document.getElementById("favModal").style.display = "flex";
+  setTimeout(() => { try{ document.getElementById("favUrlInput").focus(); }catch(e){} }, 80);
+}
+function openFavEdit(i){
+  const it = loadFav()[i];
+  if(!it) return;
+  favEditIdx = i;
+  const t = document.getElementById("favModalTitle"); if(t) t.textContent = "编辑收藏";
+  document.getElementById("favNameInput").value = it.name || "";
+  document.getElementById("favUrlInput").value = it.url || "";
+  document.getElementById("favModal").style.display = "flex";
+}
+function closeFavModal(){ document.getElementById("favModal").style.display = "none"; }
+function favSaveModal(){
+  const n = document.getElementById("favNameInput").value.trim();
+  let u = document.getElementById("favUrlInput").value.trim();
+  if(!u){ showToast("请填写网址", 2); return; }
+  if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+  const list = loadFav();
+  const name = n || favHost(u) || "未命名";
+  if(favEditIdx >= 0 && list[favEditIdx]){
+    list[favEditIdx] = Object.assign({}, list[favEditIdx], { name: name, url: u });
+  }else{
+    list.push({ id: "f" + Date.now(), name: name, url: u });
+  }
+  saveFav(list); closeFavModal(); showToast("已保存", 2);
+}
+function favDel(i){
+  const list = loadFav(); const it = list[i];
+  if(!it) return;
+  if(!confirm("删除收藏「" + (it.name || it.url) + "」？")) return;
+  list.splice(i, 1); saveFav(list);
+}
+(function bindFavPage(){
+  const grid = document.getElementById("favGrid");
+  if(!grid) return;
+  grid.addEventListener("click", e => {
+    const item = e.target.closest(".fav-item");
+    if(!item || item.classList.contains("fav-new")) return;
+    if(e.target.closest(".fav-del")) return;
+    const i = +item.dataset.i;
+    if(favManage){ openFavEdit(i); return; }
+    const it = loadFav()[i];
+    if(it && it.url) window.open(it.url, "_blank", "noopener");
+    else showToast("这个收藏还没有网址", 2);
+  });
+  grid.addEventListener("pointerdown", e => {
+    if(e.target.closest(".fav-new")) return;
+    if(!e.target.closest(".fav-item")) return;
+    clearTimeout(favHoldTimer);
+    favHoldTimer = setTimeout(() => favToggleManage(true), 600);
+  });
+  grid.addEventListener("pointerup", () => clearTimeout(favHoldTimer));
+  grid.addEventListener("pointercancel", () => clearTimeout(favHoldTimer));
+  document.addEventListener("keydown", e => {
+    if(e.key !== "Escape") return;
+    const fm = document.getElementById("favModal");
+    if(fm && fm.style.display === "flex"){ closeFavModal(); return; }
+    const fp = document.getElementById("favPage");
+    if(fp && fp.classList.contains("on")) closeFavPage();
+  });
+})();
 function funAdd(){ funEditingIndex = -1; openFunModal(); }
 function funRandom(){
   const items = loadFunItems().filter(it => it.url);
@@ -7906,7 +8187,7 @@ function bindFunPointer(){
     if(!isFunEditMode()) return;            // 访客：交给 click 跳转
     const chip = e.target.closest(".fun-chip");
     if(!chip) return;
-    if(chip.classList.contains("fun-random")) return;  // 随机项：点击走 funRandom，不参与长按/编辑
+    if(chip.classList.contains("fun-random") || chip.classList.contains("fun-fav")) return;  // 随机 / 收藏：不参与长按/编辑
     if(funEditActive && (chip.classList.contains("fun-add") || e.target.classList.contains("fun-del"))) return;
     funDown = { idx: +chip.dataset.idx, x: e.clientX, y: e.clientY, dragging: false, longFired: false, chip: chip };
     if(!funEditActive){
@@ -7973,16 +8254,19 @@ function bindFunClick(){
   list.addEventListener("click", e => {
     const chip = e.target.closest(".fun-chip");
     const isRand = chip && chip.classList.contains("fun-random");
+    const isFav = chip && chip.classList.contains("fun-fav");
     if(!isFunEditMode()){
-      if(isRand) funRandom();
+      if(isFav) openFavPage();
+      else if(isRand) funRandom();
       else if(chip) openFun(+chip.dataset.idx);
       return;
     }
     if(funEditActive){
       if(!chip){ funEditActive = false; renderFun(); }   // 点空白退出
+      else if(isFav) openFavPage();
       else if(isRand) funRandom();
     }else if(chip){
-      if(isRand) funRandom(); else openFun(+chip.dataset.idx);
+      if(isFav) openFavPage(); else if(isRand) funRandom(); else openFun(+chip.dataset.idx);
     }
   });
 }
@@ -8142,6 +8426,8 @@ async function wipeEverythingAndReload(){
       await Promise.all((regs || []).map(r => r.unregister()));
     }
   }catch(e){}
+  // 清空后进入锁定态：重载后不显示时光页，点任何按钮都会要求登录
+  try{ localStorage.setItem("jlt_wipe_lock", "1"); }catch(e){}
   // 重载：加时间戳，保证不是从缓存里恢复
   const base = location.pathname;
   location.replace(base + "?fresh=" + Date.now());
@@ -8169,6 +8455,8 @@ async function enterWithPwd(){
   }
   localStorage.setItem("jlt_mode", mode === "full" ? "full" : "view");  // 持久化模式，下次打开网址自动恢复
   sessionStorage.setItem("auth_granted", "1");
+  try{ localStorage.removeItem("jlt_wipe_lock"); }catch(e){}
+  document.body.classList.remove("jt-locked");
   applyViewMode(mode);
   sessionStorage.removeItem("cloud_locked");
   pushLoginLog(mode === "full" ? "登录（编辑模式）" : "登录（访客模式）");  // 本地立即写入、云端后台提交，不阻塞
@@ -8179,7 +8467,8 @@ async function enterWithPwd(){
   [
     STORAGE.cards, STORAGE.title, "anniversaries", "jlt_theme", "jlt_fun", "jlt_treehole",
     "jlt_daynight", "card_badges", "last_music", "cloud_loaded",
-    "jlt_th_quick", "jlt_th_recent_avatars", "jlt_th_first_done", "jlt_fun_edit", "jlt_captions", "jlt_xinze"
+    "jlt_th_quick", "jlt_th_recent_avatars", "jlt_th_first_done", "jlt_fun_edit", "jlt_captions", "jlt_xinze",
+    "jlt_fav", "jlt_pd_sym"
   ].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   // 只清页面本体缓存，图片（含已缓存的原图）保留；Service Worker 保持注册，交给它自己的版本更新
   await clearLocalBrowserCache();
@@ -8234,20 +8523,25 @@ async function cloudPullAfterClear(){
 }
 
 /* 登录后每 30 秒轮询云端：发现新备份就提醒登录更新（只弹一次） */
-let cloudWatcherTimer = null, cloudUpdatePrompted = false;
+let cloudWatcherTimer = null, cloudUpdatePrompted = false, _cloudPromptAt = 0;
+/* 同一时间只提醒一次：返回 true 表示这次可以弹 */
+function _cloudPromptGate(){
+  if(cloudUpdatePrompted && Date.now() - _cloudPromptAt < 10 * 60 * 1000) return false;
+  if(Date.now() - _cloudPromptAt < 60 * 1000) return false;
+  _cloudPromptAt = Date.now(); cloudUpdatePrompted = true;
+  return true;
+}
 function startCloudWatcher(){
   if(cloudWatcherTimer) clearInterval(cloudWatcherTimer);
   cloudUpdatePrompted = false;
   cloudWatcherTimer = setInterval(async () => {
     try{
-      if(isCloudLocked()) return;
       const all = await wdList();
       const files = all.filter(f => !(f.label+"").startsWith("树洞") && !(f.label+"").startsWith("心喜簿"));
       if(!files.length) return;
       const latest = files[0];
       const seen = parseFloat(localStorage.getItem("jlt_cloud_seen_ts") || "0");
-      if(latest.ts && latest.ts > seen + 1 && !cloudUpdatePrompted){
-        cloudUpdatePrompted = true;
+      if(latest.ts && latest.ts > seen + 1 && _cloudPromptGate()){
         const ok = confirm("检测到云端有新的数据，是否登录后载入最新版？");
         if(ok) openCacheConfirm();
       }
@@ -8298,12 +8592,11 @@ document.getElementById("cacheEnterBtn").addEventListener("click", enterWithPwd)
 /* 本地浏览时后台检测云端是否有更新的备份：有则提示登录后载入最新版 */
 async function checkCloudUpdate(){
   try{
-    if(isCloudLocked()) return;
     const files = (await wdList()).filter(f => !(f.label+"").startsWith("树洞") && !(f.label+"").startsWith("心喜簿"));
     if(!files.length) return;
     const latest = files[0];
     const seen = parseFloat(localStorage.getItem("jlt_cloud_seen_ts") || "0");
-    if(latest.ts && latest.ts > seen + 1){
+    if(latest.ts && latest.ts > seen + 1 && _cloudPromptGate()){
       const ok = confirm("检测到云端有新的数据，是否登录后载入最新版？");
       if(ok) openCacheConfirm();
     }
@@ -9109,7 +9402,7 @@ function bindFootLongPress(){
 /* ---------- 上传红点：仅编辑模式下有改动时，上传按钮显示红点 ---------- */
 /* ---------- 上传红点：本次页面打开后有改动才显示（内存标记，不跨会话残留）----------
    标记带组件类型，上传弹窗据此列出具体修改了哪些部分 */
-const DIRTY_LABEL = { cards: "轨迹", title: "大标题", theme: "主题", anni: "纪念日", fun: "移步", music: "背景音乐", treehole: "树洞", xinze: "心喜簿", cal: "事项", accounts: "账户", acctSel: "账户选择", period: "生理期", pdDays: "生理期记录", pdSet: "生理期设置" };
+const DIRTY_LABEL = { cards: "轨迹", title: "大标题", theme: "主题", anni: "纪念日", fun: "移步", music: "背景音乐", treehole: "树洞", xinze: "心喜簿", fav: "收藏", cal: "事项", accounts: "账户", acctSel: "账户选择", period: "生理期", pdDays: "生理期记录", pdSet: "生理期设置" };
 let dirtyFlags = {};
 function markDirty(type){ dirtyFlags[type] = true; updateDirtyDot(); }
 function clearDirty(){ dirtyFlags = {}; updateDirtyDot(); }
@@ -9900,6 +10193,13 @@ function calShift(n){
   const t = new Date();
   calSel = (calY === t.getFullYear() && calM === t.getMonth()) ? ymdOf(t) : ymdOf(new Date(calY, calM, 1));
   renderCalendar();
+}
+/* 时光页「上传」：把当前内容上传成云端新节点 */
+function calUpload(){
+  if(document.body.classList.contains("jt-locked") || !isAuthGranted()) return openCacheConfirm();
+  if(viewMode !== "full") return showToast("访客模式不能上传，请用编辑暗号登录", 3);
+  if(isCloudLocked()) return showToast("云端未连接：请点「清缓」输入暗号「进入」", 4);
+  wdUpload();
 }
 function calBackToday(){
   const t = new Date();
@@ -11290,6 +11590,11 @@ function init(){
     sessionStorage.setItem("view_mode", "view");
     sessionStorage.setItem("cloud_locked", "1");
   }
+  // 点「清空」后重载：整页锁定，没有时光页；任何按钮都弹登录
+  if(localStorage.getItem("jlt_wipe_lock") === "1"){
+    document.body.classList.add("jt-locked");
+    sessionStorage.removeItem("cache_prompt_shown");
+  }
   applyViewMode(savedMode === "full" ? "full" : "view");
   if(!sessionStorage.getItem("cache_prompt_shown")) openCacheConfirm();
   // 点「进入」后清缓存重载：拿到最新页面后自动拉取云端数据
@@ -11309,6 +11614,9 @@ function init(){
   setInterval(() => { if(getDayNight() === "auto") applyDayNight(); }, 60000);  // 自动模式按时段刷新深浅
   registerSW();
   setTimeout(() => { try{ probeCdnHost(); }catch(e){} }, 2000);   // 空闲时测一下哪个 CDN 节点最快
+  // 默认落在「时光」页：卡片时间轴只在轨迹页显示，先隐藏，避免漏到时光页下面
+  const _tl0 = document.getElementById("timelineWrap");
+  if(_tl0 && currentTab !== "filter") _tl0.style.display = "none";
   renderAnniChips();
   seedAnniversaries();
   renderAnniChips();
@@ -11326,6 +11634,11 @@ function init(){
   checkAnniToday();
   // 打开页面静默核对一次本地原图缓存（只影响「用原图还是缩略图」，不弹任何提示）
   if(isAuthGranted()) scheduleVerifyFullCache();
+  // 本地浏览（未登录）也要盯云端：载入本地后 3 秒先查一次，之后每 30 秒轮询，有新备份就弹登录
+  if(!isAuthGranted()){
+    setTimeout(() => { try{ checkCloudUpdate(); }catch(e){} }, 3000);
+    startCloudWatcher();
+  }
 }
 if(document.readyState === "loading"){
   document.addEventListener("DOMContentLoaded", init);
