@@ -4,7 +4,7 @@
        - 有缓存就立刻返回，首屏不用等 github.io 那一秒多的往返（手机上最明显）
        - 同时后台拉最新版，发现 ETag 变了就给页面发消息，页面自己刷新一次
        - 图片等静态资源仍然缓存优先、只存 200 */
-const CACHE = 'jltime-v15';
+const CACHE = 'jltime-v16';
 const ETAG_KEY = './__page_etag';
 
 self.addEventListener('install', e => {
@@ -51,23 +51,19 @@ self.addEventListener('fetch', e => {
   if(e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
 
-  // 页面本体：缓存先出（秒开），后台校验版本
+  // 页面本体：网络优先（最多等 2.5 秒），拿到最新代码就用最新的；弱网/离线才退回缓存
   if(e.request.mode === 'navigate' || url.pathname.endsWith('/index.html')){
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const hit = await cache.match('./index.html');
-      if(hit){
-        e.waitUntil(revalidate(e.request));
-        return hit;
-      }
-      try{
-        const resp = await fetch(new Request(e.request.url, { cache: 'no-store' }));
-        if(resp && resp.ok){ e.waitUntil(putPage(resp.clone())); return resp; }
-        return resp;
-      }catch(err){
-        const any = await caches.match('./');
-        return any || new Response('offline', { status: 503 });
-      }
+      const net = fetch(new Request(e.request.url, { cache: 'no-store' }))
+        .then(resp => { if(resp && resp.ok){ e.waitUntil(putPage(resp.clone())); return resp; } return null; })
+        .catch(() => null);
+      if(!hit) return (await net) || (await caches.match('./')) || new Response('offline', { status: 503 });
+      const fast = await Promise.race([net, new Promise(r => setTimeout(() => r('__timeout__'), 2500))]);
+      if(fast && fast !== '__timeout__') return fast;
+      e.waitUntil(net.then(r => { if(r && r.ok) return revalidate(e.request); }).catch(() => {}));
+      return hit;
     })());
     return;
   }
