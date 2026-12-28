@@ -750,6 +750,8 @@ button{border-radius:12px;}
 .acct-pop-mask{position:fixed;inset:0;background:transparent;z-index:99000;display:none;}
 .acct-pop{position:fixed;left:50%;transform:translateX(-50%);top:150px;width:min(340px,92vw);background:#fff;border-radius:16px;border:1px solid #eef2f7;box-shadow:0 14px 34px rgba(40,55,80,.18);padding:8px;z-index:99001;display:none;max-height:66vh;overflow:auto;}
 .acct-pop.open,.acct-pop-mask.open{display:block;}
+.ap-group{display:flex;align-items:center;gap:6px;text-align:left;font-size:11px;color:#98a4b6;letter-spacing:.5px;padding:8px 8px 2px;}
+.ap-group i{width:5px;height:5px;border-radius:50%;background:#c9d3e0;display:inline-block;}
 .ap-row{display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:11px;font-size:13.5px;color:#3f4a5c;cursor:pointer;}
 .ap-row:active{background:#f4f8fd;}
 .ap-cb{width:19px;height:19px;flex:none;border-radius:6px;border:1.6px solid #d3dbe6;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;background:#fff;}
@@ -971,6 +973,70 @@ body.dark .pd-flow span,body.dark .pd-chips span{background:#2a2d34;color:#b9c2c
 body.dark .ym-grid span{background:#2a2d34;color:#dfe3ea;}
 body.dark .ym-years button{background:#2a2d34;color:#cfd3da;}
 body.dark .ym-years b{color:#e6e6e6;}
+
+/* ==================== 事项弹窗：小米日历式卡片 ==================== */
+.ev-sheet{background:#f2f3f5;padding:10px 10px 14px;border-radius:22px;}
+.ev-titlecard{position:relative;background:#fff;border-radius:16px;padding:4px 44px 4px 14px;display:flex;align-items:center;min-height:56px;}
+.ev-title{border:none;background:transparent;font-size:17px;color:#23272e;width:100%;outline:none;padding:10px 0;}
+.ev-title::placeholder{color:#c2c9d3;}
+.ev-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:none;background:#eceef2;color:#98a1ad;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ev-x:active{background:#e2e5ea;}
+.ev-card{background:#fff;border-radius:16px;margin-top:10px;padding:2px 14px;}
+.ev-row{display:flex;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid #f2f4f7;}
+.ev-row:last-child{border-bottom:none;}
+.ev-l{font-size:15px;color:#23272e;flex:none;min-width:60px;}
+.ev-v{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px;color:#8b94a1;}
+.ev-v b{font-weight:500;color:#8b94a1;}
+.ev-v em{font-style:normal;color:#c2c9d3;font-size:16px;}
+.ev-nav{cursor:pointer;}
+.ev-pill{display:inline-flex;align-items:center;justify-content:center;background:#f2f3f5;border-radius:10px;padding:6px 8px;flex:1 1 0;min-width:0;}
+.ev-pill + .ev-pill{margin-left:6px;}
+.ev-pill input{border:none;background:transparent;font-size:14px;color:#23272e;outline:none;font-family:inherit;text-align:center;width:100%;min-width:0;}
+.ev-pill:first-of-type{flex:1.35 1 0;}
+.ev-pill{position:relative;}
+.ev-pill input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.ev-tp.hide{display:none;}
+.ev-switch{margin-left:auto;position:relative;width:50px;height:30px;flex:none;}
+.ev-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2;}
+.ev-switch i{position:absolute;inset:0;background:#e6e9ee;border-radius:15px;transition:background .18s;}
+.ev-switch i::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .18s;}
+.ev-switch input:checked + i{background:#ff7da9;}
+.ev-switch input:checked + i::after{transform:translateX(20px);}
+.ev-sel{border:none;background:transparent;font-size:15px;color:#8b94a1;margin-left:auto;text-align:right;outline:none;font-family:inherit;max-width:60%;}
+.ev-noterow{min-height:46px;}
+.ev-noterow textarea{width:100%;border:none;background:transparent;outline:none;font-family:inherit;font-size:15px;color:#23272e;resize:none;height:44px;padding:8px 0;}
+/* 重复选择 */
+.rep-sheet{background:#f2f3f5;padding:10px 10px 14px;border-radius:22px;}
+.rep-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px;}
+.rep-head b{font-size:16px;color:#23272e;}
+.rep-head button{width:32px;height:32px;border:none;background:transparent;font-size:20px;color:#23272e;cursor:pointer;line-height:1;}
+.rep-head span{width:32px;}
+.rep-list{background:#fff;border-radius:16px;overflow:hidden;}
+.rep-item{display:flex;align-items:center;justify-content:space-between;padding:16px 16px;font-size:16px;color:#23272e;border-bottom:1px solid #f2f4f7;cursor:pointer;}
+.rep-item:last-child{border-bottom:none;}
+.rep-item.on{color:#2f7cf6;}
+.rep-item .tick{color:#2f7cf6;font-size:16px;}
+.rep-item:active{background:#f7f9fc;}
+.rep-step{display:flex;align-items:center;gap:5px;margin-left:auto;background:#f2f3f5;border-radius:10px;padding:4px 6px;}
+.rep-step button{width:26px;height:26px;border:none;background:transparent;font-size:16px;color:#5b6b82;cursor:pointer;line-height:1;}
+.rep-step b{min-width:24px;text-align:center;font-size:15px;color:#23272e;font-weight:600;}
+.rep-step em{font-style:normal;font-size:12px;color:#8b94a1;margin:0 3px 0 2px;}
+.rep-tip{font-size:12px;color:#98a1ad;text-align:left;padding:8px 6px 0;}
+body.dark .ev-sheet,body.dark .rep-sheet{background:#1b1d22;}
+body.dark .ev-titlecard,body.dark .ev-card,body.dark .rep-list{background:#26282f;}
+body.dark .ev-title,body.dark .ev-l,body.dark .ev-pill input,body.dark .ev-noterow textarea,body.dark .rep-item,body.dark .rep-step b{color:#e6e6e6;}
+body.dark .ev-row{border-bottom-color:#2f323a;}
+body.dark .ev-pill,body.dark .rep-step{background:#33363f;}
+body.dark .ev-switch i{background:#3a3e48;}
+/* 生理期：流量水滴 / 痛经闪电 */
+.pd-drops,.pd-bolts{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.pd-drops span{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.28;transition:opacity .12s,transform .12s;}
+.pd-drops span svg{fill:#ff5b8a;display:block;}
+.pd-drops span.on{opacity:1;}
+.pd-bolts span{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.28;transition:opacity .12s,transform .12s;}
+.pd-bolts span svg{fill:#ff5b8a;display:block;}
+.pd-bolts span.on{opacity:1;}
+.pd-drops span:active,.pd-bolts span:active{transform:scale(1.15);}
 </style>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://gcore.jsdelivr.net">
@@ -1230,23 +1296,101 @@ body.dark .ym-years b{color:#e6e6e6;}
 <div class="acct-pop-mask" id="acctPopMask" onclick="closeAcctPop()"></div>
 <div class="acct-pop" id="acctPop"></div>
 
-<!-- 时光：新增 / 编辑事项 -->
+<!-- 时光：新增 / 编辑事项（照小米日历的卡片样式：全天开关 / 开始 / 结束 / 重复） -->
 <div class="modal-overlay" id="evModal">
-  <div class="modal-box" style="max-width:420px;">
-    <div class="modal-title" id="evModalTitle">新增事项</div>
-    <div class="fld"><label>事项</label><input id="evTitle" placeholder="例如：体检、约会、还书" maxlength="40"></div>
-    <div class="fld"><label>账户</label><select id="evAccount"></select></div>
-    <div class="fld2">
-      <div class="fld"><label>日期</label><input type="date" id="evDate"></div>
-      <div class="fld"><label>结束（可选）</label><input type="date" id="evEnd"></div>
+  <div class="modal-box ev-sheet" style="max-width:420px;">
+    <div class="ev-titlecard">
+      <input id="evTitle" class="ev-title" placeholder="标题" maxlength="40">
+      <button type="button" class="ev-x" onclick="closeEventModal()" aria-label="关闭">✕</button>
     </div>
-    <div class="fld"><label>时间（可选）</label><input type="time" id="evTime"></div>
-    <div class="fld"><label>备注</label><textarea id="evNote" placeholder="补充说明…"></textarea></div>
+    <div class="ev-card">
+      <div class="ev-row">
+        <span class="ev-l">全天事件</span>
+        <label class="ev-switch"><input type="checkbox" id="evAllDay" onchange="evToggleAllDay()"><i></i></label>
+      </div>
+      <div class="ev-row">
+        <span class="ev-l">开始</span>
+        <span class="ev-pill"><input type="date" id="evDate"></span>
+        <span class="ev-pill ev-tp" id="evTimeWrap"><input type="time" id="evTime"></span>
+      </div>
+      <div class="ev-row">
+        <span class="ev-l">结束</span>
+        <span class="ev-pill"><input type="date" id="evEnd"></span>
+        <span class="ev-pill ev-tp" id="evEndTimeWrap"><input type="time" id="evEndTime"></span>
+      </div>
+    </div>
+    <div class="ev-card">
+      <div class="ev-row ev-nav" onclick="openRepPicker()">
+        <span class="ev-l">重复</span>
+        <span class="ev-v"><b id="evRepText">永不</b><em>›</em></span>
+      </div>
+    </div>
+    <div class="ev-card">
+      <div class="ev-row">
+        <span class="ev-l">账户</span>
+        <select id="evAccount" class="ev-sel"></select>
+      </div>
+      <div class="ev-row ev-noterow"><textarea id="evNote" placeholder="备注"></textarea></div>
+    </div>
     <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:12px;">
-      <button class="btn-pri" onclick="saveEventModal()" style="padding:7px 11px;font-size:13px;white-space:nowrap;">保存</button>
-      <button class="btn-danger" id="evDelBtn" onclick="delEvent()" style="display:none;padding:7px 11px;font-size:13px;white-space:nowrap;">删除</button>
-      <button class="btn-sec" onclick="closeEventModal()" style="padding:7px 11px;font-size:13px;white-space:nowrap;">关闭</button>
+      <button class="btn-pri" onclick="saveEventModal()" style="padding:8px 14px;font-size:13px;white-space:nowrap;">保存</button>
+      <button class="btn-danger" id="evDelBtn" onclick="delEvent()" style="display:none;padding:8px 14px;font-size:13px;white-space:nowrap;">删除</button>
+      <button class="btn-sec" onclick="closeEventModal()" style="padding:8px 14px;font-size:13px;white-space:nowrap;">关闭</button>
     </div>
+  </div>
+</div>
+
+<!-- 重复选项（永不/每天/周一至周五/每周/每月/每年/自定义） -->
+<div class="modal-overlay" id="repModal">
+  <div class="modal-box rep-sheet" style="max-width:400px;">
+    <div class="rep-head"><button type="button" onclick="closeRepPicker()">‹</button><b>重复</b><span></span></div>
+    <div class="rep-list" id="repList"></div>
+  </div>
+</div>
+
+<!-- 自定义重复：频率 + 每 N + 结束重复 -->
+<div class="modal-overlay" id="repCustomModal">
+  <div class="modal-box rep-sheet" style="max-width:400px;">
+    <div class="rep-head"><button type="button" onclick="backToRepPicker()">‹</button><b>自定义重复</b><span></span></div>
+    <div class="ev-card" style="margin-top:4px;">
+      <div class="ev-row">
+        <span class="ev-l">频率</span>
+        <select id="repUnit" class="ev-sel" style="max-width:120px;" onchange="repUnitChange()">
+          <option value="day">天</option><option value="week">周</option><option value="month">月</option><option value="year">年</option>
+        </select>
+      </div>
+      <div class="ev-row">
+        <span class="ev-l">每</span>
+        <span class="rep-step"><button type="button" onclick="repEveryStep(-1)">−</button><b id="repEveryVal">1</b><button type="button" onclick="repEveryStep(1)">＋</button><em id="repUnitText">天</em></span>
+      </div>
+    </div>
+    <div class="ev-card">
+      <div class="ev-row ev-nav" onclick="openRepEndPicker()">
+        <span class="ev-l">结束重复</span>
+        <span class="ev-v"><b id="repEndText">永不</b><em>›</em></span>
+      </div>
+      <div class="ev-row" id="repEndDateRow" style="display:none;">
+        <span class="ev-l">结束日期</span>
+        <span class="ev-pill"><input type="date" id="repEndDate"></span>
+      </div>
+      <div class="ev-row" id="repEndCountRow" style="display:none;">
+        <span class="ev-l">重复次数</span>
+        <span class="rep-step"><button type="button" onclick="repCountStep(-1)">−</button><b id="repCountVal">10</b><button type="button" onclick="repCountStep(1)">＋</button><em>次</em></span>
+      </div>
+    </div>
+    <div class="rep-tip" id="repTip">事件将会每天重复提醒</div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn-pri" onclick="repCustomDone()">完成</button>
+      <button class="btn-sec" onclick="backToRepPicker()">返回</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结束重复（永不/时间/次数） -->
+<div class="modal-overlay" id="repEndModal">
+  <div class="modal-box rep-sheet" style="max-width:400px;">
+    <div class="rep-head"><button type="button" onclick="closeRepEndPicker()">‹</button><b>结束重复</b><span></span></div>
+    <div class="rep-list" id="repEndList"></div>
   </div>
 </div>
 
@@ -1256,8 +1400,19 @@ body.dark .ym-years b{color:#e6e6e6;}
     <div class="modal-title">账户管理</div>
     <div class="acct-tip">↑↓ 调整顺序，每个账户一种颜色，事项按账户颜色插进日历；「生理期」账户固定保留。</div>
     <div class="acct-list" id="acctList"></div>
+    <div class="btn-row" style="margin-top:14px;justify-content:center;display:flex;gap:10px;">
+      <button class="btn-pri" onclick="openAcctAdd()" style="padding:9px 20px;">添加</button>
+      <button class="btn-sec" onclick="closeAcctModal()" style="padding:9px 20px;">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加账户：点头「添加」才弹出，填头像 / 颜色 / 名称 -->
+<div class="modal-overlay" id="acctAddModal">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-title" id="acctAddTitle">添加账户</div>
     <div class="acct-new">
-      <input id="acctNewName" placeholder="新账户名称（如：工作、家人）" maxlength="10">
+      <input id="acctNewName" placeholder="账户名称（如：工作、家人）" maxlength="10">
       <div class="acct-colors" id="acctColors"></div>
       <div style="font-size:12px;color:#8b98ab;text-align:left;margin:2px 0 0;">头像（可不上传，用 emoji 或上传图片）：</div>
       <div class="av-picker" id="acctAvatarPick"></div>
@@ -1265,10 +1420,10 @@ body.dark .ym-years b{color:#e6e6e6;}
         <input id="acctAvatarInput" placeholder="或输入一个 emoji" maxlength="8" style="flex:1;">
         <button class="btn-sec" onclick="acctUploadAvatar()" style="padding:8px 12px;font-size:12.5px;white-space:nowrap;">传图</button>
       </div>
-      <button class="btn-pri" onclick="acctAdd()" style="width:100%;padding:9px 0;margin-top:10px;">＋ 添加账户</button>
     </div>
-    <div class="btn-row" style="margin-top:12px;">
-      <button class="btn-sec" onclick="closeAcctModal()">关闭</button>
+    <div class="btn-row" style="margin-top:14px;justify-content:center;display:flex;gap:10px;">
+      <button class="btn-pri" id="acctAddBtn" onclick="acctAdd()" style="padding:9px 20px;">确认添加</button>
+      <button class="btn-sec" onclick="closeAcctAdd()" style="padding:9px 20px;">取消</button>
     </div>
   </div>
 </div>
@@ -9273,14 +9428,19 @@ function renderAcctPop(){
     + '<span class="ap-cb">' + (allOn ? "✓" : "") + "</span>"
     + '<span class="ap-dot" style="background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7)"></span>'
     + '<span class="ap-name">全部账户</span></div>';
-  accts.forEach(a => {
-    const on = sel.indexOf(a.id) >= 0;
-    html += '<div class="ap-row' + (on ? " on" : "") + '" onclick="toggleAcctRow(\'' + a.id + '\')">'
-      + '<span class="ap-cb">' + (on ? "✓" : "") + "</span>"
-      + (a.avatar ? '<span class="ap-ava">' + avaInner(a) + "</span>" : '<span class="ap-dot" style="background:' + a.color + '"></span>')
-      + '<span class="ap-name">' + escapeHtml(a.name) + "</span>"
-      + (a.type === "period" ? '<span class="ap-tag">生理期</span>' : (a.type === "user" ? '<span class="ap-tag">用户</span>' : ""))
-      + "</div>";
+  [{ k: "self", t: "自建" }, { k: "func", t: "功能" }, { k: "user", t: "用户" }].forEach(g => {
+    const items = accts.filter(a => acctGroupOf(a) === g.k);
+    if(!items.length) return;
+    html += '<div class="ap-group"><i></i>' + g.t + "</div>";
+    items.forEach(a => {
+      const on = sel.indexOf(a.id) >= 0;
+      html += '<div class="ap-row' + (on ? " on" : "") + '" onclick="toggleAcctRow(\'' + a.id + '\')">'
+        + '<span class="ap-cb">' + (on ? "✓" : "") + "</span>"
+        + (a.avatar ? '<span class="ap-ava">' + avaInner(a) + "</span>" : '<span class="ap-dot" style="background:' + a.color + '"></span>')
+        + '<span class="ap-name">' + escapeHtml(a.name) + "</span>"
+        + (a.type === "period" ? '<span class="ap-tag">固定</span>' : ((a.type === "track" || a.type === "anni") ? '<span class="ap-tag">自动</span>' : ""))
+        + "</div>";
+    });
   });
   html += '<div class="ap-foot"><button onclick="closeAcctPop();openAcctModal()">账户管理</button>'
     + '<button onclick="closeAcctPop();openEventModal()">＋ 新增事项</button></div>';
@@ -9319,6 +9479,19 @@ function openAcctModal(){
   document.getElementById("acctModal").style.display = "flex";
 }
 function closeAcctModal(){ document.getElementById("acctModal").style.display = "none"; _avTargetId = null; }
+function openAcctAdd(){
+  _acctNewColor = ACCT_COLORS[loadAccounts().length % ACCT_COLORS.length];
+  _acctNewAvatar = "";
+  _avTargetId = null;
+  const n = document.getElementById("acctNewName"); if(n) n.value = "";
+  const a = document.getElementById("acctAvatarInput"); if(a) a.value = "";
+  const t = document.getElementById("acctAddTitle"); if(t) t.textContent = "添加账户";
+  const b = document.getElementById("acctAddBtn");
+  if(b){ b.textContent = "确认添加"; b.setAttribute("onclick", "acctAdd()"); }
+  renderAcctList();
+  document.getElementById("acctAddModal").style.display = "flex";
+}
+function closeAcctAdd(){ document.getElementById("acctAddModal").style.display = "none"; }
 function renderAcctList(){
   const box = document.getElementById("acctList");
   if(!box) return;
@@ -9380,6 +9553,12 @@ function acctPickAvatar(v){
 }
 function acctAvatarEdit(id){
   _avTargetId = id || null;
+  if(id){
+    document.getElementById("acctAddModal").style.display = "flex";
+    const t = document.getElementById("acctAddTitle"); if(t) t.textContent = "设置头像";
+    const b = document.getElementById("acctAddBtn");
+    if(b){ b.textContent = "完成"; b.setAttribute("onclick", "closeAcctAdd()"); }
+  }
   const inp = document.getElementById("acctAvatarInput");
   if(inp) inp.value = id ? String(acctById(id).avatar || "") : "";
   renderAcctAvatarPick();
@@ -9460,6 +9639,7 @@ function acctAdd(){
   _acctNewAvatar = "";
   const ai = document.getElementById("acctAvatarInput"); if(ai) ai.value = "";
   renderAcctList(); updateAcctPill(); renderCalendar();
+  closeAcctAdd();
   showToast("已添加账户「" + name + "」", 2);
 }
 
@@ -9515,9 +9695,11 @@ function itemsForDay(ds, vis, idx){
   const inVis = id => vis.indexOf(id) >= 0;
   idx.evs.forEach(e => {
     if(!inVis(e.account)) return;
-    if(ds >= e.date && ds <= (e.end || e.date))
-      out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "", time: e.time || "99:99",
-        sub: [e.time, acctById(e.account).name].filter(Boolean).join(" · "), account: e.account });
+    if(!evHits(e, ds)) return;
+    const repTxt = (e.rep && e.rep !== "none") ? evRepLabel(e) : "";
+    out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "",
+      time: e.time || (e.allDay ? "00:01" : "99:99"),
+      sub: [e.allDay ? "全天" : e.time, acctById(e.account).name, repTxt].filter(Boolean).join(" · "), account: e.account });
   });
   if(inVis(ACCT_TRACK)){
     (idx.cards[ds] || []).forEach(c => {
@@ -9738,28 +9920,207 @@ function calOpenItem(kind, id){
 
 /* ---------- 事项弹窗 ---------- */
 let evEditId = null;
+let _evRep = null;   // 当前编辑中的重复规则
 function openEventModal(id){
   if(!isFunEditMode()) return openCacheConfirm();
   const normal = normalAccounts();
   if(!normal.length) return showToast("先添加一个账户", 2);
   evEditId = id || null;
+  const ev = id ? loadEvents().find(e => e.id === id) : null;
   const sel = document.getElementById("evAccount");
   sel.innerHTML = normal.map(a => '<option value="' + a.id + '">' + escapeHtml(a.name) + "</option>").join("");
-  const ev = id ? loadEvents().find(e => e.id === id) : null;
-  document.getElementById("evModalTitle").textContent = ev ? "编辑事项" : "新增事项";
-  document.getElementById("evTitle").value = ev ? ev.title : "";
+  document.getElementById("evTitle").value = ev ? (ev.title || "") : "";
   document.getElementById("evDate").value = ev ? ev.date : (calSel || todayYmd());
   document.getElementById("evEnd").value = ev ? (ev.end || "") : "";
   document.getElementById("evTime").value = ev ? (ev.time || "") : "";
+  document.getElementById("evEndTime").value = ev ? (ev.etime || "") : "";
   document.getElementById("evNote").value = ev ? (ev.note || "") : "";
+  const allDay = ev ? !!ev.allDay : false;
+  document.getElementById("evAllDay").checked = allDay;
+  evToggleAllDay();
   if(ev) sel.value = ev.account;
   else {
     const vis = acctVisibleIds();
     const pick = normal.find(a => vis.indexOf(a.id) >= 0 && a.type === "custom") || normal.find(a => vis.indexOf(a.id) >= 0) || normal[0];
     if(pick) sel.value = pick.id;
   }
+  _evRep = ev ? {
+    rep: ev.rep || "none", repUnit: ev.repUnit || "day", repEvery: ev.repEvery || 1,
+    repEnd: ev.repEnd || "never", repEndDate: ev.repEndDate || "", repCount: ev.repCount || 10
+  } : { rep: "none", repUnit: "day", repEvery: 1, repEnd: "never", repEndDate: "", repCount: 10 };
+  evRepRefresh();
   document.getElementById("evDelBtn").style.display = ev ? "" : "none";
   document.getElementById("evModal").style.display = "flex";
+}
+function evToggleAllDay(){
+  const on = document.getElementById("evAllDay").checked;
+  document.getElementById("evTimeWrap").classList.toggle("hide", on);
+  document.getElementById("evEndTimeWrap").classList.toggle("hide", on);
+}
+function evRepLabel(r){
+  if(!r) return "永不";
+  if(r.rep === "daily") return "每天";
+  if(r.rep === "weekday") return "周一至周五";
+  if(r.rep === "weekly") return "每周";
+  if(r.rep === "monthly") return "每月";
+  if(r.rep === "yearly") return "每年";
+  if(r.rep === "custom"){
+    const u = { day: "天", week: "周", month: "月", year: "年" }[r.repUnit || "day"];
+    return "每 " + (r.repEvery || 1) + " " + u;
+  }
+  return "永不";
+}
+function evRepRefresh(){
+  const t = document.getElementById("evRepText");
+  if(t) t.textContent = evRepLabel(_evRep);
+}
+/* 重复选择 */
+const REP_OPTIONS = [["none", "永不"], ["daily", "每天"], ["weekday", "周一至周五"], ["weekly", "每周"], ["monthly", "每月"], ["yearly", "每年"], ["custom", "自定义"]];
+function openRepPicker(){
+  const box = document.getElementById("repList");
+  if(box) box.innerHTML = REP_OPTIONS.map(([k, n]) => {
+    const on = (_evRep.rep || "none") === k;
+    return '<div class="rep-item' + (on ? " on" : "") + '" onclick="repPick(\'' + k + '\')">' + n
+      + (on ? '<span class="tick">✓</span>' : (k === "custom" && _evRep.rep === "custom" ? '<span class="tick">✓</span>' : "")) + "</div>";
+  }).join("");
+  document.getElementById("repModal").style.display = "flex";
+}
+function closeRepPicker(){ document.getElementById("repModal").style.display = "none"; document.getElementById("evModal").style.display = "flex"; }
+function repPick(k){
+  if(k === "custom"){
+    closeRepPicker();
+    openRepCustom();
+    return;
+  }
+  _evRep.rep = k; _evRep.repEnd = "never";
+  evRepRefresh();
+  closeRepPicker();
+}
+function openRepCustom(){
+  document.getElementById("repCustomModal").style.display = "flex";
+  document.getElementById("repUnit").value = _evRep.repUnit || "day";
+  document.getElementById("repEveryVal").textContent = _evRep.repEvery || 1;
+  document.getElementById("repUnitText").textContent = ({ day: "天", week: "周", month: "月", year: "年" })[_evRep.repUnit || "day"];
+  repEndRefresh();
+  repTipRefresh();
+}
+function closeRepCustom(){ document.getElementById("repCustomModal").style.display = "none"; document.getElementById("evModal").style.display = "flex"; }
+function backToRepPicker(){ document.getElementById("repCustomModal").style.display = "none"; document.getElementById("repEndModal").style.display = "none"; openRepPicker(); }
+function repEveryStep(d){
+  _evRep.repEvery = Math.min(99, Math.max(1, (_evRep.repEvery || 1) + d));
+  document.getElementById("repEveryVal").textContent = _evRep.repEvery;
+  repTipRefresh();
+}
+function repUnitChange(){
+  const v = document.getElementById("repUnit").value;
+  _evRep.repUnit = v;
+  document.getElementById("repUnitText").textContent = ({ day: "天", week: "周", month: "月", year: "年" })[v];
+  repTipRefresh();
+}
+function repTipRefresh(){
+  const u = ({ day: "天", week: "周", month: "月", year: "年" })[_evRep.repUnit || "day"];
+  const n = _evRep.repEvery || 1;
+  const tip = document.getElementById("repTip");
+  if(tip) tip.textContent = "事件将会每 " + n + " " + u + "重复提醒" + (_evRep.repEnd === "date" && _evRep.repEndDate ? "，直到 " + _evRep.repEndDate : (_evRep.repEnd === "count" ? "，共 " + (_evRep.repCount || 10) + " 次" : ""));
+}
+function repEndRefresh(){
+  const mode = _evRep.repEnd || "never";
+  document.getElementById("repEndText").textContent = mode === "never" ? "永不" : (mode === "date" ? "按日期" : "按次数");
+  document.getElementById("repEndDateRow").style.display = mode === "date" ? "" : "none";
+  document.getElementById("repEndCountRow").style.display = mode === "count" ? "" : "none";
+  document.getElementById("repEndDate").value = _evRep.repEndDate || document.getElementById("evDate").value || "";
+  document.getElementById("repCountVal").textContent = _evRep.repCount || 10;
+  repTipRefresh();
+}
+function openRepEndPicker(){
+  const modes = [["never", "永不"], ["date", "时间"], ["count", "次数"]];
+  const box = document.getElementById("repEndList");
+  if(box) box.innerHTML = modes.map(([k, n]) =>
+    '<div class="rep-item' + ((_evRep.repEnd || "never") === k ? " on" : "") + '" onclick="repEndPick(\'' + k + '\')">' + n
+    + ((_evRep.repEnd || "never") === k ? '<span class="tick">✓</span>' : "") + "</div>").join("");
+  document.getElementById("repEndModal").style.display = "flex";
+}
+function closeRepEndPicker(){ document.getElementById("repEndModal").style.display = "none"; }
+function repEndPick(k){
+  _evRep.repEnd = k;
+  document.getElementById("repEndModal").style.display = "none";
+  repEndRefresh();
+}
+function repCountStep(d){
+  _evRep.repCount = Math.min(999, Math.max(1, (_evRep.repCount || 10) + d));
+  document.getElementById("repCountVal").textContent = _evRep.repCount;
+  repTipRefresh();
+}
+function repCustomDone(){
+  _evRep.rep = "custom";
+  _evRep.repUnit = document.getElementById("repUnit").value || "day";
+  _evRep.repEvery = parseInt(document.getElementById("repEveryVal").textContent, 10) || 1;
+  _evRep.repEndDate = document.getElementById("repEndDate").value || "";
+  _evRep.repCount = parseInt(document.getElementById("repCountVal").textContent, 10) || 10;
+  evRepRefresh();
+  closeRepCustom();
+}
+/* 某一天是否命中这条事项（含重复规则） */
+function evIsOccStart(e, c){
+  const start = parseYmd(e.date);
+  if(!start || !c || c < start) return false;
+  const rep = e.rep || "none";
+  if(rep === "none") return ymdOf(c) === e.date;
+  let k = -1;
+  if(rep === "daily") k = dayDiffD(start, c);
+  else if(rep === "weekday"){
+    const dow = c.getDay();
+    if(dow === 0 || dow === 6) return false;
+    k = dayDiffD(start, c);
+  }else if(rep === "weekly"){
+    if(c.getDay() !== start.getDay()) return false;
+    k = Math.round(dayDiffD(start, c) / 7);
+  }else if(rep === "monthly"){
+    if(c.getDate() !== start.getDate()) return false;
+    k = (c.getFullYear() - start.getFullYear()) * 12 + (c.getMonth() - start.getMonth());
+  }else if(rep === "yearly"){
+    if(c.getDate() !== start.getDate() || c.getMonth() !== start.getMonth()) return false;
+    k = c.getFullYear() - start.getFullYear();
+  }else if(rep === "custom"){
+    const n = Math.max(1, e.repEvery || 1), u = e.repUnit || "day";
+    if(u === "day"){
+      const diff = dayDiffD(start, c);
+      if(diff % n) return false;
+      k = diff / n;
+    }else if(u === "week"){
+      if(c.getDay() !== start.getDay()) return false;
+      const diff = dayDiffD(start, c);
+      if(diff % (7 * n)) return false;
+      k = diff / (7 * n);
+    }else if(u === "month"){
+      if(c.getDate() !== start.getDate()) return false;
+      const diff = (c.getFullYear() - start.getFullYear()) * 12 + (c.getMonth() - start.getMonth());
+      if(diff % n) return false;
+      k = diff / n;
+    }else{
+      if(c.getDate() !== start.getDate() || c.getMonth() !== start.getMonth()) return false;
+      const diff = c.getFullYear() - start.getFullYear();
+      if(diff % n) return false;
+      k = diff / n;
+    }
+  }
+  if(k < 0) return false;
+  if(e.repEnd === "date" && e.repEndDate && ymdOf(c) > e.repEndDate) return false;
+  if(e.repEnd === "count" && e.repCount && k >= e.repCount) return false;
+  return true;
+}
+function evHits(e, ds){
+  const rep = e.rep || "none";
+  if(rep === "none") return ds >= e.date && ds <= (e.end || e.date);
+  const d = parseYmd(ds);
+  if(!d) return false;
+  if(d < parseYmd(e.date)) return false;
+  const span = Math.max(0, dayDiffD(parseYmd(e.date), parseYmd(e.end || e.date)));
+  for(let i = 0; i <= span; i++){
+    const c = addDaysD(d, -i);
+    if(evIsOccStart(e, c)) return true;
+  }
+  return false;
 }
 function closeEventModal(){ document.getElementById("evModal").style.display = "none"; }
 function saveEventModal(){
@@ -9770,15 +10131,24 @@ function saveEventModal(){
   let end = document.getElementById("evEnd").value || "";
   if(end && !/^\d{4}-\d{2}-\d{2}$/.test(end)) end = "";
   if(end && end < date) end = date;
-  const time = document.getElementById("evTime").value || "";
+  const allDay = document.getElementById("evAllDay").checked;
+  const time = allDay ? "" : (document.getElementById("evTime").value || "");
+  const etime = allDay ? "" : (document.getElementById("evEndTime").value || "");
   const note = (document.getElementById("evNote").value || "").trim();
   const account = document.getElementById("evAccount").value;
   const list = loadEvents();
+  const rep = _evRep || { rep: "none" };
+  const payload = {
+    title: title, date: date, end: end || "", time: time, etime: etime, allDay: allDay ? 1 : 0,
+    note: note, account: account,
+    rep: rep.rep || "none", repUnit: rep.repUnit || "day", repEvery: rep.repEvery || 1,
+    repEnd: rep.repEnd || "never", repEndDate: rep.repEndDate || "", repCount: rep.repCount || 10
+  };
   if(evEditId){
     const i = list.findIndex(e => e.id === evEditId);
-    if(i >= 0) list[i] = Object.assign({}, list[i], { title: title, date: date, end: end || "", time: time, note: note, account: account });
+    if(i >= 0) list[i] = Object.assign({}, list[i], payload);
   }else{
-    list.push({ id: uid(), title: title, date: date, end: end || "", time: time, note: note, account: account, ts: Date.now() });
+    list.push(Object.assign({ id: uid(), ts: Date.now() }, payload));
   }
   saveEvents(list);
   calSel = date;
@@ -9944,6 +10314,10 @@ function renderPeriodPanel(){
     + '<div class="pd-q"><span class="pd-q-ic">' + (endMode ? "✅" : "🩸") + '</span><span class="pd-q-t">' + rowLabel + "</span>"
     + '<span class="pd-seg"><b class="' + (rowOn ? "on" : "") + '" onclick="pdArriveYes(\'' + ds + '\')">是</b>'
     + '<b class="' + (!rowOn ? "on" : "") + '" onclick="pdArriveNo(\'' + ds + '\')">否</b></span></div>'
+    + '<div class="pd-q"><span class="pd-q-ic">🧪</span><span class="pd-q-t">流量</span>'
+    + '<span class="pd-drops">' + [1,2,3,4,5].map(function(n){ return '<span class="' + (day.flow >= n ? "on" : "") + '" onclick="pdSetFlowDay(' + n + ')"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2c4 5.5 7 9.2 7 12.6A7 7 0 1 1 5 14.6C5 11.2 8 7.5 12 2z"/></svg></span>'; }).join("") + "</span></div>"
+    + '<div class="pd-q"><span class="pd-q-ic">⚡</span><span class="pd-q-t">痛经</span>'
+    + '<span class="pd-bolts">' + [1,2,3].map(function(n){ return '<span class="' + (day.pain >= n ? "on" : "") + '" onclick="pdSetPainDay(' + n + ')"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M13.5 1.5 3.8 14.2h6.4l-1.2 8.3 9.5-12.7h-6.4l1.4-8.3z"/></svg></span>'; }).join("") + "</span></div>"
     + '<div class="pd-q"><span class="pd-q-ic">💗</span><span class="pd-q-t">爱爱</span>'
     + '<span class="pd-seg"><b class="' + (day.love ? "on" : "") + '" onclick="pdToggleLove(1)">是</b>'
     + '<b class="' + (!day.love ? "on" : "") + '" onclick="pdToggleLove(0)">否</b></span></div>'
@@ -9966,6 +10340,18 @@ function renderPeriodPanel(){
   html += "</div>";
   box.innerHTML = html;
   if(inLog) box.dataset.inlog = inLog.id; else delete box.dataset.inlog;
+}
+function pdSetFlowDay(n){
+  if(!isFunEditMode()) return openCacheConfirm();
+  const cur = pdDayGet(calSel).flow || 0;
+  pdDaySet(calSel, { flow: cur === n ? 0 : n });
+  renderPeriodPanel();
+}
+function pdSetPainDay(n){
+  if(!isFunEditMode()) return openCacheConfirm();
+  const cur = pdDayGet(calSel).pain || 0;
+  pdDaySet(calSel, { pain: cur === n ? 0 : n });
+  renderPeriodPanel();
 }
 function pdSetStart(ds, yes){
   if(!isFunEditMode()) return openCacheConfirm();
