@@ -832,6 +832,9 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-mk.more{width:auto;font-size:8px;color:#9aa6b8;background:transparent;}
 .cal-mk.star{background:#fff3e0;color:#ff9a2e;font-size:10px;font-weight:700;}
 .cal-mk.pd-start{box-shadow:inset 0 0 0 1px rgba(255,91,138,.35);}
+.cal-marks.pd-mk-mini{height:13px;margin-top:-2px;gap:1px;}
+.cal-marks.pd-mk-mini .cal-mk{width:13px;height:13px;font-size:9.5px;line-height:1;background:transparent;}
+body.dark .cal-marks.pd-mk-mini .cal-mk{background:transparent;}
 .cal-legend{display:flex;align-items:center;gap:9px;padding:7px 3px 1px;font-size:10px;color:#8b98ab;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;}
 .cal-legend .lg{display:inline-flex;align-items:center;gap:3px;flex:none;}
 .cal-legend .lg i{width:6px;height:6px;border-radius:50%;background:#ccc;display:inline-block;}
@@ -864,6 +867,13 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .pd-q-ic{font-size:17px;width:22px;text-align:center;flex:none;}
 .pd-q-t{flex:1;font-size:14px;color:#2f3a4b;}
 .pd-q-v{font-size:13px;color:#8b98ab;margin-right:2px;}
+.pd-temp{margin-left:auto;display:inline-flex;align-items:center;gap:3px;}
+#periodPanel .pd-temp-inp,#pdPanel .pd-temp-inp{flex:0 0 auto;min-width:0;width:52px;height:auto;text-align:right;border:none;border-radius:0;outline:none;background:transparent;padding:0;font-family:inherit;font-size:14px;font-weight:600;color:#7a4fd0;-webkit-appearance:none;appearance:none;}
+body.dark #periodPanel .pd-temp-inp,body.dark #pdPanel .pd-temp-inp{background:transparent;border:none;color:#c7aef5;}
+.pd-temp-inp::placeholder{color:#b6c0cf;font-weight:400;}
+.pd-temp em{font-style:normal;font-size:13px;color:#8b98ab;}
+body.dark .pd-temp-inp{color:#c7aef5;}
+body.dark .pd-temp em{color:#8b93a1;}
 .pd-seg{display:flex;border-radius:10px;overflow:hidden;flex:none;}
 .pd-seg b{font-weight:600;font-size:13px;padding:6px 14px;background:#f4f6fa;color:#93a0b3;cursor:pointer;}
 .pd-seg b.on{background:#ff5a72;color:#fff;}
@@ -1624,7 +1634,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     </div>
     <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:12px;">
       <button class="btn-pri" onclick="saveEventModal()" style="padding:8px 14px;font-size:13px;white-space:nowrap;">保存</button>
-      <button class="success" id="evCloudBtn" onclick="if(saveEventModal(false)!==false) wdUpload('事项', true);" style="padding:8px 14px;font-size:13px;white-space:nowrap;">上传云端</button>
+      <button class="success" id="evCloudBtn" onclick="if(saveEventModal(false)!==false) wdUpload('事项', true);" style="padding:8px 14px;font-size:13px;white-space:nowrap;">上传</button>
       <button class="btn-danger" id="evDelBtn" onclick="delEvent()" style="display:none;padding:8px 14px;font-size:13px;white-space:nowrap;">删除</button>
       <button class="btn-sec" onclick="closeEventModal()" style="padding:8px 14px;font-size:13px;white-space:nowrap;">关闭</button>
     </div>
@@ -4393,7 +4403,9 @@ function packCloudData(){
     period: localStorage.getItem("jlt_period"),            // 生理期记录
     pdDays: localStorage.getItem("jlt_pd_days"),           // 生理期每日记录（爱爱/体温/心情）
     pdSet: localStorage.getItem("jlt_pd_set"),             // 生理期手动设定的周期/经期长度
-    pdSym: localStorage.getItem("jlt_pd_sym")              // 生理期「症状」清单（常用症状）
+    pdSym: localStorage.getItem("jlt_pd_sym"),              // 生理期「症状」清单（常用症状）
+    anniIcons: localStorage.getItem("jlt_anni_icons"),      // 纪念日最近用过的图标
+    footIcons: localStorage.getItem("jlt_foot_icons")       // 轨迹卡片最近用过的图标
   };
 }
 
@@ -4560,6 +4572,8 @@ function applyImportedData(imported){
     if(imported.accounts) localStorage.setItem("jlt_accounts", typeof imported.accounts === "string" ? imported.accounts : JSON.stringify(imported.accounts));
     if(imported.acctSel) localStorage.setItem("jlt_acct_sel", typeof imported.acctSel === "string" ? imported.acctSel : JSON.stringify(imported.acctSel));
     if(imported.pdSym) localStorage.setItem("jlt_pd_sym", typeof imported.pdSym === "string" ? imported.pdSym : JSON.stringify(imported.pdSym));
+    if(imported.anniIcons) localStorage.setItem("jlt_anni_icons", typeof imported.anniIcons === "string" ? imported.anniIcons : JSON.stringify(imported.anniIcons));
+    if(imported.footIcons) localStorage.setItem("jlt_foot_icons", typeof imported.footIcons === "string" ? imported.footIcons : JSON.stringify(imported.footIcons));
     if(imported.calEvents) localStorage.setItem("jlt_cal_events", typeof imported.calEvents === "string" ? imported.calEvents : JSON.stringify(imported.calEvents));
     if(imported.period) localStorage.setItem("jlt_period", typeof imported.period === "string" ? imported.period : JSON.stringify(imported.period));
     if(imported.pdDays) localStorage.setItem("jlt_pd_days", typeof imported.pdDays === "string" ? imported.pdDays : JSON.stringify(imported.pdDays));
@@ -5231,30 +5245,37 @@ function parseNodeList(items){
 /* 目录：先读自维护清单（走 CDN，国内可用）→ 再试 GitHub API → 最后用本地缓存 */
 async function wdList(){
   const errs = [];
-  // 1) 自维护清单 data/_nodes.json（每次上传都会更新，完全绕开 api.github.com）
-  try{
-    const idx = await wdReadFile("_nodes.json", 7000);
-    const files = parseNodeList((idx && idx.nodes) || []);
-    if(files.length){ saveNodesCache(files); return files; }
-  }catch(e){ errs.push("清单 " + e.message); }
-  // 2) GitHub API（最权威，能拿到 sha）
-  try{
-    const url = ghApi() + encodeURIComponent(GH.dir) + "?ref=" + encodeURIComponent(GH.branch) + "&t=" + Date.now();
-    const res = await ghFetch(url, { headers: ghHeaders() }, 12000);
-    if(res.status === 404) return [];            // data 目录尚未创建
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    const files = parseNodeList(await res.json());
-    saveNodesCache(files);
-    syncNodesIndex(files);                        // 后台把清单补上，下次就不靠 API 了
-    return files;
-  }catch(e){ errs.push("接口 " + e.message); }
-  // 3) 本地缓存的节点清单（上次成功读到的）
-  const cached = readNodesCache();
-  if(cached.length){
-    showToast("云端目录读取失败，正在用上次记录的节点", 3);
-    return cached;
+  // 官方接口（最新）与自维护清单（绕开接口，兜底）并行拿，取并集：
+  // GitHub Pages 对 data/ 有缓存，刚上传的 _nodes.json 可能还是旧的，单靠它会把最新节点漏掉
+  const apiP = (async () => {
+    try{
+      const url = ghApi() + encodeURIComponent(GH.dir) + "?ref=" + encodeURIComponent(GH.branch) + "&t=" + Date.now();
+      const res = await ghFetch(url, { headers: ghHeaders() }, 9000);
+      if(res.status === 404) return [];
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return parseNodeList(await res.json());
+    }catch(e){ errs.push("接口 " + e.message); return null; }
+  })();
+  const idxP = (async () => {
+    try{
+      const idx = await wdReadFile("_nodes.json", 7000);
+      return parseNodeList((idx && idx.nodes) || []);
+    }catch(e){ errs.push("清单 " + e.message); return null; }
+  })();
+  const got = await Promise.all([apiP, idxP]);
+  const apiFiles = got[0], idxFiles = got[1];
+  if(apiFiles === null && idxFiles === null){
+    const cached = readNodesCache();
+    if(cached.length){ showToast("云端目录读取失败，正在用上次记录的节点", 3); return cached; }
+    throw new Error("读取云端目录失败（" + errs.join(" / ") + "）");
   }
-  throw new Error("读取云端目录失败（" + errs.join(" / ") + "）");
+  const map = new Map();
+  (idxFiles || []).forEach(f => map.set(f.name, f));
+  (apiFiles || []).forEach(f => map.set(f.name, Object.assign({}, map.get(f.name) || {}, f)));
+  const files = Array.from(map.values()).sort((a, b) => String(b.ts || "").localeCompare(String(a.ts || "")));
+  saveNodesCache(files);
+  if(apiFiles) syncNodesIndex(files);      // 接口拿到了：顺手把清单补成最新
+  return files;
 }
 /* 把节点清单写回云端（静默、节流：内容没变或 10 分钟内写过就跳过） */
 let _nodesSyncSig = "", _nodesSyncAt = 0;
@@ -5264,10 +5285,9 @@ async function syncNodesIndex(files){
     const nodes = files.slice(0, 20).map(f => ({ name: f.name, ts: f.ts, label: f.label || "" }));
     const sig = nodes.map(n => n.name).join("|");
     if(sig === _nodesSyncSig) return;
-    if(Date.now() - _nodesSyncAt < 10 * 60 * 1000 && _nodesSyncSig) return;
     _nodesSyncSig = sig; _nodesSyncAt = Date.now();
     await wdWriteFile("_nodes.json", { nodes: nodes, updated: nowStamp() });
-  }catch(e){ /* 静默 */ }
+  }catch(e){ _nodesSyncSig = ""; /* 写失败：清掉签名，下次还会重试 */ }
 }
 
 // 超期清理：保留最近 maxNodes 个，但至少保留一个「不同日期」的版本，
@@ -5447,7 +5467,7 @@ async function wdUpload(note, silent){
     // 同步一份节点清单到云端：以后列目录不必依赖 GitHub API（国内更稳）
     const _nlist = [{ name: name, ts: ts, label: (note || "") }].concat(files || []).slice(0, 20);
     saveNodesCache(_nlist);
-    syncNodesIndex(_nlist);
+    try{ await syncNodesIndex(_nlist); }catch(e){}
     cloudUpdatePrompted = false;
     pushLoginLog("上传：" + (note || "主数据"));
     if(silent){ showToast("已上传云端", 2); }
@@ -10876,6 +10896,14 @@ function renderCalendar(){
       if(pm.ovu) extra += '<span class="cal-mk star">★</span>';
       marks = extra + marks;
     }
+    let miniCls = "";
+    if(periodMode && !other){
+      const ic = pdDayIcons(ds);
+      if(ic.length){
+        marks = ic.slice(0, 3).map(v => '<span class="cal-mk">' + v + "</span>").join("");
+        miniCls = " pd-mk-mini";
+      }
+    }
     const cls = ["cal-cell"];
     if(other) cls.push("other");
     if(ds === todayStr) cls.push("today");
@@ -10890,7 +10918,7 @@ function renderCalendar(){
     });
     html += '<div class="' + cls.join(" ") + '" data-date="' + ds + '" onclick="calPickDay(\'' + ds + '\')">'
       + '<span class="cal-num">' + d.getDate() + "</span>"
-      + '<span class="cal-marks">' + marks + "</span>" + lines + "</div>";
+      + '<span class="cal-marks' + miniCls + '">' + marks + "</span>" + lines + "</div>";
   }
   grid.innerHTML = html;
   renderLegend(vis, periodMode, idx);
@@ -11558,6 +11586,20 @@ function periodStats(){
     today: today, ongoing: ongoing, count: logs.length };
 }
 /* 混合模式下的两个提示点：经期第一天 / 排卵日 */
+/* 这一天记了什么（流量/痛经/症状/爱爱/体温/心情）→ 日历上贴的小图标 */
+function pdDayIcons(ds){
+  let o = null;
+  try{ o = (loadPdDays() || {})[ds] || null; }catch(e){ o = null; }
+  if(!o) return [];
+  const out = [];
+  if(o.flow) out.push("🩸");
+  if(o.pain) out.push("⚡");
+  if(o.symptoms && o.symptoms.length) out.push("🩹");
+  if(o.love) out.push("💗");
+  if(o.temp) out.push("🌡");
+  if(o.mood) out.push("💬");
+  return out;
+}
 function periodDayMarks(ds, st){
   const out = {};
   if(!st || !st.count) return out;
@@ -11647,7 +11689,7 @@ function renderPeriodPanel(){
   const endMode = !!(inLog && inLog.start !== ds);
   const rowLabel = endMode ? "姨妈走了" : "姨妈来了";
   const rowOn = endMode ? endedToday : startedToday;
-  const temp = day.temp ? day.temp + "℃" : "去记录";
+  const tempVal = day.temp ? String(day.temp) : "";
   let html = '<div class="pd-card">'
     + '<div class="pd-q"><span class="pd-q-ic">' + (endMode ? "✅" : "🩸") + '</span><span class="pd-q-t">' + rowLabel + "</span>"
     + '<span class="pd-seg"><b class="' + (rowOn ? "on" : "") + '" onclick="pdArriveYes(\'' + ds + '\')">是</b>'
@@ -11661,8 +11703,8 @@ function renderPeriodPanel(){
     + '<div class="pd-q"><span class="pd-q-ic">💗</span><span class="pd-q-t">爱爱</span>'
     + '<span class="pd-seg"><b class="' + (day.love ? "on" : "") + '" onclick="pdToggleLove(1)">是</b>'
     + '<b class="' + (!day.love ? "on" : "") + '" onclick="pdToggleLove(0)">否</b></span></div>'
-    + '<div class="pd-q"><span class="pd-q-ic">🌡</span><span class="pd-q-t">基础体温</span>'
-    + '<span class="pd-q-v" style="color:' + (day.temp ? "#7a4fd0;font-weight:600" : "#8b98ab") + '" onclick="pdInputTemp()">' + temp + "</span></div>"
+    + '<div class="pd-q"><span class="pd-q-ic">🌡</span><span class="pd-q-t">体温</span>'
+    + '<span class="pd-temp"><input class="pd-temp-inp" id="pdTempInput" type="text" inputmode="decimal" maxlength="4" placeholder="—" value="' + escapeHtml(tempVal) + '" onchange="pdSetTemp(this.value)" enterkeyhint="done"><em>℃</em></span></div>'
     + '<div class="pd-q pd-q-mood">'
     + '<input class="pd-mood-input" id="pdMoodInput" maxlength="40" placeholder="写一句今天的心情…" value="' + escapeHtml(day.mood || "") + '" onchange="pdSetMoodText(this.value)"></div>'
     + "</div>"
@@ -11971,6 +12013,27 @@ function pdSetMoodText(v){
   if(!canEditData()) return openCacheConfirm();
   pdDaySet(calSel, { mood: String(v || "").trim() });
   showToast("心情已记下", 1.6);
+}
+function pdSetTemp(v){
+  if(!canEditData()) return openCacheConfirm();
+  const raw = String(v == null ? "" : v).replace(/[^\d.]/g, "");
+  if(!raw){
+    pdDaySet(calSel, { temp: "" });
+    const inp = document.getElementById("pdTempInput"); if(inp) inp.value = "";
+    renderCalendar();
+    return;
+  }
+  const num = parseFloat(raw);
+  if(!num || num < 34 || num > 42){
+    showToast("请输入 34～42 之间的体温", 2);
+    const inp2 = document.getElementById("pdTempInput");
+    const old = pdDayGet(calSel).temp || "";
+    if(inp2) inp2.value = old;
+    return;
+  }
+  pdDaySet(calSel, { temp: num.toFixed(1) });
+  const inp3 = document.getElementById("pdTempInput"); if(inp3) inp3.value = num.toFixed(1);
+  renderCalendar();
 }
 function pdInputTemp(){
   if(!canEditData()) return openCacheConfirm();
