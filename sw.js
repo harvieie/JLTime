@@ -4,7 +4,7 @@
        - 有缓存就立刻返回，首屏不用等 github.io 那一秒多的往返（手机上最明显）
        - 同时后台拉最新版，发现 ETag 变了就给页面发消息，页面自己刷新一次
        - 图片等静态资源仍然缓存优先、只存 200 */
-const CACHE = 'jltime-v12';
+const CACHE = 'jltime-v13';
 const ETAG_KEY = './__page_etag';
 
 self.addEventListener('install', e => {
