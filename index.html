@@ -768,12 +768,22 @@ button{border-radius:12px;}
 .tp-hero{background:linear-gradient(150deg,#b57bff 0%,#a86cf5 45%,#8e5bf0 100%);border-radius:20px 20px 0 0;padding:18px 20px 24px;color:#fff;position:relative;overflow:hidden;}
 .tp-hero::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);}
 .tp-hero::before{content:"";position:absolute;right:40px;bottom:-50px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.09);}
+/* 头图跟着选中那天换色：经期红 / 预测粉 / 安全期紫 / 排卵橙 */
+.tp-hero.ph-rec{background:linear-gradient(150deg,#ff8fa8 0%,#ff5a72 55%,#ef3f5d 100%);}
+.tp-hero.ph-pred{background:linear-gradient(150deg,#ffc2cf 0%,#ff9db2 55%,#f4839b 100%);}
+.tp-hero.ph-safe{background:linear-gradient(150deg,#b57bff 0%,#a86cf5 45%,#8e5bf0 100%);}
+.tp-hero.ph-fert,.tp-hero.ph-ovu{background:linear-gradient(150deg,#ffc46b 0%,#ff9a2e 55%,#f2820f 100%);}
 .tp-hero-date{font-size:22px;font-weight:700;letter-spacing:.5px;}
 .tp-hero-phase{font-size:26px;font-weight:800;margin-top:6px;}
 .tp-hero-sub{font-size:12px;opacity:.85;margin-top:6px;}
 .cal-card{background:#fff;border-radius:20px;border:1px solid #f0f3f8;box-shadow:0 3px 14px rgba(120,140,175,.07);padding:10px 9px 8px;}
 .tp-hero + .cal-card{border-radius:0 0 20px 20px;border-top:none;margin-top:0;}
-.cal-head{display:flex;align-items:center;gap:6px;padding:0 2px 8px;}
+.cal-head{position:relative;display:flex;align-items:center;gap:6px;padding:0 2px 8px;}
+.cal-head .acct-pill{position:absolute;left:50%;transform:translateX(-50%);max-width:46%;}
+.cal-today-btn{margin-left:auto;flex:none;height:28px;padding:0 12px;border-radius:11px;border:1px solid #eef2f7;background:#f5f8fc;color:#5b6b82;font-size:12.5px;font-weight:600;cursor:pointer;}
+.cal-today-btn:active{background:#e9f1fb;}
+/* 从抽屉挪到轨迹筛选栏的「选删 / 新增」：访客模式隐藏 */
+.ju-edit.off{display:none!important;}
 .cal-date{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:none;background:transparent;padding:2px 0;cursor:pointer;flex:none;text-align:left;}
 .cal-date-m{font-size:16px;font-weight:700;color:#2f3a4b;letter-spacing:.4px;line-height:1.15;}
 .cal-date-d{font-size:10.5px;color:#98a4b6;line-height:1.1;}
@@ -793,7 +803,7 @@ button{border-radius:12px;}
 .cal-cell.pd-ovu .cal-num{color:#ff9a2e;}
 .cal-cell.pd-fert .cal-num{color:#ff9a2e;}
 .cal-cell.pd-safe .cal-num{color:#8b6bd9;}
-.cal-cell.pd-ovu::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:2px;width:3px;height:3px;border-radius:50%;background:#ff9a2e;}
+.cal-cell.pd-ovu::after{content:"★";position:absolute;left:50%;transform:translateX(-50%);bottom:1px;font-size:8px;line-height:1;color:#ff9a2e;}
 .cal-marks{display:flex;align-items:center;justify-content:center;gap:2px;height:15px;width:100%;min-width:0;overflow:hidden;}
 .cal-mk{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;overflow:hidden;flex:none;background:#f2f5fa;color:#fff;letter-spacing:0;}
 .cal-mk img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
@@ -802,6 +812,7 @@ button{border-radius:12px;}
 .cal-legend{display:flex;align-items:center;gap:9px;padding:7px 3px 1px;font-size:10px;color:#8b98ab;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;}
 .cal-legend .lg{display:inline-flex;align-items:center;gap:3px;flex:none;}
 .cal-legend .lg i{width:6px;height:6px;border-radius:50%;background:#ccc;display:inline-block;}
+.cal-legend .lg i.star{width:auto;height:auto;border-radius:0;background:transparent;color:#ff9a2e;font-size:9px;line-height:1;}
 .cal-legend .lg .av{width:12px;height:12px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;font-size:8px;background:#f2f5fa;}
 .cal-legend .lg .av img{width:100%;height:100%;object-fit:cover;}
 
@@ -837,6 +848,9 @@ button{border-radius:12px;}
 .pd-moods{display:flex;gap:6px;flex:none;}
 .pd-moods span{font-size:15px;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#f5f7fb;cursor:pointer;}
 .pd-moods span.on{background:#ffe8ef;box-shadow:inset 0 0 0 1.5px #ffb3c4;}
+.pd-mood-input{flex:1;min-width:0;height:32px;border-radius:10px;border:1px solid #eef2f7;background:#f7f9fc;padding:0 10px;font-size:12.5px;color:#3f4a5c;outline:none;}
+.pd-mood-input:focus{border-color:#ffb3c4;background:#fff;}
+.pd-mood-input::placeholder{color:#b6c0cf;}
 .pd-actions{display:flex;gap:9px;}
 .pd-actions button{flex:1;padding:12px 0;border-radius:14px;border:1px solid #f0e6f7;background:#fff;color:#8a5cd8;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(140,110,190,.08);}
 .pd-hist{background:#fff;border-radius:18px;border:1px solid #f0f3f8;padding:10px 14px;}
@@ -872,6 +886,9 @@ button{border-radius:12px;}
 .fld2 .fld{flex:1;min-width:0;}
 .acct-tip{font-size:11.5px;color:#9aa6b8;text-align:left;margin:2px 0 8px;line-height:1.5;}
 .acct-list{max-height:42vh;overflow:auto;}
+.acct-group-t{display:flex;align-items:center;gap:6px;text-align:left;font-size:12px;color:#8b98ab;letter-spacing:.5px;margin:13px 2px 4px;}
+.acct-group-t i{width:5px;height:5px;border-radius:50%;background:#c9d3e0;display:inline-block;flex:none;}
+.acct-group-t b{font-weight:600;color:#6b7789;}
 .acct-li{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed #f2f5f9;font-size:13.5px;color:#3f4a5c;}
 .acct-li .aav{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden;background:#f2f5fa;cursor:pointer;}
 .acct-li .aav img{width:100%;height:100%;object-fit:cover;}
@@ -1112,10 +1129,7 @@ body.dark .ym-years b{color:#e6e6e6;}
             <span class="acct-pill-tx" id="acctPillText">全部账户</span>
             <span class="acct-caret">▾</span>
           </div>
-          <div class="cal-navs">
-            <button type="button" class="cal-nav" onclick="calShift(-1)" aria-label="上个月">‹</button>
-            <button type="button" class="cal-nav" onclick="calShift(1)" aria-label="下个月">›</button>
-          </div>
+          <button type="button" class="cal-today-btn" onclick="calBackToday()">今天</button>
         </div>
         <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span><span class="sun">日</span></div>
         <div class="cal-grid" id="calGrid"></div>
@@ -1149,6 +1163,8 @@ body.dark .ym-years b{color:#e6e6e6;}
     <button onclick="resetAll()">重置</button>
     <button id="sortDateBtn">时间↓晚-早</button>
     <button id="sortLocBtn">地点↑A-Z</button>
+    <button class="ju-edit" id="multiDelBtn" onclick="toggleMultiDelete()">☑ 选删</button>
+    <button class="ju-edit" onclick="openAddCardModal()">＋ 新增</button>
   </div>
 
   <!-- 拾趣面板：网页框 + 树洞框 -->
@@ -1207,8 +1223,6 @@ body.dark .ym-years b{color:#e6e6e6;}
   <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openImportModal()">📥 导入</button>
   <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openExportModal()">📤 导出</button>
   <div class="dr-sep"></div>
-  <button class="dr-btn dr-edit" id="multiDelBtn" onclick="toggleDrawer(false);toggleMultiDelete()">☑ 选删</button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openAddCardModal()">＋ 新增轨迹</button>
   <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openAcctModal()">👥 账户管理</button>
 </div>
 
@@ -1270,8 +1284,7 @@ body.dark .ym-years b{color:#e6e6e6;}
     </div>
     <div class="ym-grid" id="ymGrid"></div>
     <div class="btn-row" style="margin-top:12px;">
-      <button class="btn-pri" onclick="ymBackToday()">回到今天</button>
-      <button class="btn-sec" onclick="closeYmModal()">关闭</button>
+      <button class="btn-pri" onclick="closeYmModal()">关闭</button>
     </div>
   </div>
 </div>
@@ -4813,11 +4826,14 @@ async function wdUpload(note, silent){
       modified.length ? "· 本次修改部位：" + modified.join("、") : "· 本次修改部位：无（将按当前内容新建备份）",
       "· 大标题：" + (getPageTitle() || "（空）"),
       "· 纪念日：" + loadAnniversaries().length + " 个",
-      "· 卡片：" + cards.length + " 张",
+      "· 轨迹：" + cards.length + " 张",
       "· 图片：" + imgCount + " 张",
       "· 移步：" + loadFunItems().length + " 个",
       "· 树洞：" + loadTreehole().length + " 条",
       "· 心喜簿：" + loadXinze().length + " 条",
+      "· 事项：" + loadEvents().length + " 条",
+      "· 账户：" + loadAccounts().length + " 个（含树洞/心喜簿用户与生理期等固定账户）",
+      "· 生理期：" + loadPeriod().length + " 条记录 · 每日记录 " + Object.keys(loadPdDays()).length + " 天",
       pendings.length ? "· 待同步删除云端图：" + pendings.length + " 张（移入回收站）" : "",
       "· 云端现有节点：" + files.length + " 个" + (files.length >= GH.maxNodes ? "（将删除最旧1个）" : ""),
       "· 将保存为新节点：" + formatNodeTime(ts),
@@ -4947,7 +4963,7 @@ function closeRestoreModal(){ document.getElementById("restoreModal").style.disp
 
 /* ==================== 回收站（本地删除 + 云端图片 + 云端数据节点） ==================== */
 const TRASH_KEY = "jlt_trash";
-const TRASH_TYPE_LABEL = { card: "卡片", img: "图片", barrage: "弹幕", xinze: "心喜簿", anni: "纪念日", event: "事项", period: "经期", cimg: "图片", node: "数据节点" };
+const TRASH_TYPE_LABEL = { card: "轨迹", img: "图片", barrage: "弹幕", xinze: "心喜簿", anni: "纪念日", event: "事项", period: "经期", cimg: "图片", node: "数据节点" };
 const TRASH_TYPE_ORDER = ["card", "img", "event", "period", "barrage", "xinze", "anni", "cimg", "node"];
 let _trashSel = new Set();
 let _trashCloudImgs = [];
@@ -5408,6 +5424,8 @@ function applyViewMode(mode){
   const isEdit = mode === "full" && isAuthGranted();
   // 抽屉里只属于编辑模式的功能（恢复/下载/上传/导入/导出/选删/新增/账户管理）
   document.querySelectorAll("#drawer .dr-edit").forEach(b => b.classList.toggle("dr-off", !isEdit));
+  // 轨迹筛选栏里的「选删 / 新增」同一个规则：访客模式不显示
+  document.querySelectorAll(".ju-edit").forEach(b => b.classList.toggle("off", !isEdit));
   // 拾趣选项卡：授权即可见（访客/编辑都能进入，仅未授权时隐藏）
   const tabFun = document.getElementById("tabFun");
   if(tabFun) tabFun.style.display = isAuthGranted() ? "" : "none";
@@ -8795,7 +8813,7 @@ function bindFootLongPress(){
 /* ---------- 上传红点：仅编辑模式下有改动时，上传按钮显示红点 ---------- */
 /* ---------- 上传红点：本次页面打开后有改动才显示（内存标记，不跨会话残留）----------
    标记带组件类型，上传弹窗据此列出具体修改了哪些部分 */
-const DIRTY_LABEL = { cards: "卡片", title: "大标题", theme: "主题", anni: "纪念日", fun: "移步", music: "背景音乐", treehole: "树洞", xinze: "心喜簿" };
+const DIRTY_LABEL = { cards: "轨迹", title: "大标题", theme: "主题", anni: "纪念日", fun: "移步", music: "背景音乐", treehole: "树洞", xinze: "心喜簿", cal: "事项", accounts: "账户", acctSel: "账户选择", period: "生理期", pdDays: "生理期记录", pdSet: "生理期设置" };
 let dirtyFlags = {};
 function markDirty(type){ dirtyFlags[type] = true; updateDirtyDot(); }
 function clearDirty(){ dirtyFlags = {}; updateDirtyDot(); }
@@ -9180,6 +9198,13 @@ function saveAccounts(arr){
   if(typeof markDirty === "function") markDirty("accounts");
   renderCalendar(); updateAcctPill();
 }
+/* 账户分类：自建（自己加的）/ 功能（生理期·纪念日·轨迹）/ 用户（耳语树洞、心喜簿里自动生成） */
+function acctGroupOf(a){
+  if(!a) return "self";
+  if(a.type === "user") return "user";
+  if(a.type === "track" || a.type === "anni" || a.type === "period") return "func";
+  return "self";
+}
 function acctById(id){
   const a = loadAccounts().find(x => x.id === id);
   return a || { id: id, name: "未分类", color: "#9aa6b8", avatar: "" };
@@ -9298,18 +9323,25 @@ function renderAcctList(){
   const box = document.getElementById("acctList");
   if(!box) return;
   const arr = loadAccounts();
+  const groups = [{ k: "self", t: "自建" }, { k: "func", t: "功能" }, { k: "user", t: "用户" }];
   let html = "";
-  arr.forEach((a, i) => {
-    const auto = isAutoAcct(a);
-    html += '<div class="acct-li">'
-      + '<span class="aav" onclick="acctAvatarEdit(\'' + a.id + '\')" title="点击换头像">' + (a.avatar ? avaInner(a) : "＋") + "</span>"
-      + '<span class="aname">' + escapeHtml(a.name)
-      + (a.type === "period" ? '<span class="afix">固定</span>' : (a.type === "track" || a.type === "anni" ? '<span class="afix">自动</span>' : (a.type === "user" ? '<span class="afix">用户</span>' : "")))
-      + "</span>"
-      + '<button onclick="acctMove(\'' + a.id + '\',-1)" title="上移"' + (i === 0 ? " disabled" : "") + ">↑</button>"
-      + '<button onclick="acctMove(\'' + a.id + '\',1)" title="下移"' + (i === arr.length - 1 ? " disabled" : "") + ">↓</button>"
-      + (auto ? "" : '<button class="adel" onclick="acctDel(\'' + a.id + '\')" title="删除">✕</button>')
-      + "</div>";
+  groups.forEach(g => {
+    const items = arr.filter(a => acctGroupOf(a) === g.k);
+    if(!items.length) return;
+    html += '<div class="acct-group-t"><i></i><b>' + g.t + '</b><span style="font-size:10.5px;color:#b6c0cf;">' + items.length + '</span></div>';
+    items.forEach(a => {
+      const i = arr.indexOf(a);
+      const auto = isAutoAcct(a);
+      html += '<div class="acct-li">'
+        + '<span class="aav" onclick="acctAvatarEdit(\'' + a.id + '\')" title="点击换头像">' + (a.avatar ? avaInner(a) : "＋") + "</span>"
+        + '<span class="aname">' + escapeHtml(a.name)
+        + (a.type === "period" ? '<span class="afix">固定</span>' : ((a.type === "track" || a.type === "anni") ? '<span class="afix">自动</span>' : ""))
+        + "</span>"
+        + '<button onclick="acctMove(\'' + a.id + '\',-1)" title="上移"' + (i === 0 ? " disabled" : "") + ">↑</button>"
+        + '<button onclick="acctMove(\'' + a.id + '\',1)" title="下移"' + (i === arr.length - 1 ? " disabled" : "") + ">↓</button>"
+        + (auto ? "" : '<button class="adel" onclick="acctDel(\'' + a.id + '\')" title="删除">✕</button>')
+        + "</div>";
+    });
   });
   box.innerHTML = html;
   const pal = document.getElementById("acctColors");
@@ -9514,7 +9546,7 @@ function itemsForDay(ds, vis, idx){
     if(!inVis(id)) return;
     out.push({ kind: "xz", id: row.it.id, account: id, time: String(row.v.time || "").slice(11) || "12:00",
       title: (row.v.avatar || "🙂") + " " + (row.v.name || "") + "：" + String(row.it.text || row.it.icon || "心喜簿"),
-      sub: row.v.choice ? "心喜簿 · 选了「" + row.v.choice + "」" : "心喜簿" });
+      sub: "心喜簿 · " + (row.v.choice === 1 ? "喜欢" : row.v.choice === -1 ? "不喜欢" : "路过") });
   });
   out.sort((a, b) => String(a.time).localeCompare(String(b.time)));
   return out;
@@ -9568,7 +9600,7 @@ function ymPick(m){
   closeYmModal();
   renderCalendar();
 }
-function ymBackToday(){ closeYmModal(); calBackToday(); }
+/* 「回到今天」已去掉：表头右侧的「今天」按钮负责回到当月 */
 
 function renderCalendar(){
   calInitState();
@@ -9640,8 +9672,9 @@ function renderLegend(vis, periodMode, idx){
   if(!box) return;
   if(periodMode){
     box.innerHTML = [
-      ["#ff5a72", "月经期"], ["#ffd0d8", "预测月经期"], ["#8b6bd9", "安全期"], ["#ff9a2e", "排卵期"], ["#ff9a2e", "排卵日"]
-    ].map(([c, n]) => '<span class="lg"><i style="background:' + c + '"></i>' + n + "</span>").join("");
+      ["#ff5a72", "月经期"], ["#ffd0d8", "预测月经期"], ["#8b6bd9", "安全期"], ["#ff9a2e", "排卵期"]
+    ].map(([c, n]) => '<span class="lg"><i style="background:' + c + '"></i>' + n + "</span>").join("")
+      + '<span class="lg"><i class="star">★</i>排卵日</span>';
     return;
   }
   const accts = loadAccounts().filter(a => vis.indexOf(a.id) >= 0);
@@ -9862,15 +9895,26 @@ function renderHero(vis, periodMode){
   if(!periodMode){ hero.style.display = "none"; return; }
   hero.style.display = "";
   const st = periodStats();
+  const mkHero = periodMarkFor(calSel, st);
+  hero.className = "tp-hero " + (mkHero === "pd-rec" ? "ph-rec" : mkHero === "pd-pred" ? "ph-pred" : (mkHero === "pd-ovu" || mkHero === "pd-fert") ? "ph-fert" : "ph-safe");
   const dateEl = document.getElementById("pdHeroDate"), phEl = document.getElementById("pdHeroPhase"), subEl = document.getElementById("pdHeroSub");
   if(dateEl) dateEl.textContent = fmtSlash(calSel);
   if(phEl) phEl.textContent = pdPhaseText(calSel, st);
+  // 副标题按「选中的那一天」算，不是按今天
+  const selD = parseYmd(calSel) || st.today;
   let sub = "";
-  if(st.ongoing) sub = "经期第 " + st.ongoing + " 天 · 周期 " + st.cycle + " 天";
-  else if(st.next){
-    const dd = dayDiffD(st.today, st.next);
-    sub = dd >= 0 ? "距下次经期 " + dd + " 天 · 周期 " + st.cycle + " 天" : "按记录推算 " + fmtMd(ymdOf(st.next)) + " 该来了";
-  }else sub = "点下面「姨妈来了」记录第一天";
+  const selLog = st.logs.find(l => {
+    const s0 = parseYmd(l.start); if(!s0) return false;
+    const e0 = l.end ? parseYmd(l.end) : (l === st.lastLog ? st.today : s0);
+    return selD >= s0 && selD <= (e0 || s0);
+  });
+  if(selLog){
+    const nth = dayDiffD(parseYmd(selLog.start), selD) + 1;
+    sub = "经期第 " + nth + " 天 · 周期 " + st.cycle + " 天";
+  }else if(st.next){
+    const dd = dayDiffD(selD, st.next);
+    sub = dd >= 0 ? "距下次经期 " + dd + " 天 · 周期 " + st.cycle + " 天" : "下次经期 " + fmtMd(ymdOf(st.next)) + " · 周期 " + st.cycle + " 天";
+  }else sub = "点下面「" + (mkHero === "pd-rec" ? "姨妈走了" : "姨妈来了") + "」开始记录";
   if(subEl) subEl.textContent = sub;
 }
 function renderPeriodPanel(){
@@ -9891,21 +9935,22 @@ function renderPeriodPanel(){
   });
   const startedToday = st.logs.some(l => l.start === ds);
   const endedToday = st.logs.some(l => l.end === ds);
+  // 已经在经期里（非开始那天）→ 这一行就变成「姨妈走了」
+  const endMode = !!(inLog && inLog.start !== ds);
+  const rowLabel = endMode ? "姨妈走了" : "姨妈来了";
+  const rowOn = endMode ? endedToday : startedToday;
   const temp = day.temp ? day.temp + "℃" : "去记录";
   let html = '<div class="pd-card">'
-    + '<div class="pd-q"><span class="pd-q-ic">🩸</span><span class="pd-q-t">姨妈来了</span>'
-    + '<span class="pd-seg"><b class="' + (startedToday ? "on" : "") + '" onclick="pdSetStart(\'' + ds + '\',1)">是</b>'
-    + '<b class="' + (!startedToday ? "on" : "") + '" onclick="pdSetStart(\'' + ds + '\',0)">否</b></span></div>'
-    + '<div class="pd-q"><span class="pd-q-ic">✅</span><span class="pd-q-t">姨妈走了</span>'
-    + '<span class="pd-seg"><b class="' + (endedToday ? "on" : "") + '" onclick="pdSetEnd(\'' + ds + '\',1)">是</b>'
-    + '<b class="' + (!endedToday ? "on" : "") + '" onclick="pdSetEnd(\'' + ds + '\',0)">否</b></span></div>'
+    + '<div class="pd-q"><span class="pd-q-ic">' + (endMode ? "✅" : "🩸") + '</span><span class="pd-q-t">' + rowLabel + "</span>"
+    + '<span class="pd-seg"><b class="' + (rowOn ? "on" : "") + '" onclick="pdArriveYes(\'' + ds + '\')">是</b>'
+    + '<b class="' + (!rowOn ? "on" : "") + '" onclick="pdArriveNo(\'' + ds + '\')">否</b></span></div>'
     + '<div class="pd-q"><span class="pd-q-ic">💗</span><span class="pd-q-t">爱爱</span>'
     + '<span class="pd-seg"><b class="' + (day.love ? "on" : "") + '" onclick="pdToggleLove(1)">是</b>'
     + '<b class="' + (!day.love ? "on" : "") + '" onclick="pdToggleLove(0)">否</b></span></div>'
     + '<div class="pd-q"><span class="pd-q-ic">🌡</span><span class="pd-q-t">基础体温</span>'
     + '<span class="pd-q-v" style="color:' + (day.temp ? "#7a4fd0;font-weight:600" : "#8b98ab") + '" onclick="pdInputTemp()">' + temp + "</span></div>"
     + '<div class="pd-q"><span class="pd-q-ic">🙂</span><span class="pd-q-t">记录当天的心情</span>'
-    + '<span class="pd-moods">' + PD_FACES.map(f => '<span class="' + (day.mood === f ? "on" : "") + '" onclick="pdSetMood(\'' + f + '\')">' + f + "</span>").join("") + "</span></div>"
+    + '<input class="pd-mood-input" id="pdMoodInput" maxlength="40" placeholder="写一句今天的心情…" value="' + escapeHtml(day.mood || "") + '" onchange="pdSetMoodText(this.value)"></div>'
     + "</div>"
     + '<div class="pd-actions"><button onclick="openPdManage()">经期管理</button><button onclick="openPdStats()">统计</button></div>';
   // 历史记录
@@ -9962,15 +10007,41 @@ function pdSetEnd(ds, yes){
   savePeriod(logs);
   showToast("已记录 " + fmtMd(ds) + " 结束", 2);
 }
+/* 一天只放一行：还没开始 → 「姨妈来了」；已经在经期里 → 同一行变成「姨妈走了」 */
+function pdArriveYes(ds){
+  if(!isFunEditMode()) return openCacheConfirm();
+  const st = periodStats();
+  const d = parseYmd(ds);
+  const cov = st.logs.find(l => {
+    const s0 = parseYmd(l.start); if(!s0) return false;
+    const e0 = l.end ? parseYmd(l.end) : (l === st.lastLog ? st.today : s0);
+    return d >= s0 && d <= (e0 || s0);
+  });
+  if(cov && cov.start !== ds) return pdSetEnd(ds, 1);
+  return pdSetStart(ds, 1);
+}
+function pdArriveNo(ds){
+  if(!isFunEditMode()) return openCacheConfirm();
+  const st = periodStats();
+  const d = parseYmd(ds);
+  const cov = st.logs.find(l => {
+    const s0 = parseYmd(l.start); if(!s0) return false;
+    const e0 = l.end ? parseYmd(l.end) : (l === st.lastLog ? st.today : s0);
+    return d >= s0 && d <= (e0 || s0);
+  });
+  if(cov && cov.start === ds) return pdSetStart(ds, 0);
+  if(cov && cov.end === ds) return pdSetEnd(ds, 0);
+  return showToast("这天没有经期记录可取消", 2);
+}
 function pdToggleLove(v){
   if(!isFunEditMode()) return openCacheConfirm();
   pdDaySet(calSel, { love: v ? 1 : 0 });
   renderPeriodPanel();
 }
-function pdSetMood(f){
+function pdSetMoodText(v){
   if(!isFunEditMode()) return openCacheConfirm();
-  pdDaySet(calSel, { mood: pdDayGet(calSel).mood === f ? "" : f });
-  renderPeriodPanel();
+  pdDaySet(calSel, { mood: String(v || "").trim() });
+  showToast("心情已记下", 1.6);
 }
 function pdInputTemp(){
   if(!isFunEditMode()) return openCacheConfirm();
