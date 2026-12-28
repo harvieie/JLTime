@@ -5209,16 +5209,20 @@ async function wdReadFile(name, timeout){
   const enc = path.split("/").map(encodeURIComponent).join("/");
   // 关键：CDN / raw 请求一律不带 Authorization —— 带上会触发 CORS 预检，浏览器直接 Failed to fetch
   const plain = { Accept: "text/plain, */*" };
+  // 同源（GitHub Pages 会把 data/ 一起发布）：无跨域、国内最稳，排在第一个
+  const pageBase = location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, "");
+  const sameOrigin = pageBase + "data/" + encodeURIComponent(name);
   const sources = [
-    "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + encodeURIComponent(br) + "/" + enc,
+    sameOrigin,
     "https://cdn.jsdelivr.net/gh/" + owner + "/" + repo + "@" + br + "/" + enc,
+    "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + encodeURIComponent(br) + "/" + enc,
     "https://gcore.jsdelivr.net/gh/" + owner + "/" + repo + "@" + br + "/" + enc,
     "https://ghproxy.net/https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + br + "/" + enc
   ];
   let lastErr = null;
   for(const u of sources){
     try{
-      const r = await ghFetch(u, { headers: plain }, timeout || 9000);
+      const r = await ghFetch(u, { headers: plain, cache: "no-store" }, timeout || 9000);
       if(!r.ok){ lastErr = new Error("HTTP " + r.status); continue; }
       return parseBackupText(await r.text());
     }catch(e){ lastErr = e; }
