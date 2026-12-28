@@ -9,8 +9,13 @@
 <title>JL Time</title>
 <style>
 :root{--primary:#ff7da9;}
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";}
 body{background:#ffffff;color:#333;padding:20px;}
+/* 界面元素不允许被「选中」，避免点过之后残留一块蓝底（只有点空白才消失的那种） */
+body{-webkit-user-select:none;user-select:none;}
+input,textarea,select,[contenteditable="true"],[contenteditable=""],.note-prev,.modal-text,.cr-title,.cr-sub,.cr-note,.th-dm,.thd-cmt-body,.gs-full,.pd-seg-t,.pd-tags,pre,code{-webkit-user-select:text;user-select:text;}
+button,button:focus,button:focus-visible,.tab-btn,.cal-cell,.cal-mk{outline:none;}
+::selection{background:#ffd3e2;color:inherit;}
 
 /* ===== 顶部大标题（空心胖圆） ===== */
 .header-wrap{max-width:800px;margin:0 auto 14px;text-align:center;}
@@ -1424,8 +1429,8 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     <button onclick="resetAll()">重置</button>
     <button id="sortDateBtn">时间↓晚-早</button>
     <button id="sortLocBtn">地点↑A-Z</button>
-    <button class="ju-edit" id="multiDelBtn" onclick="toggleMultiDelete()">☑ 选删</button>
-    <button class="ju-edit" onclick="openAddCardModal()">＋ 新增</button>
+    <button class="ju-edit" id="multiDelBtn" onclick="toggleMultiDelete()">选删</button>
+    <button class="ju-edit" onclick="openAddCardModal()">新增</button>
   </div>
 
   <!-- 拾趣面板：网页框 + 树洞框 -->
@@ -8632,6 +8637,34 @@ function saveFunModal(){
   }, { passive: false });
 })();
 
+/* 弹窗：点「弹窗外面」的地方 = 回上一级（各弹窗用自己的关闭函数，不硬藏） */
+(function bindOverlayBack(){
+  const MAP = {
+    funModal: "closeFunModal", themeModal: "closeThemeModal", evModal: "closeEventModal",
+    repModal: "closeRepPicker", repCustomModal: "closeRepCustom", repEndModal: "closeRepEndPicker",
+    evAcctModal: "closeEvAcct", evNoteModal: "closeEvNote", pdSegModal: "pdSegBack",
+    pdSymModal: "closePdSym", acctModal: "closeAcctModal", acctAddModal: "closeAcctAdd",
+    ymModal: "closeYmModal", pdManageModal: "closePdManage", pdStatsModal: "closePdStats",
+    pdModal: "closePdModal", thModal: "closeThModal", thdModal: "thdClose",
+    musicModal: "closeMusicModal", gsModal: "closeGlobalSearch", favModal: "closeFavModal",
+    anniModal: "closeAnniModal", xzModal: "closeXzModal", xzUserModal: "closeXzUserModal",
+    footIconModal: "closeFootIconModal", loginLogModal: "closeLoginLogModal"
+  };
+  document.addEventListener("click", function(e){
+    const ov = e.target;
+    if(!ov || ov.nodeType !== 1 || !ov.classList || !ov.classList.contains("modal-overlay")) return;
+    if(ov.id === "cacheConfirmModal") return;   // 登录暗号弹窗不因点外面而关掉
+    const fn = MAP[ov.id];
+    if(fn && typeof window[fn] === "function"){ try{ window[fn](); }catch(err){} return; }
+    ov.style.display = "none";
+  }, false);
+})();
+/* 按钮点完立刻失焦，避免浏览器把焦点圈/背景色留在上面 */
+document.addEventListener("click", function(e){
+  const b = e.target && e.target.closest ? e.target.closest("button") : null;
+  if(b) setTimeout(function(){ try{ b.blur(); }catch(err){} }, 0);
+}, true);
+
 // 授权状态：只有输入正确暗号「进入」后才为 1，未授权时不显示任何数据、编辑与云端操作不可用
 function isAuthGranted(){ return sessionStorage.getItem("auth_granted") === "1"; }
 
@@ -11479,6 +11512,7 @@ function openPdSeg(id){
   document.getElementById("pdSegModal").style.display = "flex";
 }
 function closePdSeg(){ document.getElementById("pdSegModal").style.display = "none"; }
+/* 点「上一级」：从段详情退回到历次列表，列表才真正关闭 */
 function pdSegBack(){
   if(_pdSegView === "detail" && _pdSegFromList){ _pdSegView = "list"; renderPdSeg(); return; }
   closePdSeg();
@@ -11531,8 +11565,17 @@ function openPdSegListDetail(id){
 }
 function pdGoDayFromSeg(ds){
   closePdSeg();
+  const d = parseYmd(ds);
+  if(d){ calY = d.getFullYear(); calM = d.getMonth(); }   // 日历要跳到这个日期所在的月份
   calSel = ds;
+  if(typeof currentTab !== "undefined" && currentTab !== "time" && typeof switchTab === "function") switchTab("time");
   renderCalendar();
+  setTimeout(() => {
+    try{
+      const cell = document.querySelector('#calGrid [data-date="' + ds + '"]');
+      if(cell && cell.scrollIntoView) cell.scrollIntoView({ block: "center", behavior: "smooth" });
+    }catch(e){}
+  }, 60);
 }
 
 /* 按日期汇总最近记录：外面点选/输入的都算 */
