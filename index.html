@@ -832,6 +832,26 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-mk.more{width:auto;font-size:8px;color:#9aa6b8;background:transparent;}
 .cal-mk.star{background:#fff3e0;color:#ff9a2e;font-size:10px;font-weight:700;}
 .cal-mk.pd-start{box-shadow:inset 0 0 0 1px rgba(255,91,138,.35);}
+.cal-hol{position:absolute;top:0;right:0;font-size:9.5px;line-height:1;padding:1px 3.5px;border-radius:5px;font-weight:700;letter-spacing:0;pointer-events:none;white-space:nowrap;z-index:3;}
+.cal-hol.off{background:#ffe1e8;color:#e0405e;}
+.cal-hol.work{background:#e2ecfb;color:#3f6fb5;}
+body.dark .cal-hol.off{background:#4a2b36;color:#ff9fbb;}
+body.dark .cal-hol.work{background:#28344a;color:#9bb8e6;}
+.cal-lunar{font-size:8.5px;line-height:1;color:#a5b1c2;margin-top:-4px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0;}
+body.dark .cal-lunar{color:#8b93a1;}
+.cal-cell{min-height:66px;}
+.cr-note.md{white-space:normal;text-overflow:clip;max-height:54px;overflow:hidden;font-size:11.5px;color:#8b98ab;line-height:1.55;word-break:break-word;}
+.cr-note.md.open{max-height:none;}
+.cr-note.md p{margin:0 0 4px;}
+.cr-note.md img{max-width:100%;border-radius:8px;display:block;margin:4px 0;}
+.cr-note.md hr{border:none;border-top:1px solid #e8ecf2;margin:5px 0;}
+.cr-note.md blockquote{margin:3px 0;padding:1px 8px;border-left:2px solid #ffc2d3;color:#8b98ab;}
+.cr-note.md code{background:#eef1f6;border-radius:4px;padding:0 3px;}
+.cr-note.md mark{background:#ffe9a8;}
+.cr-note.md a{color:#4a86d8;text-decoration:none;}
+body.dark .cr-note.md code{background:#33363f;}
+body.dark .cr-note.md blockquote{border-left-color:#7a3f52;}
+.cr-more{display:inline-block;font-size:11.5px;color:#e0567a;font-weight:600;padding:2px 0 0;}
 .cal-marks.pd-mk-mini{height:13px;margin-top:-2px;gap:1px;}
 .cal-marks.pd-mk-mini .cal-mk{width:13px;height:13px;font-size:9.5px;line-height:1;background:transparent;}
 body.dark .cal-marks.pd-mk-mini .cal-mk{background:transparent;}
@@ -1612,6 +1632,12 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
         <input type="time" id="evTime" class="ev-native" onchange="evSyncBtns()">
         <input type="date" id="evEnd" class="ev-native" onchange="evSyncBtns()">
         <input type="time" id="evEndTime" class="ev-native" onchange="evSyncBtns()">
+      </div>
+    </div>
+    <div class="ev-card">
+      <div class="ev-row">
+        <span class="ev-l">农历</span>
+        <label class="ev-switch"><input type="checkbox" id="evLunar" onchange="evToggleLunar()"><i></i></label>
       </div>
     </div>
     <div class="ev-card">
@@ -10134,6 +10160,122 @@ function fmtSlash(s){
   return d ? (d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0")) : "";
 }
 function todayYmd(){ return ymdOf(new Date()); }
+
+/* ---------- 农历（走系统 Intl 的中国农历，不需要带 200 年的表） ---------- */
+const LUNAR_DAY_CN = ["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
+  "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
+  "廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+const LUNAR_MON_NUM = { "正":1,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"十一":11,"冬":11,"十二":12,"腊":12 };
+let _lunarFmt = null;
+const _lunarCacheMap = {};
+function lunarMonthToNum(s){
+  s = String(s || "").replace("月", "");
+  if(s.indexOf("十一") === 0) return 11;
+  if(s.indexOf("十二") === 0) return 12;
+  return LUNAR_MON_NUM[s.charAt(0)] || 1;
+}
+function lunarOf(dt){
+  if(!dt) return null;
+  const key = ymdOf(dt);
+  if(_lunarCacheMap[key] !== undefined) return _lunarCacheMap[key];
+  let out = null;
+  try{
+    if(!_lunarFmt) _lunarFmt = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", { year: "numeric", month: "long", day: "numeric" });
+    const p = {};
+    _lunarFmt.formatToParts(dt).forEach(x => { if(x.type !== "literal") p[x.type] = x.value; });
+    const mRaw = String(p.month || "");
+    const dNum = parseInt(p.day, 10) || 1;
+    out = {
+      y: parseInt(p.relatedYear, 10) || 0,
+      m: lunarMonthToNum(mRaw),
+      d: dNum,
+      leap: mRaw.indexOf("闰") === 0,
+      monthName: mRaw,
+      dayName: LUNAR_DAY_CN[dNum - 1] || String(dNum)
+    };
+  }catch(e){ out = null; }
+  _lunarCacheMap[key] = out;
+  return out;
+}
+/* 日历上显示的农历：初一显示月名（如「冬月」），其余显示日名（如「十四」） */
+function lunarLabel(ds){
+  const d = parseYmd(ds);
+  if(!d) return "";
+  const l = lunarOf(d);
+  if(!l) return "";
+  if(l.d === 1) return l.leap ? "闰" + l.monthName : l.monthName;
+  return l.dayName;
+}
+
+/* ---------- 节假日「休 / 班」：联网取官方放假安排，本地按年缓存 ---------- */
+const HOLIDAY_KEY = "jlt_holidays";
+const _holTryAt = {};
+function holStore(){
+  try{ const o = JSON.parse(localStorage.getItem(HOLIDAY_KEY)); return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; }
+}
+function holSave(o){ try{ localStorage.setItem(HOLIDAY_KEY, JSON.stringify(o)); }catch(e){} }
+function holOf(ds){
+  const y = String(ds).slice(0, 4);
+  const st = holStore()[y];
+  const it = st && st.days && st.days[ds];
+  return it || null;
+}
+function holNeedYear(y){
+  const st = holStore()[y];
+  if(!st || !st.days || !Object.keys(st.days).length) return true;
+  return !(st.ts && Date.now() - st.ts < 7 * 86400000);
+}
+async function holFetchYear(y){
+  const urls = [
+    "https://timor.tech/api/holiday/year/" + y,
+    "https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/" + y + ".json",
+    "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/" + y + ".json"
+  ];
+  for(let i = 0; i < urls.length; i++){
+    try{
+      const r = await fetch(urls[i], { cache: "no-store" });
+      if(!r.ok) continue;
+      const j = await r.json();
+      const days = {};
+      if(j && j.holiday && typeof j.holiday === "object"){
+        // timor.tech：key 是 MM-DD，holiday:true=放假，false=调休上班
+        Object.keys(j.holiday).forEach(k => {
+          const it = j.holiday[k] || {};
+          const ds = it.date || (y + "-" + String(k).replace("/", "-"));
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
+          days[ds] = { off: (it.holiday === true || it.holiday === 1) ? 1 : -1, name: it.name || "" };
+        });
+      }else if(j && Array.isArray(j.days)){
+        // holiday-cn：isOffDay true=放假，false=调休上班
+        j.days.forEach(it => {
+          if(!it || !/^\d{4}-\d{2}-\d{2}$/.test(String(it.date || ""))) return;
+          days[it.date] = { off: it.isOffDay ? 1 : -1, name: it.name || "" };
+        });
+      }
+      if(Object.keys(days).length){
+        const st = holStore();
+        st[y] = { ts: Date.now(), days: days };
+        holSave(st);
+        return true;
+      }
+    }catch(e){ /* 换下一个源 */ }
+  }
+  return false;
+}
+function holEnsure(){
+  const ys = [calY, calY + 1];
+  const todo = ys.filter(y => {
+    if(!holNeedYear(y)) return false;
+    const t = _holTryAt[y] || 0;
+    if(Date.now() - t < 10 * 60 * 1000) return false;   // 十分钟内不重复重试
+    _holTryAt[y] = Date.now();
+    return true;
+  });
+  if(!todo.length) return;
+  Promise.all(todo.map(y => holFetchYear(y))).then(any => {
+    if(any) try{ renderCalendar(); }catch(e){}
+  });
+}
 function relDayText(ds){
   const d = parseYmd(ds);
   if(!d) return "";
@@ -10916,11 +11058,17 @@ function renderCalendar(){
     (lineMap[ds] || []).forEach(L => {
       lines += '<i class="cal-line ' + L.cls + '" style="background:' + L.color + ';bottom:' + (2 + L.lane * 4) + 'px"></i>';
     });
+    const hd = other ? null : holOf(ds);
+    const holBadge = hd ? '<span class="cal-hol ' + (hd.off > 0 ? "off" : "work") + '">' + (hd.off > 0 ? "休" : "班") + "</span>" : "";
+    const lunTxt = other ? "" : lunarLabel(ds);
     html += '<div class="' + cls.join(" ") + '" data-date="' + ds + '" onclick="calPickDay(\'' + ds + '\')">'
+      + holBadge
       + '<span class="cal-num">' + d.getDate() + "</span>"
+      + (lunTxt ? '<span class="cal-lunar">' + lunTxt + "</span>" : "")
       + '<span class="cal-marks' + miniCls + '">' + marks + "</span>" + lines + "</div>";
   }
   grid.innerHTML = html;
+  try{ holEnsure(); }catch(e){}
   renderLegend(vis, periodMode, idx);
   const dayCard = document.getElementById("calDayCard");
   if(dayCard) dayCard.style.display = periodMode ? "none" : "";
@@ -10991,6 +11139,13 @@ function renderLegend(vis, periodMode, idx){
     : '<span class="lg"><i style="background:' + a.color + '"></i>' + escapeHtml(a.name) + "</span>").join("");
 }
 
+/* 日历下方备注：过长折叠，点「展开 / 收起」 */
+function crNoteToggle(btn){
+  const note = btn && btn.previousElementSibling;
+  if(!note || !note.classList.contains("md")) return;
+  const open = note.classList.toggle("open");
+  btn.textContent = open ? "收起" : "展开";
+}
 function renderCalDay(vis, idx){
   const t = document.getElementById("calDayTitle"), box = document.getElementById("calDayList");
   if(!t || !box) return;
@@ -11026,11 +11181,18 @@ function renderCalDay(vis, idx){
       : a.avatar
         ? '<span class="cr-av" style="background:' + a.color + '26">' + avaInner(a) + "</span>"
         : '<span class="cr-av dot" style="background:' + a.color + '"></span>';
-    const noteTxt = r.note ? evPlainNote(r.note) : "";
+    const rawNote = r.note ? String(r.note) : "";
+    let noteHtml = "";
+    if(rawNote){
+      const plain = evPlainNote(rawNote);
+      const needFold = plain.length > 90 || (rawNote.match(/\n/g) || []).length >= 3;
+      noteHtml = '<span class="cr-note md" onclick="event.stopPropagation()">' + evRenderMd(rawNote) + "</span>"
+        + (needFold ? '<span class="cr-more" onclick="event.stopPropagation();crNoteToggle(this)">展开</span>' : "");
+    }
     return '<div class="cal-row" onclick="calOpenItem(\'' + r.kind + '\',\'' + r.id + '\')">'
       + av + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
       + '<span class="cr-sub">' + escapeHtml(r.sub || "") + "</span>"
-      + (noteTxt ? '<span class="cr-note">' + escapeHtml(noteTxt) + "</span>" : "") + "</span></div>";
+      + noteHtml + "</span></div>";
   }).join("");
 }
 /* 点当天列表里的条目 → 跳到对应模块 */
@@ -11050,6 +11212,13 @@ function calOpenItem(kind, id){
 /* ---------- 事项弹窗 ---------- */
 let evEditId = null;
 let _evRep = null;   // 当前编辑中的重复规则
+let _evLunar = 0;    // 这条例事是否按农历（农历生日/祭日）
+function evToggleLunar(){
+  const el = document.getElementById("evLunar");
+  _evLunar = (el && el.checked) ? 1 : 0;
+  evRepRefresh();
+  if(_evLunar) showToast("已切到农历：重复按农历日期走", 2);
+}
 function openEventModal(id){
   if(!canEditData()) return openCacheConfirm();
   const normal = eventAccounts();
@@ -11079,6 +11248,9 @@ function openEventModal(id){
     rep: ev.rep || "none", repUnit: ev.repUnit || "day", repEvery: ev.repEvery || 1,
     repEnd: ev.repEnd || "never", repEndDate: ev.repEndDate || "", repCount: ev.repCount || 10
   } : { rep: "none", repUnit: "day", repEvery: 1, repEnd: "never", repEndDate: "", repCount: 10 };
+  _evLunar = ev && ev.lunar ? 1 : 0;
+  const lunEl = document.getElementById("evLunar");
+  if(lunEl) lunEl.checked = !!_evLunar;
   evRepRefresh();
   document.getElementById("evDelBtn").style.display = ev ? "" : "none";
   document.getElementById("evModal").style.display = "flex";
@@ -11329,7 +11501,9 @@ function evRepLabel(r){
 }
 function evRepRefresh(){
   const t = document.getElementById("evRepText");
-  if(t) t.textContent = evRepLabel(_evRep);
+  if(!t) return;
+  const base = evRepLabel(_evRep);
+  t.textContent = _evLunar ? (base === "永不" ? "农历 · 永不" : "农历 · " + base) : base;
 }
 /* 重复选择 */
 const REP_OPTIONS = [["none", "永不"], ["daily", "每天"], ["weekday", "周一至周五"], ["weekly", "每周"], ["monthly", "每月"], ["yearly", "每年"], ["custom", "自定义"]];
@@ -11418,9 +11592,33 @@ function repCustomDone(){
   closeRepCustom();
 }
 /* 某一天是否命中这条事项（含重复规则） */
+/* 农历重复：每年的农历同月同日算一次（闰月单独算，不会跟本月撞两次） */
+function evLunarHits(e, ds){
+  const base = parseYmd(e.date), c = parseYmd(ds);
+  if(!base || !c) return false;
+  const lb = lunarOf(base), lc = lunarOf(c);
+  if(!lb || !lc) return false;
+  if(lc.m !== lb.m || lc.d !== lb.d) return false;
+  if(!!lc.leap !== !!lb.leap) return false;
+  const span = lc.y - lb.y;
+  if(span < 0) return false;
+  const n = Math.max(1, e.repEvery || 1);
+  if((e.rep || "") === "custom"){
+    if(e.repUnit === "year"){ if(span % n) return false; }
+    else if(e.repUnit === "month"){
+      const diff = span * 12 + (lc.m - lb.m);
+      if(diff % n) return false;
+    }
+    // 天 / 周 在农历下没意义：按每年一次
+  }
+  if(e.repEnd === "date" && e.repEndDate && ymdOf(c) > e.repEndDate) return false;
+  if(e.repEnd === "count" && e.repCount && span >= e.repCount) return false;
+  return true;
+}
 function evIsOccStart(e, c){
   const start = parseYmd(e.date);
   if(!start || !c || c < start) return false;
+  if(e.lunar && (e.rep || "none") !== "none") return evLunarHits(e, ymdOf(c));
   const rep = e.rep || "none";
   if(rep === "none") return ymdOf(c) === e.date;
   let k = -1;
@@ -11499,7 +11697,8 @@ function saveEventModal(){
     title: title, date: date, end: end || "", time: time, etime: etime, allDay: allDay ? 1 : 0,
     note: note, account: account,
     rep: rep.rep || "none", repUnit: rep.repUnit || "day", repEvery: rep.repEvery || 1,
-    repEnd: rep.repEnd || "never", repEndDate: rep.repEndDate || "", repCount: rep.repCount || 10
+    repEnd: rep.repEnd || "never", repEndDate: rep.repEndDate || "", repCount: rep.repCount || 10,
+    lunar: _evLunar ? 1 : 0
   };
   if(evEditId){
     const i = list.findIndex(e => e.id === evEditId);
