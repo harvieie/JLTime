@@ -95,9 +95,12 @@ button.ghost:hover{background:rgba(255,255,255,.15);}
 }
 .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.09);}
 .card img{width:100%;aspect-ratio:4/3;border-radius:12px;object-fit:cover;max-height:320px;cursor:pointer;background-color:#f6eef3;background-position:center;background-size:cover;background-repeat:no-repeat;}
-.card .date{font-weight:bold;color:var(--primary);margin:8px 0;cursor:pointer;font-size:15px;text-indent:2em;}
-#cloudUploadBtn{background:var(--primary);color:#fff;border-color:transparent;}
-body.dark #cloudUploadBtn{background:#b8496a;border-color:#b8496a;color:#fff;}
+.card .date{font-weight:bold;color:var(--primary);margin:8px 0;cursor:pointer;font-size:15px;}
+#cloudUploadBtn,.dr-btn{background:#fbfcfe;}
+#cloudUploadBtn:hover,#cloudUploadBtn:focus,#cloudUploadBtn:focus-visible,#cloudUploadBtn:active,#cloudUploadBtn:visited{
+  background:#fbfcfe;color:#3f4a5c;border-color:#eef2f7;box-shadow:none;filter:none;outline:none;}
+body.dark #cloudUploadBtn,body.dark .dr-btn{background:#262a31;}
+body.dark #cloudUploadBtn:hover,body.dark #cloudUploadBtn:focus,body.dark #cloudUploadBtn:active{background:#262a31;color:#dfe3ea;border-color:#343943;filter:none;}
 body.dark #cloudUploadBtn.dirty-dot::after{box-shadow:0 0 0 2px #1c1f24;}
 #cloudUploadBtn:hover{filter:brightness(.92);}
 .card .date:hover{text-decoration:underline;}
@@ -745,6 +748,7 @@ button{border-radius:12px;}
 .dr-btn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:12px 13px;border-radius:13px;border:1px solid #eef2f7;background:#fbfcfe;font-size:14px;color:#3f4a5c;cursor:pointer;position:relative;}
 @media(hover:hover){.dr-btn:active{background:#f2f6fc;}}
 .dr-btn.dr-off{display:none;}
+.dr-btn .dr-ic svg{display:block;}
 .dr-btn .dr-ic{display:inline-flex;align-items:center;justify-content:center;width:20px;min-width:20px;font-size:15px;line-height:1;pointer-events:none;
   font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
 .dr-btn .dr-tx{flex:1;}
@@ -824,6 +828,7 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-line.le{right:calc(50% - 11.5px);border-radius:0 2px 2px 0;}
 .cal-line.lm{left:-1px;right:-1px;border-radius:0;}
 .cal-line.se{left:calc(50% - 11.5px);right:calc(50% - 11.5px);border-radius:2px;}
+.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:-11px;top:-6px;font-size:8px;line-height:1;color:#9aa6b8;font-weight:600;}
 .cal-cell.other{opacity:.45;}
 .cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
 .cal-num{font-size:13px;width:23px;height:23px;line-height:23px;border-radius:8px;text-align:center;color:#3b4657;font-weight:600;flex:none;}
@@ -868,6 +873,8 @@ body.dark .cal-marks.pd-mk-mini .cal-mk{background:transparent;}
 .cal-legend{display:flex;align-items:center;gap:9px;padding:7px 3px 1px;font-size:10px;color:#8b98ab;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;min-width:0;max-width:100%;}
 .cal-legend::-webkit-scrollbar{display:none;height:0;}
 .cal-legend .lg{display:inline-flex;align-items:center;gap:3px;flex:none;}
+.cal-legend .lg-n{font-size:9.5px;color:#e0567a;font-weight:700;margin-left:1px;}
+body.dark .cal-legend .lg-n{color:#ff9ec4;}
 .cal-legend .lg i{width:6px;height:6px;border-radius:50%;background:#ccc;display:inline-block;}
 .cal-legend .lg i.star{width:auto;height:auto;border-radius:0;background:transparent;color:#ff9a2e;font-size:9px;line-height:1;}
 .cal-legend .lg .av{width:12px;height:12px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;font-size:8px;background:#f2f5fa;}
@@ -1605,13 +1612,13 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     <span class="dr-title">菜单</span>
     <button type="button" class="dr-x" onclick="toggleDrawer(false)" aria-label="关闭">✕</button>
   </div>
-  <button class="dr-btn" id="loginBtn" onclick="toggleDrawer(false);openCacheConfirm()"><span class="dr-ic">🔑</span><span class="dr-tx">登录</span></button>
-  <button class="dr-btn" onclick="toggleDrawer(false);openThemeModal()"><span class="dr-ic">🎨</span><span class="dr-tx">主题</span></button>
-  <button class="dr-btn dr-edit" id="cloudUploadBtn" onclick="toggleDrawer(false);wdUpload()"><span class="dr-ic">⬆</span><span class="dr-tx">上传</span></button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdDownload()"><span class="dr-ic">⬇</span><span class="dr-tx">下载</span></button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdOpenRestore()"><span class="dr-ic">🗂</span><span class="dr-tx">恢复</span></button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openExportModal()"><span class="dr-ic">📤</span><span class="dr-tx">导出</span></button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openImportModal()"><span class="dr-ic">📥</span><span class="dr-tx">导入</span></button>
+  <button class="dr-btn" id="loginBtn" onclick="toggleDrawer(false);openCacheConfirm()"><span class="dr-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="4"/><path d="M11.6 11.6 20 20M17.4 17.4l-2 2M14.9 14.9l2 2"/></svg></span><span class="dr-tx">登录</span></button>
+  <button class="dr-btn" onclick="toggleDrawer(false);openThemeModal()"><span class="dr-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.6" cy="9.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="dr-tx">主题</span></button>
+  <button class="dr-btn dr-edit" id="cloudUploadBtn" onclick="toggleDrawer(false);wdUpload()"><span class="dr-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="dr-tx">上传</span></button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdDownload()"><span class="dr-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="dr-tx">下载</span></button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdOpenRestore()"><span class="dr-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4h4"/></svg></span><span class="dr-tx">恢复</span></button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openExportModal()"><span class="dr-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8.5 9.5 12 13l3.5-3.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><span class="dr-tx">导出</span></button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openImportModal()"><span class="dr-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13V3M8.5 6.5 12 3l3.5 3.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><span class="dr-tx">导入</span></button>
 </div>
 
 <!-- 账户切换（正上方中间，可多选/全部，选择会记住） -->
@@ -1654,6 +1661,18 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
       <div class="ev-row ev-nav" onclick="openRepPicker()">
         <span class="ev-l">重复</span>
         <span class="ev-v"><b id="evRepText">永不</b><em>›</em></span>
+      </div>
+      <div class="ev-row ev-nav" id="evRepEndRow" style="display:none;" onclick="openRepEndPicker()">
+        <span class="ev-l">结束重复</span>
+        <span class="ev-v"><b id="repEndText">永不</b><em>›</em></span>
+      </div>
+      <div class="ev-row" id="repEndDateRow" style="display:none;">
+        <span class="ev-l">结束日期</span>
+        <span class="ev-pill"><input type="date" id="repEndDate"></span>
+      </div>
+      <div class="ev-row" id="repEndCountRow" style="display:none;">
+        <span class="ev-l">重复次数</span>
+        <span class="rep-step"><button type="button" onclick="repCountStep(-1)">−</button><b id="repCountVal">10</b><button type="button" onclick="repCountStep(1)">＋</button><em>次</em></span>
       </div>
     </div>
     <div class="ev-card">
@@ -1699,20 +1718,6 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
       <div class="ev-row">
         <span class="ev-l">每</span>
         <span class="rep-step"><button type="button" onclick="repEveryStep(-1)">−</button><b id="repEveryVal">1</b><button type="button" onclick="repEveryStep(1)">＋</button><em id="repUnitText">天</em></span>
-      </div>
-    </div>
-    <div class="ev-card">
-      <div class="ev-row ev-nav" onclick="openRepEndPicker()">
-        <span class="ev-l">结束重复</span>
-        <span class="ev-v"><b id="repEndText">永不</b><em>›</em></span>
-      </div>
-      <div class="ev-row" id="repEndDateRow" style="display:none;">
-        <span class="ev-l">结束日期</span>
-        <span class="ev-pill"><input type="date" id="repEndDate"></span>
-      </div>
-      <div class="ev-row" id="repEndCountRow" style="display:none;">
-        <span class="ev-l">重复次数</span>
-        <span class="rep-step"><button type="button" onclick="repCountStep(-1)">−</button><b id="repCountVal">10</b><button type="button" onclick="repCountStep(1)">＋</button><em>次</em></span>
       </div>
     </div>
     <div class="rep-tip" id="repTip">事件将会每天重复提醒</div>
@@ -1901,8 +1906,14 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     <input type="text" id="thAvatarInput" placeholder="或输入一个 emoji / 表情" maxlength="8" style="width:100%;">
     <div style="text-align:left;font-size:12px;color:#888;margin:10px 0 4px;">名字：</div>
     <input type="text" id="thNameInput" placeholder="输入名字" maxlength="12" style="width:100%;">
-    <div style="text-align:left;font-size:12px;color:#888;margin:10px 0 4px;">日期时间：</div>
-    <input type="text" id="thTimeInput" placeholder="YYYY-MM-DD HH:mm（留空=当前时间）" style="width:100%;">
+    <div style="text-align:left;font-size:12px;color:#888;margin:10px 0 4px;">日期时间：<span style="color:#b6c0cf;">点日期、时间框选择</span></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="ev-pill ev-pickbtn" id="thDateBtn" style="flex:1;justify-content:center;" onclick="evPick('thDateInp')">日期</span>
+      <span class="ev-pill ev-pickbtn" id="thTimeBtn2" style="flex:1;justify-content:center;" onclick="evPick('thTimeInp')">时间</span>
+    </div>
+    <input type="date" id="thDateInp" class="ev-native" onchange="thSyncWhen()">
+    <input type="time" id="thTimeInp" class="ev-native" onchange="thSyncWhen()">
+    <input type="text" id="thTimeInput" style="display:none;">
     <div style="text-align:left;font-size:12px;color:#888;margin:10px 0 4px;">内容（不限字数，弹幕条最多显示 30 字）：</div>
     <textarea id="thTextInput" style="width:100%;min-height:90px;resize:vertical;" placeholder="想说的…"></textarea>
     <div style="text-align:left;font-size:12px;color:#888;margin:10px 0 4px;">用过的人（点按填入，长按删除）：</div>
@@ -2025,8 +2036,15 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
 <div class="link-modal" id="linkModal">
   <div class="link-box">
     <h3>修改日期 · 地点 · 图片 · 链接 · 备注</h3>
-    <label>日期(YYYY-MM-DD)</label>
-    <input type="text" id="editComboDate">
+    <label>日期 <span class="tip-small">点日期框选择，结束日期可留空</span></label>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="ev-pill ev-pickbtn" id="editComboDateBtn" style="flex:1;justify-content:center;" onclick="evPick('editComboDateInp')">开始日期</span>
+      <span class="ev-pill ev-pickbtn" id="editComboEndBtn" style="flex:1;justify-content:center;" onclick="evPick('editComboEndInp')">结束日期</span>
+    </div>
+    <input type="date" id="editComboDateInp" class="ev-native" onchange="syncComboDateBtns()">
+    <input type="date" id="editComboEndInp" class="ev-native" onchange="syncComboDateBtns()">
+    <input type="hidden" id="editComboDate">
+    <input type="hidden" id="editComboEnd">
     <label>地点 <span class="tip-small">多个地点用英文逗号分隔，最多5个</span></label>
     <input type="text" id="editComboLoc">
     <label>图片链接 <span class="tip-small">多个用英文逗号分隔</span></label>
@@ -2462,9 +2480,23 @@ function findCardById(id){
   return loadCards().find(c => c.id === id);
 }
 
-function makeCardLabel(dateStr, locArr){
+function makeCardLabel(dateStr, locArr, endStr){
   if(!dateStr) return (locArr || []).join(" / ");
-  return `${dateStr.slice(0,4)}.${dateStr.slice(5,7)}.${dateStr.slice(8,10)} · ${(locArr || []).join(" / ")}`;
+  const pad = n => String(n).padStart(2, "0");
+  let range = dateStr.slice(0,4) + "." + dateStr.slice(5,7) + "." + dateStr.slice(8,10);
+  let days = 1;
+  if(endStr && /^\d{4}-\d{2}-\d{2}$/.test(endStr) && endStr !== dateStr){
+    const d0 = parseYmd(dateStr), d1 = parseYmd(endStr);
+    if(d0 && d1 && d1 > d0){
+      days = Math.round((d1 - d0) / 86400000) + 1;
+      const ey = d1.getFullYear(), em = d1.getMonth() + 1, ed = d1.getDate();
+      if(ey === d0.getFullYear() && em === d0.getMonth() + 1) range += "–" + pad(ed);            // 同月：日区间
+      else if(ey === d0.getFullYear()) range += "–" + pad(em) + "." + pad(ed);                    // 跨月：月.日
+      else range += "–" + ey + "." + pad(em) + "." + pad(ed);                                     // 跨年
+    }
+  }
+  const locs = (locArr || []).join(" / ");
+  return range + (days > 1 ? "(" + days + ")" : "") + (locs ? " · " + locs : "");
 }
 
 function applySort(list){
@@ -2794,7 +2826,7 @@ function renderAllCards(){
     itemDiv.innerHTML = `
       <div class="card">
         ${checkbox}
-        <div class="date" onclick="${viewMode === "view" ? `openComboView('${card.id}')` : `openComboEdit('${card.id}')`}">${makeCardLabel(card.date, card.locs)}</div>
+        <div class="date" onclick="${viewMode === "view" ? `openComboView('${card.id}')` : `openComboEdit('${card.id}')`}">${makeCardLabel(card.date, card.locs, card.end)}</div>
         <div class="card-imgs" data-imgs='${JSON.stringify(card.imgs)}'>
           <img loading="eager" decoding="async" data-thumb="${escapeHtml(coverThumb)}" data-full="${escapeHtml(coverFull)}"${coverStyle} onclick="openGallery(this)" alt="${card.locs.join(',')}">
         </div>
@@ -2936,12 +2968,27 @@ function toggleMultiDelete(){
 }
 
 /* ---------- 编辑日期/地点/图片/外部链接 ---------- */
+function syncComboDateBtns(){
+  const sEl = document.getElementById("editComboDateInp"), eEl = document.getElementById("editComboEndInp");
+  const sBtn = document.getElementById("editComboDateBtn"), eBtn = document.getElementById("editComboEndBtn");
+  if(!sEl) return;
+  let sv = sEl.value || "", ev = eEl ? (eEl.value || "") : "";
+  if(ev && sv && ev < sv){ ev = sv; if(eEl) eEl.value = sv; }
+  const h1 = document.getElementById("editComboDate"), h2 = document.getElementById("editComboEnd");
+  if(h1) h1.value = sv; if(h2) h2.value = ev;
+  const fmt = v => v ? v.replace(/-/g, "/") : "";
+  if(sBtn) sBtn.textContent = fmt(sv) || "开始日期";
+  if(eBtn) eBtn.textContent = fmt(ev) || "结束日期";
+}
 function openComboEdit(id){
   if(viewMode === "view") return;
   state.activeCardId = id;
   const card = findCardById(id);
   if(!card) return alert("未找到该卡片");
-  document.getElementById("editComboDate").value = card.date;
+  const sInp = document.getElementById("editComboDateInp"), eInp = document.getElementById("editComboEndInp");
+  if(sInp) sInp.value = card.date || "";
+  if(eInp) eInp.value = card.end || "";
+  syncComboDateBtns();
   document.getElementById("editComboLoc").value = card.locs.join(",");
   document.getElementById("editComboImgs").value = card.imgs.join(",");
   document.getElementById("linkInput").value = card.link || "";
@@ -2961,7 +3008,8 @@ function openComboView(id){
 function closeLinkModal(){ document.getElementById("linkModal").style.display = "none"; }
 
 function saveComboAll(){
-  const date = document.getElementById("editComboDate").value.trim();
+  const date = (document.getElementById("editComboDate").value || document.getElementById("editComboDateInp").value || "").trim();
+  const endDate = (document.getElementById("editComboEnd").value || document.getElementById("editComboEndInp").value || "").trim();
   const locRaw = document.getElementById("editComboLoc").value.trim();
   const imgRaw = document.getElementById("editComboImgs").value.trim();
   const link = document.getElementById("linkInput").value.trim();
@@ -2973,6 +3021,7 @@ function saveComboAll(){
   const card = cards.find(c => c.id === state.activeCardId);
   if(!card) return alert("未找到该卡片");
   card.date = date;
+  card.end = (endDate && endDate > date) ? endDate : "";
   card.locs = locRaw.split(",").map(s => s.trim()).filter(Boolean).slice(0, 5);
   card.imgs = imgRaw.split(",").map(s => s.trim()).filter(Boolean);
   card.link = link;
@@ -7870,6 +7919,16 @@ function renderThAvaRow(){
     });
   });
 }
+function thSyncWhen(){
+  const dv = (document.getElementById("thDateInp") || {}).value || "";
+  let tv = (document.getElementById("thTimeInp") || {}).value || "";
+  if(tv && tv.length === 5) tv = tv.slice(0,5);
+  const hidden = document.getElementById("thTimeInput");
+  if(hidden) hidden.value = dv ? (dv + (tv ? " " + tv : "")) : "";
+  const b1 = document.getElementById("thDateBtn"), b2 = document.getElementById("thTimeBtn2");
+  if(b1) b1.textContent = dv ? dv.replace(/-/g, "/") : "日期";
+  if(b2) b2.textContent = tv || "时间";
+}
 function openThModal(){
   document.getElementById("thModalTitle").textContent = thEditId ? "弹幕详情" : "添加弹幕";
   const it = thEditId ? loadTreehole().find(x => x.id === thEditId) : null;
@@ -7878,7 +7937,12 @@ function openThModal(){
     " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
   document.getElementById("thAvatarInput").value = it ? it.avatar : "";
   document.getElementById("thNameInput").value = it ? it.name : "";
-  document.getElementById("thTimeInput").value = it ? it.time : nowStr;
+  const tRaw = (it ? it.time : nowStr) || "";
+  const mt = String(tRaw).match(/^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d{2}))?/);
+  const dInp = document.getElementById("thDateInp"), tInp = document.getElementById("thTimeInp");
+  if(dInp) dInp.value = mt ? mt[1] : "";
+  if(tInp) tInp.value = mt && mt[2] ? mt[2].padStart(5, "0") : "";
+  thSyncWhen();
   document.getElementById("thTextInput").value = it ? it.text : "";
   // 访客 / 编辑模式都可编辑弹幕内容并保存本地（缓存）；删除仅限编辑模式
   ["thTextInput", "thTimeInput", "thNameInput", "thAvatarInput"].forEach(id => {
@@ -9337,9 +9401,9 @@ function renderAnniChips(){
   const box = document.getElementById("anniChips");
   if(!box) return;
   const arr = loadAnniversaries();
-  box.innerHTML = arr.length ? arr.map(a => {
+  box.innerHTML = arr.length ? arr.map((a, i) => {
     const days = daysBetween(a.date);
-    return `<span class="anni-chip"><span class="anni-icon" data-icon="${a.icon||""}" style="cursor:pointer;">${a.icon || "💛"}</span>${days}天</span>`;
+    return `<span class="anni-chip" data-i="${i}" data-date="${a.date}"><span class="anni-icon" data-icon="${a.icon||""}" style="cursor:pointer;">${a.icon || "💛"}</span>${days}天</span>`;
   }).join("") : '<span class="anni-chip" style="opacity:.6">＋ 纪念日</span>';
   bindAnniIconLongPress();
   try{
@@ -9408,8 +9472,39 @@ function renderAnniList(){
   bindAnniIconLongPress();
 }
 /* 长按纪念日图标：跳到用相同图标的卡片 */
+/* 长按纪念日：轨迹页跳到对应卡片；时光页跳到对应日期 */
+function anniJumpTo(a){
+  if(!a || !a.date) return;
+  const ds = a.date;
+  if(currentTab === "filter"){
+    const cards = loadCards();
+    let card = cards.find(c => c.date === ds) || cards.find(c => c.end && c.date <= ds && c.end >= ds);
+    if(!card){
+      const badges = loadBadges();
+      const icon = a.icon || "";
+      const cid = icon ? Object.keys(badges).find(k => badges[k] === icon) : null;
+      card = cid ? cards.find(c => c.id === cid) : null;
+    }
+    if(!card) return showToast("轨迹里没有这一天的卡片", 2);
+    const el = document.querySelector('.timeline-item[data-card-id="' + card.id + '"]');
+    if(el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  // 时光页：日历定位到该日期
+  const y = new Date().getFullYear();
+  let target = ds;
+  if(ds.slice(0, 4) !== String(y)) target = y + ds.slice(4);
+  if(typeof switchTab === "function" && currentTab !== "time") switchTab("time");
+  calPickDay(target);
+  setTimeout(function(){
+    try{
+      const cell = document.querySelector('#calGrid [data-date="' + target + '"]');
+      if(cell && cell.scrollIntoView) cell.scrollIntoView({ block: "center", behavior: "smooth" });
+    }catch(e){}
+  }, 80);
+}
 function bindAnniIconLongPress(){
-  document.querySelectorAll(".anni-icon").forEach(ic => {
+  document.querySelectorAll(".anni-chip[data-date]").forEach(ic => {
     if(ic.dataset.longBound) return;
     ic.dataset.longBound = "1";
     let t = null, sx = 0, sy = 0, fired = false;
@@ -9420,16 +9515,11 @@ function bindAnniIconLongPress(){
       t = setTimeout(() => {
         fired = true;
         swallowNextClick();
-        const icon = ic.dataset.icon;
-        if(!icon) return;
-        const badges = loadBadges();
-        const cardId = Object.keys(badges).find(k => badges[k] === icon);
-        if(!cardId){ showToast("这个图标还没有用在卡片上", 2); return; }
+        const arr = loadAnniversaries();
+        const a = arr[+ic.dataset.i] || null;
+        if(!a) return;
         closeAnniModal();
-        requestAnimationFrame(() => {
-          const el = document.querySelector(`.timeline-item[data-card-id="${cardId}"]`);
-          if(el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
+        anniJumpTo(a);
       }, 400);
     }, { passive: true });
     ic.addEventListener("touchmove", e => {
@@ -10273,7 +10363,7 @@ async function holFetchYear(y){
   return false;
 }
 function holEnsure(){
-  const ys = [calY, calY + 1];
+  const ys = [calY - 1, calY, calY + 1];
   const todo = ys.filter(y => {
     if(!holNeedYear(y)) return false;
     const t = _holTryAt[y] || 0;
@@ -11040,8 +11130,10 @@ function renderCalendar(){
     const items = itemsForDay(ds, vis, idx);
     // 纪念日优先用自己的图标，其余账户去重后取前 3 个做成小头像/色点
     const seen = {}, mkList = [];
+    const singleAcct = !periodMode && vis.length === 1;
     items.forEach(it => {
       if(it.kind === "anni"){ mkList.push({ icon: it.icon || "💗", color: "#ff7da9" }); return; }
+      if(singleAcct){ mkList.push({ id: it.account }); return; }   // 只看一个账户：几个事项几个点
       if(!seen[it.account]){ seen[it.account] = 1; mkList.push({ id: it.account }); }
     });
     let marks = "";
@@ -11083,9 +11175,10 @@ function renderCalendar(){
     }
     let lines = "";
     (lineMap[ds] || []).forEach(L => {
-      lines += '<i class="cal-line ' + L.cls + '" style="background:' + L.color + ';bottom:' + (2 + L.lane * 4) + 'px"></i>';
+      lines += '<i class="cal-line ' + L.cls + '"' + (L.n > 1 ? ' data-n="' + L.n + '"' : "")
+        + ' style="background:' + L.color + ';bottom:' + (2 + L.lane * 4) + 'px"></i>';
     });
-    const hd = other ? null : holOf(ds);
+    const hd = holOf(ds);
     const holBadge = hd ? '<span class="cal-hol ' + (hd.off > 0 ? "off" : "work") + '">' + (hd.off > 0 ? "休" : "班") + "</span>" : "";
     const lunTxt = lunarLabel(ds);
     html += '<div class="' + cls.join(" ") + '" data-date="' + ds + '" onclick="calPickDay(\'' + ds + '\')">'
@@ -11133,7 +11226,7 @@ function calBuildLines(cells, vis, idx){
           const isS = j === 0, isE = j === run.length - 1;
           const cls = isS && isE ? "se" : (isS ? "ls" : (isE ? "le" : "lm"));
           const ds = cells[idx2].ds;
-          (map[ds] = map[ds] || []).push({ color: info.color, cls: cls, lane: ki % 3 });
+          (map[ds] = map[ds] || []).push({ color: info.color, cls: cls, lane: ki % 3, n: isE ? run.length : 0 });
         });
       }
       run = [];
@@ -11160,14 +11253,33 @@ function renderLegend(vis, periodMode, idx){
   }
   const all = loadAccounts();
   const ord = { self: 0, func: 1, user: 2 };
+  const monthDays = {};   // 账户 -> 当月有事项的天数
+  if(idx && idx.evs){
+    const pre = calY + "-" + String(calM + 1).padStart(2, "0");
+    idx.evs.forEach(e => {
+      if(vis.indexOf(e.account) < 0) return;
+      for(let dd = 1; dd <= 31; dd++){
+        const ds = pre + "-" + String(dd).padStart(2, "0");
+        const d = parseYmd(ds);
+        if(!d || d.getMonth() !== calM) continue;
+        if(evHits(e, ds)){ (monthDays[e.account] = monthDays[e.account] || {})[ds] = 1; }
+      }
+    });
+  }
+  const cntOf = id => Object.keys(monthDays[id] || {}).length;
   const accts = all.filter(a => vis.indexOf(a.id) >= 0)
     .map((a, i) => ({ a: a, i: i }))
     .sort((x, y) => ((ord[acctGroupOf(x.a)] ?? 3) - (ord[acctGroupOf(y.a)] ?? 3)) || (x.i - y.i))
     .map(o => o.a);
   if(!accts.length){ box.innerHTML = '<span class="lg" style="color:#b6c0cf;">没有选中账户，点中间选择</span>'; return; }
-  box.innerHTML = accts.map(a => a.avatar
-    ? '<span class="lg"><span class="av" style="background:' + a.color + '26">' + avaInner(a) + "</span>" + escapeHtml(a.name) + "</span>"
-    : '<span class="lg"><i style="background:' + a.color + '"></i>' + escapeHtml(a.name) + "</span>").join("");
+  box.innerHTML = accts.map(a => {
+    const n = cntOf(a.id);
+    const num = n ? '<b class="lg-n">' + n + "</b>" : "";
+    return a.avatar
+      ? '<span class="lg"><span class="av" style="background:' + a.color + '26">' + avaInner(a) + "</span>" + escapeHtml(a.name) + num + "</span>"
+      : '<span class="lg"><i style="background:' + a.color + '"></i>' + escapeHtml(a.name) + num + "</span>";
+  }).join("");
+  if(box.innerHTML === "") box.innerHTML = '<span class="lg" style="color:#b6c0cf;">没有选中账户，点中间选择</span>';
 }
 
 /* 日历下方备注：过长折叠，点「展开 / 收起」 */
@@ -11285,14 +11397,22 @@ function openEventModal(id){
   evRepRefresh();
   document.getElementById("evDelBtn").style.display = ev ? "" : "none";
   document.getElementById("evModal").style.display = "flex";
+  if(!ev){
+    setTimeout(function(){
+      const t = document.getElementById("evTitle");
+      if(!t) return;
+      try{ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }catch(e){ try{ t.focus(); }catch(e2){} }
+    }, 120);
+  }
 }
 /* ---- 日期/时间：胶囊按钮 + 隐藏原生控件（保证显示完整） ---- */
 function evFmtDate(ds){ return ds ? String(ds).replace(/-/g, "/") : ""; }
 function evSyncBtns(){
   const g = id => { const el = document.getElementById(id); return el ? el.value : ""; };
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
-  set("evDateBtn", evFmtDate(g("evDate")) || "选择日期");
-  set("evEndBtn", evFmtDate(g("evEnd")) || "同开始");
+  const lun = v => v ? ("农历 " + (lunarLabel(v) || evFmtDate(v))) : "";
+  set("evDateBtn", _evLunar && g("evDate") ? (lun(g("evDate")) || "选择日期") : (evFmtDate(g("evDate")) || "选择日期"));
+  set("evEndBtn", _evLunar && g("evEnd") ? (lun(g("evEnd")) || "同开始") : (evFmtDate(g("evEnd")) || "同开始"));
   set("evTimeBtn", g("evTime") || "--:--");
   set("evEndTimeBtn", g("evEndTime") || "同开始");
 }
@@ -11535,6 +11655,13 @@ function evRepRefresh(){
   if(!t) return;
   const base = evRepLabel(_evRep);
   t.textContent = _evLunar ? (base === "永不" ? "农历 · 永不" : "农历 · " + base) : base;
+  const row = document.getElementById("evRepEndRow");
+  if(row) row.style.display = ((_evRep.rep || "none") === "none") ? "none" : "";
+  try{ repEndRefresh(); }catch(e){}
+  const btn = document.getElementById("evDateBtn"), ebtn = document.getElementById("evEndBtn");
+  const gv = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+  if(btn) btn.textContent = (_evLunar && gv("evDate")) ? ("农历 " + lunarLabel(gv("evDate"))) : (evFmtDate(gv("evDate")) || "选择日期");
+  if(ebtn) ebtn.textContent = (_evLunar && gv("evEnd")) ? ("农历 " + lunarLabel(gv("evEnd"))) : (evFmtDate(gv("evEnd")) || "同开始");
 }
 /* 重复选择 */
 const REP_OPTIONS = [["none", "永不"], ["daily", "每天"], ["weekday", "周一至周五"], ["weekly", "每周"], ["monthly", "每月"], ["yearly", "每年"], ["custom", "自定义"]];
@@ -11542,6 +11669,7 @@ function openRepPicker(){
   const box = document.getElementById("repList");
   if(box) box.innerHTML = REP_OPTIONS.map(([k, n]) => {
     const on = (_evRep.rep || "none") === k;
+    if(_evLunar && k !== "none") n = "农历 · " + n;
     return '<div class="rep-item' + (on ? " on" : "") + '" onclick="repPick(\'' + k + '\')">' + n
       + (on ? '<span class="tick">✓</span>' : (k === "custom" && _evRep.rep === "custom" ? '<span class="tick">✓</span>' : "")) + "</div>";
   }).join("");
@@ -11587,11 +11715,16 @@ function repTipRefresh(){
 }
 function repEndRefresh(){
   const mode = _evRep.repEnd || "never";
-  document.getElementById("repEndText").textContent = mode === "never" ? "永不" : (mode === "date" ? "按日期" : "按次数");
-  document.getElementById("repEndDateRow").style.display = mode === "date" ? "" : "none";
-  document.getElementById("repEndCountRow").style.display = mode === "count" ? "" : "none";
-  document.getElementById("repEndDate").value = _evRep.repEndDate || document.getElementById("evDate").value || "";
-  document.getElementById("repCountVal").textContent = _evRep.repCount || 10;
+  const repOn = (_evRep.rep || "none") !== "none";
+  const t = document.getElementById("repEndText");
+  if(t) t.textContent = mode === "never" ? "永不" : (mode === "date" ? "按日期" : "按次数");
+  const dRow = document.getElementById("repEndDateRow"), cRow = document.getElementById("repEndCountRow");
+  if(dRow) dRow.style.display = (repOn && mode === "date") ? "" : "none";
+  if(cRow) cRow.style.display = (repOn && mode === "count") ? "" : "none";
+  const dEl = document.getElementById("repEndDate");
+  if(dEl) dEl.value = _evRep.repEndDate || (document.getElementById("evDate") || {}).value || "";
+  const cEl = document.getElementById("repCountVal");
+  if(cEl) cEl.textContent = _evRep.repCount || 10;
   repTipRefresh();
 }
 function openRepEndPicker(){
