@@ -96,7 +96,9 @@ button.ghost:hover{background:rgba(255,255,255,.15);}
 .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.09);}
 .card img{width:100%;aspect-ratio:4/3;border-radius:12px;object-fit:cover;max-height:320px;cursor:pointer;background-color:#f6eef3;background-position:center;background-size:cover;background-repeat:no-repeat;}
 .card .date{font-weight:bold;color:var(--primary);margin:8px 0;cursor:pointer;font-size:15px;text-indent:2em;}
-#cloudUploadBtn{background:var(--primary);}
+#cloudUploadBtn{background:var(--primary);color:#fff;border-color:transparent;}
+body.dark #cloudUploadBtn{background:#b8496a;border-color:#b8496a;color:#fff;}
+body.dark #cloudUploadBtn.dirty-dot::after{box-shadow:0 0 0 2px #1c1f24;}
 #cloudUploadBtn:hover{filter:brightness(.92);}
 .card .date:hover{text-decoration:underline;}
 .card .desc{color:#555;line-height:1.65;cursor:pointer;word-break:break-word;}
@@ -743,6 +745,11 @@ button{border-radius:12px;}
 .dr-btn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:12px 13px;border-radius:13px;border:1px solid #eef2f7;background:#fbfcfe;font-size:14px;color:#3f4a5c;cursor:pointer;position:relative;}
 @media(hover:hover){.dr-btn:active{background:#f2f6fc;}}
 .dr-btn.dr-off{display:none;}
+.dr-btn .dr-ic{display:inline-flex;align-items:center;justify-content:center;width:20px;min-width:20px;font-size:15px;line-height:1;pointer-events:none;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.dr-btn .dr-tx{flex:1;}
+.dr-btn:focus,.dr-btn:active{outline:none;}
+.dr-btn:focus .dr-ic,.dr-btn:active .dr-ic,.dr-btn:focus-visible .dr-ic{opacity:1;filter:none;}
 .dr-btn .dirty-dot{position:absolute;top:9px;right:10px;}
 
 /* ==================== 账户切换（在日历表头中间） ==================== */
@@ -758,8 +765,8 @@ button{border-radius:12px;}
 .acct-caret{font-size:9px;color:#9aa6b8;flex:none;}
 /* 长按登录按钮的「登录历史」要盖在侧边栏之上 */
 #loginLogModal{z-index:99700;align-items:center;}
-.acct-pop-mask{position:fixed;inset:0;background:transparent;z-index:99000;display:none;}
-.acct-pop{position:fixed;left:50%;transform:translateX(-50%);top:150px;width:min(340px,92vw);background:#fff;border-radius:16px;border:1px solid #eef2f7;box-shadow:0 14px 34px rgba(40,55,80,.18);padding:8px;z-index:99001;display:none;max-height:66vh;overflow:auto;}
+.acct-pop-mask{position:fixed;inset:0;background:transparent;z-index:99000;display:none;touch-action:none;overscroll-behavior:none;}
+.acct-pop{position:fixed;left:50%;transform:translateX(-50%);top:150px;width:min(340px,92vw);background:#fff;border-radius:16px;border:1px solid #eef2f7;box-shadow:0 14px 34px rgba(40,55,80,.18);padding:8px;z-index:99001;display:none;max-height:66vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
 .acct-pop.open,.acct-pop-mask.open{display:block;}
 .ap-group{display:flex;align-items:center;gap:6px;text-align:left;font-size:11px;color:#98a4b6;letter-spacing:.5px;padding:8px 8px 2px;}
 .ap-group i{width:5px;height:5px;border-radius:50%;background:#c9d3e0;display:inline-block;}
@@ -1597,13 +1604,13 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     <span class="dr-title">菜单</span>
     <button type="button" class="dr-x" onclick="toggleDrawer(false)" aria-label="关闭">✕</button>
   </div>
-  <button class="dr-btn" id="loginBtn" onclick="toggleDrawer(false);openCacheConfirm()">🔑 登录</button>
-  <button class="dr-btn" onclick="toggleDrawer(false);openThemeModal()">🎨 主题</button>
-  <button class="dr-btn dr-edit" id="cloudUploadBtn" onclick="toggleDrawer(false);wdUpload()">⬆ 上传</button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdDownload()">⬇ 下载</button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdOpenRestore()">🗂 恢复</button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openExportModal()">📤 导出</button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openImportModal()">📥 导入</button>
+  <button class="dr-btn" id="loginBtn" onclick="toggleDrawer(false);openCacheConfirm()"><span class="dr-ic">🔑</span><span class="dr-tx">登录</span></button>
+  <button class="dr-btn" onclick="toggleDrawer(false);openThemeModal()"><span class="dr-ic">🎨</span><span class="dr-tx">主题</span></button>
+  <button class="dr-btn dr-edit" id="cloudUploadBtn" onclick="toggleDrawer(false);wdUpload()"><span class="dr-ic">⬆</span><span class="dr-tx">上传</span></button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdDownload()"><span class="dr-ic">⬇</span><span class="dr-tx">下载</span></button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdOpenRestore()"><span class="dr-ic">🗂</span><span class="dr-tx">恢复</span></button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openExportModal()"><span class="dr-ic">📤</span><span class="dr-tx">导出</span></button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openImportModal()"><span class="dr-ic">📥</span><span class="dr-tx">导入</span></button>
 </div>
 
 <!-- 账户切换（正上方中间，可多选/全部，选择会记住） -->
@@ -10464,11 +10471,28 @@ function toggleAcctPop(e){
   }
   pop.classList.add("open");
   if(mask) mask.classList.add("open");
+  lockPageScroll(true);
+}
+function lockPageScroll(lock){
+  const b = document.body;
+  if(lock){
+    if(b.dataset.scrollLock) return;
+    b.dataset.scrollLock = "1";
+    b.dataset.scrollTop = String(window.scrollY || 0);
+    b.style.overflow = "hidden";
+    b.style.touchAction = "none";
+  }else{
+    if(!b.dataset.scrollLock) return;
+    b.style.overflow = "";
+    b.style.touchAction = "";
+    delete b.dataset.scrollLock;
+  }
 }
 function closeAcctPop(){
   const pop = document.getElementById("acctPop"), mask = document.getElementById("acctPopMask");
   if(pop) pop.classList.remove("open");
   if(mask) mask.classList.remove("open");
+  lockPageScroll(false);
 }
 
 /* ---------- 账户管理 ---------- */
@@ -11813,6 +11837,30 @@ function periodDayMarks(ds, st){
   if(st.ovu && ymdOf(st.ovu) === ds) out.ovu = 1;
   return out;
 }
+/* 每个周期的排卵日：已记录周期按「下次开始前 14 天」，之后按平均周期往后推 8 个周期 */
+let _pdOvuSig = "", _pdOvuList = [];
+function pdOvuDays(st){
+  st = st || periodStats();
+  if(!st || !st.count) return [];
+  const sig = JSON.stringify([st.logs.map(l => [l.start, l.end]), st.cycle]);
+  if(sig === _pdOvuSig) return _pdOvuList;
+  const starts = [];
+  st.logs.forEach(l => { const d = parseYmd(l.start); if(d) starts.push(d); });
+  // 从最后一次记录的月经开始，按平均周期一格一格往后推，保证中间预测周期不被跳过
+  let n = starts.length ? addDaysD(starts[starts.length - 1], st.cycle) : null;
+  let g = 0;
+  while(n && g++ < 8){ starts.push(n); n = addDaysD(n, st.cycle); }
+  const out = [], seen = {};
+  for(let i = 0; i + 1 < starts.length; i++){
+    const o = addDaysD(starts[i + 1], -14);
+    const k = ymdOf(o);
+    if(seen[k]) continue;
+    if(starts[i] && o <= starts[i]) continue;   // 排卵日要落在本次经期之后
+    seen[k] = 1; out.push(k);
+  }
+  _pdOvuSig = sig; _pdOvuList = out;
+  return out;
+}
 function periodMarkFor(ds, st){
   if(!st || !st.count) return "";
   const d = parseYmd(ds);
@@ -11828,10 +11876,14 @@ function periodMarkFor(ds, st){
     const ns = st.next, ne = addDaysD(ns, st.plen - 1);
     if(d >= ns && d <= ne) return "pd-pred";
   }
-  if(st.ovu){
-    const k = dayDiffD(d, st.ovu);   // ovu - d
+  const ovus = pdOvuDays(st);
+  for(let i = 0; i < ovus.length; i++){
+    const o = parseYmd(ovus[i]);
+    if(!o) continue;
+    const k = dayDiffD(d, o);        // 排卵日 - 当天
     if(k === 0) return "pd-ovu";
-    if((k >= 1 && k <= 5) || k === -1) return "pd-fert";
+    if(k >= 1 && k <= 5) return "pd-fert";
+    if(k === -1) return "pd-fert";
   }
   return "";
 }
@@ -12418,6 +12470,8 @@ function savePdModal(){
 (function bindCalSwipe(){
   let x0 = null, y0 = null, t0 = 0, on = false;
   document.addEventListener("touchstart", e => {
+    // 图例自己横向滑动，不参与日历左右切月
+    if(e.target && e.target.closest && e.target.closest(".cal-legend")){ on = false; x0 = null; return; }
     const card = e.target && e.target.closest ? e.target.closest("#panelTime .cal-card") : null;
     on = !!card;
     if(!on) return;
