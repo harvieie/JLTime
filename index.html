@@ -855,7 +855,8 @@ body.dark .cr-note.md blockquote{border-left-color:#7a3f52;}
 .cal-marks.pd-mk-mini{height:13px;margin-top:-2px;gap:1px;}
 .cal-marks.pd-mk-mini .cal-mk{width:13px;height:13px;font-size:9.5px;line-height:1;background:transparent;}
 body.dark .cal-marks.pd-mk-mini .cal-mk{background:transparent;}
-.cal-legend{display:flex;align-items:center;gap:9px;padding:7px 3px 1px;font-size:10px;color:#8b98ab;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;}
+.cal-legend{display:flex;align-items:center;gap:9px;padding:7px 3px 1px;font-size:10px;color:#8b98ab;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;min-width:0;max-width:100%;}
+.cal-legend::-webkit-scrollbar{display:none;height:0;}
 .cal-legend .lg{display:inline-flex;align-items:center;gap:3px;flex:none;}
 .cal-legend .lg i{width:6px;height:6px;border-radius:50%;background:#ccc;display:inline-block;}
 .cal-legend .lg i.star{width:auto;height:auto;border-radius:0;background:transparent;color:#ff9a2e;font-size:9px;line-height:1;}
@@ -1076,7 +1077,7 @@ body.dark .ym-years b{color:#e6e6e6;}
 
 /* ==================== 事项弹窗：小米日历式卡片 ==================== */
 .ev-sheet{background:#f2f3f5;padding:10px 10px 14px;border-radius:22px;}
-.ev-titlecard{position:relative;background:#fff;border-radius:16px;padding:4px 44px 4px 14px;display:flex;align-items:center;min-height:56px;}
+.ev-titlecard{position:relative;background:#fff;border-radius:16px;padding:4px 14px;display:flex;align-items:center;min-height:56px;}
 .ev-title{border:none;background:transparent;font-size:17px;color:#23272e;width:100%;outline:none;padding:10px 0;}
 .ev-title::placeholder{color:#c2c9d3;}
 .ev-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:none;background:#eceef2;color:#98a1ad;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
@@ -1611,8 +1612,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
 <div class="modal-overlay" id="evModal">
   <div class="modal-box ev-sheet" style="max-width:420px;">
     <div class="ev-titlecard">
-      <input id="evTitle" class="ev-title" placeholder="标题" maxlength="40">
-      <button type="button" class="ev-x" onclick="closeEventModal()" aria-label="关闭">✕</button>
+      <input id="evTitle" class="ev-title" placeholder="输入..." maxlength="40">
     </div>
     <div class="ev-card">
       <div class="ev-row">
@@ -11132,7 +11132,12 @@ function renderLegend(vis, periodMode, idx){
       + '<span class="lg"><i class="star">★</i>排卵日</span>';
     return;
   }
-  const accts = loadAccounts().filter(a => vis.indexOf(a.id) >= 0);
+  const all = loadAccounts();
+  const ord = { self: 0, func: 1, user: 2 };
+  const accts = all.filter(a => vis.indexOf(a.id) >= 0)
+    .map((a, i) => ({ a: a, i: i }))
+    .sort((x, y) => ((ord[acctGroupOf(x.a)] ?? 3) - (ord[acctGroupOf(y.a)] ?? 3)) || (x.i - y.i))
+    .map(o => o.a);
   if(!accts.length){ box.innerHTML = '<span class="lg" style="color:#b6c0cf;">没有选中账户，点中间选择</span>'; return; }
   box.innerHTML = accts.map(a => a.avatar
     ? '<span class="lg"><span class="av" style="background:' + a.color + '26">' + avaInner(a) + "</span>" + escapeHtml(a.name) + "</span>"
