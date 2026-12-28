@@ -756,6 +756,8 @@ button{border-radius:12px;}
 .acct-cb.part::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:2px;border-radius:1px;background:var(--primary);}
 .acct-cb.none{background:#fff;}
 .acct-caret{font-size:9px;color:#9aa6b8;flex:none;}
+/* 长按登录按钮的「登录历史」要盖在侧边栏之上 */
+#loginLogModal{z-index:99700;align-items:center;}
 .acct-pop-mask{position:fixed;inset:0;background:transparent;z-index:99000;display:none;}
 .acct-pop{position:fixed;left:50%;transform:translateX(-50%);top:150px;width:min(340px,92vw);background:#fff;border-radius:16px;border:1px solid #eef2f7;box-shadow:0 14px 34px rgba(40,55,80,.18);padding:8px;z-index:99001;display:none;max-height:66vh;overflow:auto;}
 .acct-pop.open,.acct-pop-mask.open{display:block;}
@@ -11889,10 +11891,11 @@ function renderPeriodPanel(){
   });
   const startedToday = st.logs.some(l => l.start === ds);
   const endedToday = st.logs.some(l => l.end === ds);
-  // 已经在经期里（非开始那天）→ 这一行就变成「姨妈走了」
-  const endMode = !!(inLog && inLog.start !== ds);
+  // 已经在经期里（非开始那天），或来了之后 9 天内 → 这一行变成「姨妈走了」
+  const endLog = (inLog && inLog.start !== ds) ? inLog : pdEndWindowLog(ds);
+  const endMode = !!endLog;
   const rowLabel = endMode ? "姨妈走了" : "姨妈来了";
-  const rowOn = endMode ? endedToday : startedToday;
+  const rowOn = endMode ? !!(endLog && endLog.end === ds) : startedToday;
   const tempVal = day.temp ? String(day.temp) : "";
   let html = '<div class="pd-card">'
     + '<div class="pd-q"><span class="pd-q-ic">' + (endMode ? "✅" : "🩸") + '</span><span class="pd-q-t">' + rowLabel + "</span>"
@@ -12182,6 +12185,19 @@ function pdSetEnd(ds, yes){
   savePeriod(logs);
   showToast("已记录 " + fmtMd(ds) + " 结束", 2);
 }
+/* 记了「姨妈来了」之后，随后 9 天都当作可记「姨妈走了」的窗口 */
+function pdEndWindowLog(ds){
+  const d = parseYmd(ds); if(!d) return null;
+  const logs = loadPeriod().filter(l => l && l.start).slice()
+    .sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  let hit = null;
+  logs.forEach(l => {
+    const s0 = parseYmd(l.start); if(!s0) return;
+    const n = Math.round((d - s0) / 86400000);
+    if(n >= 1 && n <= 9) hit = l;
+  });
+  return hit;
+}
 /* 一天只放一行：还没开始 → 「姨妈来了」；已经在经期里 → 同一行变成「姨妈走了」 */
 function pdArriveYes(ds){
   if(!canEditData()) return openCacheConfirm();
@@ -12193,6 +12209,12 @@ function pdArriveYes(ds){
     return d >= s0 && d <= (e0 || s0);
   });
   if(cov && cov.start !== ds) return pdSetEnd(ds, 1);
+  const win = pdEndWindowLog(ds);
+  if(win){
+    const logs = loadPeriod();
+    const t = logs.find(x => x.id === win.id);
+    if(t){ t.end = ds; savePeriod(logs); return showToast("已记录 " + fmtMd(ds) + " 结束", 2); }
+  }
   return pdSetStart(ds, 1);
 }
 function pdArriveNo(ds){
@@ -12206,6 +12228,12 @@ function pdArriveNo(ds){
   });
   if(cov && cov.start === ds) return pdSetStart(ds, 0);
   if(cov && cov.end === ds) return pdSetEnd(ds, 0);
+  const win = pdEndWindowLog(ds);
+  if(win && win.end === ds){
+    const logs = loadPeriod();
+    const t = logs.find(x => x.id === win.id);
+    if(t){ t.end = ""; savePeriod(logs); return showToast("已撤销结束", 2); }
+  }
   return showToast("这天没有经期记录可取消", 2);
 }
 function pdToggleLove(v){
