@@ -4,7 +4,7 @@
        - 有缓存就立刻返回，首屏不用等 github.io 那一秒多的往返（手机上最明显）
        - 同时后台拉最新版，发现 ETag 变了就给页面发消息，页面自己刷新一次
        - 图片等静态资源仍然缓存优先、只存 200 */
-const CACHE = 'jltime-v16';
+const CACHE = 'jltime-v17';
 const ETAG_KEY = './__page_etag';
 
 self.addEventListener('install', e => {
@@ -50,6 +50,8 @@ async function revalidate(request){
 self.addEventListener('fetch', e => {
   if(e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
+  // 云端备份数据（data/）：绝不走缓存，必须每次都是最新的
+  if(url.pathname.indexOf('/data/') >= 0) return;
 
   // 页面本体：网络优先（最多等 2.5 秒），拿到最新代码就用最新的；弱网/离线才退回缓存
   if(e.request.mode === 'navigate' || url.pathname.endsWith('/index.html')){
