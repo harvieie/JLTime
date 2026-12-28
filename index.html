@@ -13,7 +13,7 @@
 body{background:#ffffff;color:#333;padding:20px;}
 
 /* ===== 顶部大标题（空心胖圆） ===== */
-.header-wrap{max-width:800px;margin:0 auto 40px;text-align:center;}
+.header-wrap{max-width:800px;margin:0 auto 14px;text-align:center;}
 .page-title{
   display:inline-block;font-size:42px;letter-spacing:6px;font-weight:900;cursor:pointer;
   font-family:"Comic Sans MS","ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;
@@ -586,7 +586,9 @@ body.dark .tab-panel{background:#22252c;border-color:#33363f;color:#e6e6e6;}
 body.dark .topbar .tab-panel{background:rgba(34,37,44,.9);border-color:#33363f;}
 body.dark .xz-foot-btn{background:#2a2d34;border-color:#5a5060;color:#ff9ec4;}
 /* 大标题下纪念日小标签 */
-.anni-chips{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.anni-chips{margin-top:8px;display:flex;gap:8px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.anni-chips::-webkit-scrollbar{display:none;}
+.anni-chips .anni-chip{flex:none;}
 .anni-chip{
   display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.8);
   border:1px solid var(--primary);border-radius:20px;padding:3px 12px;font-size:13px;color:var(--primary);
@@ -856,7 +858,9 @@ button{border-radius:12px;}
 .pd-moods{display:flex;gap:6px;flex:none;}
 .pd-moods span{font-size:15px;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#f5f7fb;cursor:pointer;}
 .pd-moods span.on{background:#ffe8ef;box-shadow:inset 0 0 0 1.5px #ffb3c4;}
-.pd-mood-input{flex:1;min-width:0;height:32px;border-radius:10px;border:1px solid #eef2f7;background:#f7f9fc;padding:0 10px;font-size:12.5px;color:#3f4a5c;outline:none;}
+.pd-q-mood{flex-wrap:wrap;}
+.pd-q-mood .pd-mood-input{flex:1 1 100%;margin-top:6px;}
+.pd-mood-input{flex:1;min-width:0;height:34px;border-radius:10px;border:1px solid #eef2f7;background:#f7f9fc;padding:0 10px;font-size:12.5px;color:#3f4a5c;outline:none;}
 .pd-mood-input:focus{border-color:#ffb3c4;background:#fff;}
 .pd-mood-input::placeholder{color:#b6c0cf;}
 .pd-actions{display:flex;gap:9px;}
@@ -874,6 +878,17 @@ button{border-radius:12px;}
 .pd-tags{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0;}
 .pd-tag{font-size:11px;color:#5b6b82;background:#f3f5f9;border-radius:7px;padding:2px 6px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pd-tag.hi{color:#ff4b7d;background:#ffe9f0;}
+.pd-tag.mute{color:#b6bfcc;background:#f6f8fb;}
+.pd-seg-item{display:flex;align-items:center;gap:8px;padding:12px 10px;border-bottom:1px solid #f4f6fa;cursor:pointer;}
+.pd-seg-item:last-child{border-bottom:none;}
+.pd-seg-main{flex:1;min-width:0;text-align:left;}
+.pd-seg-t{font-size:14px;color:#2b3240;font-weight:600;}
+.pd-seg-s{font-size:11.5px;color:#98a1ad;margin-top:2px;}
+.pd-seg-d{display:flex;align-items:center;gap:8px;padding:10px 10px;border-bottom:1px dashed #f4f6fa;font-size:12.5px;}
+.pd-seg-d:last-child{border-bottom:none;}
+.pd-seg-date{flex:none;min-width:78px;color:#5b6b82;font-weight:600;}
+body.dark .pd-seg-t{color:#e6e6e6;}
+body.dark .pd-seg-item,body.dark .pd-seg-d{border-color:#2f333b;}
 .pd-empty{font-size:12px;color:#b6c0cf;padding:12px 0;text-align:center;}
 .pd-stat-grid{display:flex;gap:10px;margin:4px 0 12px;}
 .pd-stat-box{flex:1;background:#faf8ff;border-radius:14px;padding:10px;}
@@ -1486,6 +1501,14 @@ body.dark .pd-sym-chip.on{background:#4a2b36;color:#ff9fbb;border-color:#7a3f52;
     <div class="ev-note-grab" id="evNoteGrab" title="拖动调整高度"></div>
     <div class="ev-note-prev-box" id="evNotePrevBox"></div>
     <input type="file" id="evImgInput" accept="image/*" multiple style="display:none" onchange="evImgPicked(this)">
+  </div>
+</div>
+
+<!-- 生理期：历次时间段 / 单次按日期明细 -->
+<div class="modal-overlay" id="pdSegModal">
+  <div class="modal-box rep-sheet" style="max-width:420px;">
+    <div class="rep-head"><button type="button" onclick="pdSegBack()">‹</button><b id="pdSegTitle">最近记录</b><span></span></div>
+    <div class="rep-list" id="pdSegBody" style="background:#fff;"></div>
   </div>
 </div>
 
@@ -8594,6 +8617,14 @@ function renderAnniChips(){
     return `<span class="anni-chip"><span class="anni-icon" data-icon="${a.icon||""}" style="cursor:pointer;">${a.icon || "💛"}</span>${days}天</span>`;
   }).join("") : '<span class="anni-chip" style="opacity:.6">＋ 纪念日</span>';
   bindAnniIconLongPress();
+  try{
+    // 先左对齐量出是否溢出，再决定：够宽就靠右（最新贴右），溢出就左对齐并可向右滑
+    box.style.justifyContent = "flex-start";
+    const over = box.scrollWidth > box.clientWidth + 1;
+    box.style.justifyContent = over ? "flex-start" : "flex-end";
+    box.scrollLeft = box.scrollWidth;
+  }catch(e){}
+  setTimeout(() => { try{ box.scrollLeft = box.scrollWidth; }catch(e){} }, 60);
 }
 /* 首次打开预置两个默认纪念日（告白/求婚），之后用户可自由增改 */
 function seedAnniversaries(){
@@ -9782,6 +9813,10 @@ function saveEvents(arr, silent){
 }
 function evColor(e){ return acctById(e.account).color || "#4fc3f7"; }
 function normalAccounts(){ return loadAccounts().filter(a => a.type !== "period"); }
+/* 事项只能挂到「自建」或「用户」账户，轨迹/纪念日/生理期是自动生成的，不能自选 */
+function eventAccounts(){
+  return loadAccounts().filter(a => a.type !== "period" && a.type !== "track" && a.type !== "anni");
+}
 
 /* 一天里的所有日期内容（一次性建索引，逐格查表，避免 42 格反复遍历） */
 function buildDayIndex(){
@@ -10097,7 +10132,7 @@ let evEditId = null;
 let _evRep = null;   // 当前编辑中的重复规则
 function openEventModal(id){
   if(!isFunEditMode()) return openCacheConfirm();
-  const normal = normalAccounts();
+  const normal = eventAccounts();
   if(!normal.length) return showToast("先添加一个账户", 2);
   evEditId = id || null;
   const ev = id ? loadEvents().find(e => e.id === id) : null;
@@ -10169,9 +10204,9 @@ function evSetAcct(id){
 function renderEvAcctList(){
   const box = document.getElementById("evAcctList");
   if(!box) return;
-  const list = normalAccounts();
+  const list = eventAccounts();
   let html = "";
-  [{ k: "self", t: "自建" }, { k: "func", t: "功能" }, { k: "user", t: "用户" }].forEach(g => {
+  [{ k: "self", t: "自建" }, { k: "user", t: "用户" }].forEach(g => {
     const items = list.filter(a => acctGroupOf(a) === g.k);
     if(!items.length) return;
     html += '<div class="ap-group"><i></i>' + g.t + "</div>";
@@ -10727,21 +10762,18 @@ function renderPeriodPanel(){
     + '<b class="' + (!day.love ? "on" : "") + '" onclick="pdToggleLove(0)">否</b></span></div>'
     + '<div class="pd-q"><span class="pd-q-ic">🌡</span><span class="pd-q-t">基础体温</span>'
     + '<span class="pd-q-v" style="color:' + (day.temp ? "#7a4fd0;font-weight:600" : "#8b98ab") + '" onclick="pdInputTemp()">' + temp + "</span></div>"
-    + '<div class="pd-q"><span class="pd-q-ic">🙂</span><span class="pd-q-t">记录心情</span>'
+    + '<div class="pd-q pd-q-mood"><span class="pd-q-ic">🙂</span><span class="pd-q-t">记录心情</span>'
     + '<input class="pd-mood-input" id="pdMoodInput" maxlength="40" placeholder="写一句今天的心情…" value="' + escapeHtml(day.mood || "") + '" onchange="pdSetMoodText(this.value)"></div>'
     + "</div>"
     + '<div class="pd-actions"><button onclick="openPdManage()">经期管理</button><button onclick="openPdStats()">统计</button></div>';
   // 历史记录
-  html += '<div class="pd-hist"><div class="pd-hist-t"><span>最近记录</span><b onclick="openPdStats()">全部 ›</b></div>';
-  const recent = pdRecentDays(14);
-  if(!recent.length) html += '<div class="pd-empty">还没有记录，点上面「姨妈来了」</div>';
-  recent.forEach(r => {
-    const tags = r.tags.map(t => '<span class="pd-tag' + (t.hi ? " hi" : "") + '">' + escapeHtml(t.t) + "</span>").join("");
-    html += '<div class="pd-item pd-item-day" onclick="pdGoDay(\'' + r.ds + '\')">'
-      + '<span class="pdt">' + fmtMd(r.ds) + " " + WEEK_CN[parseYmd(r.ds).getDay()] + "</span>"
-      + '<span class="pd-tags">' + tags + "</span>"
-      + (r.clearable ? '<button class="pddel" onclick="event.stopPropagation();pdClearDay(\'' + r.ds + '\')" title="清空这天的记录">✕</button>' : "")
-      + "</div>";
+  html += '<div class="pd-hist"><div class="pd-hist-t"><span>最近记录</span><b onclick="openPdSegList()">全部 ›</b></div>';
+  const segs = pdRecentSegs(3);
+  if(!segs.length) html += '<div class="pd-empty">还没有记录，点上面「姨妈来了」</div>';
+  segs.forEach(sg => {
+    html += '<div class="pd-seg-item" onclick="openPdSeg(\'' + sg.id + '\')">'
+      + '<span class="pd-seg-main"><span class="pd-seg-t">' + escapeHtml(sg.rangeTxt) + "</span>"
+      + '<span class="pd-seg-s">' + escapeHtml(sg.sub) + '</span></span><em style="color:#c2c9d3;">›</em></div>';
   });
   html += "</div>";
   box.innerHTML = html;
@@ -10811,6 +10843,94 @@ function pdSymDel(n){
   pdDaySet(ds, { symptoms: cur });
   renderPdSymChips();
 }
+/* 经期时间段 → 最近记录 / 全部 */
+function pdSegments(){
+  const st = periodStats();
+  const out = [];
+  st.logs.slice().reverse().forEach(l => {
+    const s0 = parseYmd(l.start);
+    if(!s0) return;
+    const e0 = l.end ? parseYmd(l.end) : (l === st.lastLog ? st.today : s0);
+    const days = Math.max(1, dayDiffD(s0, e0 || s0) + 1);
+    out.push({ id: l.id, start: l.start, end: l.end || "", sDate: s0, eDate: e0 || s0, days: days, ongoing: !l.end });
+  });
+  return out;
+}
+function pdRecentSegs(n){
+  return pdSegments().slice(0, n || 3).map(sg => ({
+    id: sg.id,
+    rangeTxt: fmtMd(sg.start) + " - " + fmtMd(ymdOf(sg.eDate)),
+    sub: " · 共 " + sg.days + " 天" + (sg.ongoing ? " · 进行中" : "")
+  }));
+}
+let _pdSegView = "list", _pdSegId = "", _pdSegFromList = false;
+function openPdSegList(){
+  _pdSegView = "list";
+  renderPdSeg();
+  document.getElementById("pdSegModal").style.display = "flex";
+}
+function openPdSeg(id){
+  _pdSegId = id; _pdSegView = "detail"; _pdSegFromList = true;
+  renderPdSeg();
+  document.getElementById("pdSegModal").style.display = "flex";
+}
+function closePdSeg(){ document.getElementById("pdSegModal").style.display = "none"; }
+function pdSegBack(){
+  if(_pdSegView === "detail" && _pdSegFromList){ _pdSegView = "list"; renderPdSeg(); return; }
+  closePdSeg();
+}
+function pdDayTagList(ds){
+  const d = pdDayGet(ds) || {};
+  const tags = [];
+  if(d.flow) tags.push({ t: "流量 " + "●".repeat(d.flow) });
+  if(d.pain) tags.push({ t: "痛经 " + d.pain });
+  (Array.isArray(d.symptoms) ? d.symptoms : []).forEach(n => tags.push({ t: n }));
+  if(d.love) tags.push({ t: "爱爱" });
+  if(d.temp) tags.push({ t: d.temp + "℃" });
+  if(d.mood) tags.push({ t: d.mood });
+  return tags;
+}
+function renderPdSeg(){
+  const box = document.getElementById("pdSegBody");
+  const title = document.getElementById("pdSegTitle");
+  if(!box) return;
+  if(_pdSegView === "list"){
+    if(title) title.textContent = "历次记录";
+    const segs = pdSegments();
+    if(!segs.length){ box.innerHTML = '<div class="pd-empty" style="padding:18px;text-align:center;color:#9aa6b8;">还没有记录</div>'; return; }
+    box.innerHTML = segs.map(sg =>
+      '<div class="pd-seg-item" onclick="openPdSegListDetail(\'' + sg.id + '\')">'
+      + '<span class="pd-seg-main"><span class="pd-seg-t">' + escapeHtml(fmtMd(sg.start) + " - " + fmtMd(ymdOf(sg.eDate))) + "</span>"
+      + '<span class="pd-seg-s">' + "共 " + sg.days + " 天 · " + (sg.ongoing ? "进行中" : "已结束") + "</span></span>"
+      + '<em style="color:#c2c9d3;">›</em></div>').join("");
+    return;
+  }
+  const sg = pdSegments().find(x => x.id === _pdSegId);
+  if(!sg){ _pdSegView = "list"; renderPdSeg(); return; }
+  if(title) title.textContent = fmtMd(sg.start) + " - " + fmtMd(ymdOf(sg.eDate));
+  let html = "";
+  for(let d = new Date(sg.sDate); d <= sg.eDate; d = addDaysD(d, 1)){
+    const ds = ymdOf(d);
+    const tags = pdDayTagList(ds);
+    const inner = tags.length
+      ? tags.map(t => '<span class="pd-tag">' + escapeHtml(t.t) + "</span>").join("")
+      : '<span class="pd-tag mute">无症状</span><span class="pd-tag mute">请输入</span>';
+    html += '<div class="pd-seg-d" onclick="pdGoDayFromSeg(\'' + ds + '\')">'
+      + '<span class="pd-seg-date">' + fmtMd(ds) + " " + WEEK_CN[d.getDay()] + "</span>"
+      + '<span class="pd-tags">' + inner + "</span></div>";
+  }
+  box.innerHTML = html;
+}
+function openPdSegListDetail(id){
+  _pdSegFromList = true;
+  openPdSeg(id);
+}
+function pdGoDayFromSeg(ds){
+  closePdSeg();
+  calSel = ds;
+  renderCalendar();
+}
+
 /* 按日期汇总最近记录：外面点选/输入的都算 */
 function pdRecentDays(limit){
   const days = loadPdDays();
