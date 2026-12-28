@@ -758,9 +758,9 @@ button{border-radius:12px;}
 .acct-dot{width:8px;height:8px;border-radius:50%;background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);flex:none;}
 .acct-cb{width:14px;height:14px;border-radius:4px;border:1.6px solid #c3cede;background:#fff;flex:none;position:relative;transition:background .15s,border-color .15s;}
 .acct-cb.all{background:var(--primary);border-color:var(--primary);}
-.acct-cb.all::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(40deg);}
+.acct-cb.all::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:7px;border-right:1.7px solid #fff;border-bottom:1.7px solid #fff;transform:translate(-50%,-60%) rotate(40deg);}
 .acct-cb.part{background:#fff;border-color:var(--primary);}
-.acct-cb.part::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:2px;border-radius:1px;background:var(--primary);}
+.acct-cb.part::after{content:"";position:absolute;left:2.5px;right:2.5px;top:50%;height:2px;border-radius:1px;background:var(--primary);transform:translateY(-50%);}
 .acct-cb.none{background:#fff;}
 .acct-caret{font-size:9px;color:#9aa6b8;flex:none;}
 /* 长按登录按钮的「登录历史」要盖在侧边栏之上 */
@@ -797,7 +797,7 @@ button{border-radius:12px;}
 .tp-hero-phase{font-size:26px;font-weight:800;margin-top:6px;}
 .tp-hero-sub{font-size:12px;opacity:.85;margin-top:6px;}
 .cal-card{background:#fff;border-radius:20px;border:1px solid #f0f3f8;box-shadow:0 3px 14px rgba(120,140,175,.07);padding:10px 9px 8px;}
-.tp-hero + .cal-card{border-radius:0 0 20px 20px;border-top:none;margin-top:0;}
+.tp-hero.on + .cal-card{border-radius:0 0 20px 20px;border-top:none;margin-top:0;}
 .cal-head{position:relative;display:flex;align-items:center;gap:6px;padding:0 2px 8px;}
 .cal-head .acct-pill{position:absolute;left:50%;transform:translateX(-50%);max-width:46%;}
 .cal-today-btn{margin-left:auto;flex:none;height:28px;padding:0 12px;border-radius:11px;border:1px solid #eef2f7;background:#f5f8fc;color:#5b6b82;font-size:12.5px;font-weight:600;cursor:pointer;
@@ -819,11 +819,12 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;touch-action:pan-y;}
 .cal-cell{min-width:0;min-height:56px;border-radius:11px;padding:3px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;overflow:visible;background:transparent;}
 .cal-line{position:absolute;height:3px;border-radius:2px;left:-1px;right:-1px;bottom:3px;pointer-events:none;opacity:.92;}
-.cal-line.ls{left:50%;border-radius:2px 0 0 2px;}
-.cal-line.le{right:50%;border-radius:0 2px 2px 0;}
+/* 起止都对齐「日期数字」的左右边界（数字 23px 居中） */
+.cal-line.ls{left:calc(50% - 11.5px);border-radius:2px 0 0 2px;}
+.cal-line.le{right:calc(50% - 11.5px);border-radius:0 2px 2px 0;}
 .cal-line.lm{left:-1px;right:-1px;border-radius:0;}
-.cal-line.se{left:28%;right:28%;border-radius:2px;}
-.cal-cell.other{opacity:.32;}
+.cal-line.se{left:calc(50% - 11.5px);right:calc(50% - 11.5px);border-radius:2px;}
+.cal-cell.other{opacity:.45;}
 .cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
 .cal-num{font-size:13px;width:23px;height:23px;line-height:23px;border-radius:8px;text-align:center;color:#3b4657;font-weight:600;flex:none;}
 .cal-cell.today .cal-num{background:var(--primary);color:#fff;}
@@ -11036,7 +11037,7 @@ function renderCalendar(){
   let html = "";
   for(let i = 0; i < total; i++){
     const d = cells[i].d, other = cells[i].other, ds = cells[i].ds;
-    const items = other ? [] : itemsForDay(ds, vis, idx);
+    const items = itemsForDay(ds, vis, idx);
     // 纪念日优先用自己的图标，其余账户去重后取前 3 个做成小头像/色点
     const seen = {}, mkList = [];
     items.forEach(it => {
@@ -11053,7 +11054,7 @@ function renderCalendar(){
     });
     if(mkList.length > 3) marks += '<span class="cal-mk more">+' + (mkList.length - 3) + "</span>";
     // 同时选了生理期和其他账户时：只在这个月历上补两个提示——经期第一天用生理期图标，排卵日一颗星
-    if(!other && withPeriod && !periodMode){
+    if(withPeriod && !periodMode){
       const pm = periodDayMarks(ds, st);
       let extra = "";
       if(pm.start){
@@ -11065,7 +11066,7 @@ function renderCalendar(){
       marks = extra + marks;
     }
     let miniCls = "";
-    if(periodMode && !other){
+    if(periodMode){
       const ic = pdDayIcons(ds);
       if(ic.length){
         marks = ic.slice(0, 3).map(v => '<span class="cal-mk">' + v + "</span>").join("");
@@ -11076,7 +11077,7 @@ function renderCalendar(){
     if(other) cls.push("other");
     if(ds === todayStr) cls.push("today");
     if(ds === calSel) cls.push("sel");
-    if(periodMode && !other){
+    if(periodMode){
       const mk = periodMarkFor(ds, st);
       cls.push(mk || "pd-safe");
     }
@@ -11086,7 +11087,7 @@ function renderCalendar(){
     });
     const hd = other ? null : holOf(ds);
     const holBadge = hd ? '<span class="cal-hol ' + (hd.off > 0 ? "off" : "work") + '">' + (hd.off > 0 ? "休" : "班") + "</span>" : "";
-    const lunTxt = other ? "" : lunarLabel(ds);
+    const lunTxt = lunarLabel(ds);
     html += '<div class="' + cls.join(" ") + '" data-date="' + ds + '" onclick="calPickDay(\'' + ds + '\')">'
       + holBadge
       + '<span class="cal-num">' + d.getDate() + "</span>"
@@ -11110,7 +11111,6 @@ function calBuildLines(cells, vis, idx){
   const meta = {};          // key -> {color, order}
   const order = [];
   cells.forEach((c, i) => {
-    if(c.other) return;
     idx.evs.forEach(e => {
       if(!inVis(e.account)) return;
       if(!evHits(e, c.ds)) return;
@@ -11139,7 +11139,7 @@ function calBuildLines(cells, vis, idx){
       run = [];
     };
     for(let i = 0; i < cells.length; i++){
-      if(cells[i].other || dayKeys[i].indexOf(key) < 0){ flush(); continue; }
+      if(dayKeys[i].indexOf(key) < 0){ flush(); continue; }
       if(i % 7 === 0 && run.length) flush();   // 换行就断开
       run.push(i);
     }
@@ -11861,6 +11861,24 @@ function pdOvuDays(st){
   _pdOvuSig = sig; _pdOvuList = out;
   return out;
 }
+/* 预测经期：从最后一次记录起按平均周期往后推 8 个周期 */
+let _pdPredSig = "", _pdPredList = [];
+function pdPredRanges(st){
+  st = st || periodStats();
+  if(!st || !st.count) return [];
+  const sig = JSON.stringify([st.logs.map(l => l.start), st.cycle, st.plen]);
+  if(sig === _pdPredSig) return _pdPredList;
+  const lastLog = st.logs.length ? st.logs[st.logs.length - 1] : null;
+  const last = lastLog ? parseYmd(lastLog.start) : null;
+  const out = [];
+  let n = last ? addDaysD(last, st.cycle) : null, g = 0;
+  while(n && g++ < 8){
+    out.push({ s: ymdOf(n), e: ymdOf(addDaysD(n, st.plen - 1)) });
+    n = addDaysD(n, st.cycle);
+  }
+  _pdPredSig = sig; _pdPredList = out;
+  return out;
+}
 function periodMarkFor(ds, st){
   if(!st || !st.count) return "";
   const d = parseYmd(ds);
@@ -11872,9 +11890,9 @@ function periodMarkFor(ds, st){
     if(!e0) e0 = s0;
     if(d >= s0 && d <= e0) return "pd-rec";
   }
-  if(st.next){
-    const ns = st.next, ne = addDaysD(ns, st.plen - 1);
-    if(d >= ns && d <= ne) return "pd-pred";
+  const preds = pdPredRanges(st);
+  for(let i = 0; i < preds.length; i++){
+    if(d >= parseYmd(preds[i].s) && d <= parseYmd(preds[i].e)) return "pd-pred";
   }
   const ovus = pdOvuDays(st);
   for(let i = 0; i < ovus.length; i++){
@@ -11900,6 +11918,7 @@ function pdPhaseText(ds, st){
 function renderHero(vis, periodMode){
   const hero = document.getElementById("pdHero");
   if(!hero) return;
+  hero.classList.toggle("on", !!periodMode);
   if(!periodMode){ hero.style.display = "none"; return; }
   hero.style.display = "";
   const st = periodStats();
