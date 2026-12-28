@@ -821,14 +821,26 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11px;color:#9aa6b8;text-align:center;padding:2px 0 4px;}
 .cal-week .sun,.cal-week .sat{color:#e8839c;}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;touch-action:pan-y;}
-.cal-cell{min-width:0;min-height:56px;border-radius:11px;padding:3px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;overflow:visible;background:transparent;}
+.cal-cell{min-width:0;min-height:52px;border-radius:11px;padding:3px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;overflow:visible;background:transparent;}
 .cal-line{position:absolute;height:3px;border-radius:2px;left:-1px;right:-1px;bottom:3px;pointer-events:none;opacity:.92;}
 /* 起止都对齐「日期数字」的左右边界（数字 23px 居中） */
 .cal-line.ls{left:calc(50% - 11.5px);border-radius:2px 0 0 2px;}
 .cal-line.le{right:calc(50% - 11.5px);border-radius:0 2px 2px 0;}
 .cal-line.lm{left:-1px;right:-1px;border-radius:0;}
+.cal-locs{position:absolute;right:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:none;z-index:2;}
+.cal-locs::-webkit-scrollbar{display:none;width:0;height:0;}
+.cal-locs span{font-size:7.5px;line-height:1.06;color:#94a1b4;font-weight:700;}
+.ev-loc-inp{flex:1;min-width:0;border:0;background:transparent;font-size:13px;text-align:right;color:#2c3444;outline:none;padding:0;}
+.ev-loc-his{display:flex;flex-wrap:wrap;gap:5px;padding:0 0 2px 0;}
+.ev-loc-his:empty{display:none;}
+.ev-loc-chip{font-size:11px;padding:3px 8px;border-radius:9px;background:#f4f6fb;color:#6b7585;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+.ev-loc-chip.on{background:#ffe8ef;color:#ff5a72;}
+.cal-locs.at-end{bottom:12px;max-height:16px;width:9px;}
+.cal-locs.at-mk{bottom:2px;max-height:14px;width:9px;}
+.cal-locs.at-mk span{font-size:6.5px;}
 .cal-line.se{left:calc(50% - 11.5px);right:calc(50% - 11.5px);border-radius:2px;}
-.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:-11px;top:-6px;font-size:8px;line-height:1;color:#9aa6b8;font-weight:600;}
+.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:-10px;top:-6px;font-size:8px;line-height:1;color:#9aa6b8;font-weight:600;}
+.cal-line.alt[data-n]::after{top:-13px;right:-2px;}
 .cal-cell.other{opacity:.45;}
 .cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
 .cal-num{font-size:13px;width:23px;height:23px;line-height:23px;border-radius:8px;text-align:center;color:#3b4657;font-weight:600;flex:none;}
@@ -855,7 +867,8 @@ body.dark .cal-hol.off{background:#4a2b36;color:#ff9fbb;}
 body.dark .cal-hol.work{background:#28344a;color:#9bb8e6;}
 .cal-lunar{font-size:8.5px;line-height:1;color:#a5b1c2;margin-top:-4px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0;}
 body.dark .cal-lunar{color:#8b93a1;}
-.cal-cell{min-height:74px;}
+.cal-cell{min-height:52px;}
+.cal-grid{align-items:stretch;}
 .cr-note.md{white-space:normal;text-overflow:clip;max-height:54px;overflow:hidden;font-size:11.5px;color:#8b98ab;line-height:1.55;word-break:break-word;}
 .cr-note.md.open{max-height:none;}
 .cr-note.md p{margin:0 0 4px;}
@@ -871,9 +884,9 @@ body.dark .cr-note.md blockquote{border-left-color:#7a3f52;}
 .cal-marks.pd-mk-mini{height:13px;margin-top:-2px;gap:1px;}
 .cal-marks.pd-mk-mini .cal-mk{width:13px;height:13px;font-size:9.5px;line-height:1;background:transparent;}
 body.dark .cal-marks.pd-mk-mini .cal-mk{background:transparent;}
-.cal-legend{display:flex;align-items:center;gap:9px;padding:7px 3px 1px;font-size:10px;color:#8b98ab;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;min-width:0;max-width:100%;}
+.cal-legend{display:flex;align-items:center;gap:4px;padding:7px 3px 1px;font-size:10px;color:#8b98ab;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;min-width:0;max-width:100%;}
 .cal-legend::-webkit-scrollbar{display:none;height:0;}
-.cal-legend .lg{display:inline-flex;align-items:center;gap:3px;flex:none;}
+.cal-legend .lg{display:inline-flex;align-items:center;gap:2px;flex:none;margin-right:3px;}
 .cal-legend .lg-n{font-size:9.5px;color:#e0567a;font-weight:700;margin-left:1px;}
 body.dark .cal-legend .lg-n{color:#ff9ec4;}
 .cal-legend .lg i{width:6px;height:6px;border-radius:50%;background:#ccc;display:inline-block;}
@@ -890,7 +903,9 @@ body.dark .cal-legend .lg-n{color:#ff9ec4;}
 .cr-note{display:block;font-size:11px;color:#9aa6b8;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
 .cal-row{display:flex;align-items:flex-start;gap:9px;padding:8px 2px;border-bottom:1px dashed #f1f3f7;cursor:pointer;}
 .cal-row:last-child{border-bottom:none;}
-.cal-row .cr-av{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;overflow:hidden;background:#f2f5fa;margin-top:1px;}
+.cal-row .cr-av-img{background:#eef1f6;}
+.cr-av-img img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;}
+.cr-av{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;overflow:hidden;background:#f2f5fa;margin-top:1px;}
 .cal-row .cr-av img{width:100%;height:100%;object-fit:cover;}
 .cal-row .cr-av.dot{width:7px;height:7px;margin:7px 6px 0;border-radius:50%;}
 .cr-main{flex:1;min-width:0;}
@@ -1675,6 +1690,13 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
         <span class="ev-l">重复次数</span>
         <span class="rep-step"><button type="button" onclick="repCountStep(-1)">−</button><b id="repCountVal">10</b><button type="button" onclick="repCountStep(1)">＋</button><em>次</em></span>
       </div>
+    </div>
+    <div class="ev-card">
+      <div class="ev-row">
+        <span class="ev-l">地点</span>
+        <input id="evLoc" class="ev-loc-inp" placeholder="可不填" autocomplete="off" oninput="_evLoc=this.value;">
+      </div>
+      <div class="ev-loc-his" id="evLocHis"></div>
     </div>
     <div class="ev-card">
       <input type="hidden" id="evAccount">
@@ -4491,7 +4513,8 @@ function packCloudData(){
     pdSet: localStorage.getItem("jlt_pd_set"),             // 生理期手动设定的周期/经期长度
     pdSym: localStorage.getItem("jlt_pd_sym"),              // 生理期「症状」清单（常用症状）
     anniIcons: localStorage.getItem("jlt_anni_icons"),      // 纪念日最近用过的图标
-    footIcons: localStorage.getItem("jlt_foot_icons")       // 轨迹卡片最近用过的图标
+    footIcons: localStorage.getItem("jlt_foot_icons"),      // 轨迹卡片最近用过的图标
+    evLocs: localStorage.getItem("jlt_ev_locs")             // 事项最近用过地点
   };
 }
 
@@ -4660,6 +4683,7 @@ function applyImportedData(imported){
     if(imported.pdSym) localStorage.setItem("jlt_pd_sym", typeof imported.pdSym === "string" ? imported.pdSym : JSON.stringify(imported.pdSym));
     if(imported.anniIcons) localStorage.setItem("jlt_anni_icons", typeof imported.anniIcons === "string" ? imported.anniIcons : JSON.stringify(imported.anniIcons));
     if(imported.footIcons) localStorage.setItem("jlt_foot_icons", typeof imported.footIcons === "string" ? imported.footIcons : JSON.stringify(imported.footIcons));
+    if(imported.evLocs) localStorage.setItem("jlt_ev_locs", typeof imported.evLocs === "string" ? imported.evLocs : JSON.stringify(imported.evLocs));
     if(imported.calEvents) localStorage.setItem("jlt_cal_events", typeof imported.calEvents === "string" ? imported.calEvents : JSON.stringify(imported.calEvents));
     if(imported.period) localStorage.setItem("jlt_period", typeof imported.period === "string" ? imported.period : JSON.stringify(imported.period));
     if(imported.pdDays) localStorage.setItem("jlt_pd_days", typeof imported.pdDays === "string" ? imported.pdDays : JSON.stringify(imported.pdDays));
@@ -11002,15 +11026,15 @@ function itemsForDay(ds, vis, idx){
     if(!inVis(e.account)) return;
     if(!evHits(e, ds)) return;
     const repTxt = (e.rep && e.rep !== "none") ? evRepLabel(e) : "";
-    out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "",
+    out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "", loc: e.loc || "", end: e.end || "",
       time: e.time || (e.allDay ? "00:01" : "99:99"),
       sub: [e.allDay ? "全天" : e.time, acctById(e.account).name, repTxt].filter(Boolean).join(" · "), account: e.account });
   });
   if(inVis(ACCT_TRACK)){
     (idx.cards[ds] || []).forEach(c => {
       out.push({ kind: "card", id: c.id, account: ACCT_TRACK, time: "23:58",
-        img: (c.imgs && c.imgs[0]) || "",
-        title: (c.locs && c.locs[0]) || "轨迹",
+        img: (c.imgs && c.imgs[0]) || "", end: c.end || "", locs: c.locs || [],
+        title: c.title || (c.locs && c.locs[0]) || "轨迹",
         sub: String(c.note || "").split("\n")[0] || (c.imgs && c.imgs.length ? c.imgs.length + " 张图" : "轨迹卡片") });
     });
   }
@@ -11191,9 +11215,32 @@ function renderCalendar(){
     }
     let lines = "";
     (lineMap[ds] || []).forEach(L => {
-      lines += '<i class="cal-line ' + L.cls + '"' + (L.n > 1 ? ' data-n="' + L.n + '"' : "")
+      lines += '<i class="cal-line ' + L.cls + (L.lane % 2 ? " alt" : "") + '"' + (L.n > 1 ? ' data-n="' + L.n + '"' : "")
         + ' style="background:' + L.color + ';bottom:' + (2 + L.lane * 4) + 'px"></i>';
     });
+    // 地点首字母：连续事项放在连线天数上方；单天 / 轨迹放在图标右侧
+    let locHtml = "";
+    if(!periodMode){
+      const seenLoc = {}, L1 = [], L2 = [];
+      const ends = _calRunEnds[ds] || [];
+      const firstLetter = v => { const c = String(v || "").trim().charAt(0); return c ? c.toUpperCase() : ""; };
+      items.forEach(it => {
+        if(it.kind === "card"){
+          if(it.end && ds < it.end) return;                 // 区间的最后一天才显示
+          const ch = firstLetter((it.locs || [])[0]);
+          if(ch && !seenLoc[ch]){ seenLoc[ch] = 1; L2.push(ch); }
+          return;
+        }
+        const ch = firstLetter(it.loc);
+        if(!ch || seenLoc[ch]) return;
+        const key = it.account + "|" + String(it.title || "");
+        if(ends.indexOf(key) >= 0){ seenLoc[ch] = 1; L1.push(ch); }
+        else if(!it.end || it.end === ds){ seenLoc[ch] = 1; L2.push(ch); }
+      });
+      const col = arr => '<span class="cal-locs ' + (arr === L1 ? "at-end" : "at-mk") + '">' + arr.map(c => "<span>" + c + "</span>").join("") + "</span>";
+      if(L1.length) locHtml += col(L1);
+      if(L2.length) locHtml += col(L2);
+    }
     const hd = holOf(ds);
     const holBadge = hd ? '<span class="cal-hol ' + (hd.off > 0 ? "off" : "work") + '">' + (hd.off > 0 ? "休" : "班") + "</span>" : "";
     const lunTxt = lunarLabel(ds);
@@ -11201,7 +11248,7 @@ function renderCalendar(){
       + holBadge
       + '<span class="cal-num">' + d.getDate() + "</span>"
       + (lunTxt ? '<span class="cal-lunar">' + lunTxt + "</span>" : "")
-      + '<span class="cal-marks' + miniCls + '">' + marks + "</span>" + lines + "</div>";
+      + '<span class="cal-marks' + miniCls + '">' + marks + "</span>" + locHtml + lines + "</div>";
   }
   grid.innerHTML = html;
   try{ holEnsure(); }catch(e){}
@@ -11214,7 +11261,9 @@ function renderCalendar(){
 }
 
 /* 同一账户 + 同一事项名 + 连续日期 → 连成一条同色线 */
+let _calRunEnds = {};
 function calBuildLines(cells, vis, idx){
+  _calRunEnds = {};
   const inVis = id => vis.indexOf(id) >= 0;
   const dayKeys = cells.map(() => []);
   const meta = {};          // key -> {color, order}
@@ -11242,6 +11291,7 @@ function calBuildLines(cells, vis, idx){
           const isS = j === 0, isE = j === run.length - 1;
           const cls = isS && isE ? "se" : (isS ? "ls" : (isE ? "le" : "lm"));
           const ds = cells[idx2].ds;
+          if(isE) (_calRunEnds[ds] = _calRunEnds[ds] || []).push(key);
           (map[ds] = map[ds] || []).push({ color: info.color, cls: cls, lane: ki % 3, n: isE ? run.length : 0 });
         });
       }
@@ -11335,7 +11385,9 @@ function renderCalDay(vis, idx){
   }
   box.innerHTML = rows.map(r => {
     const a = acctById(r.account);
-    const av = (r.kind === "anni" && r.icon)
+    const av = (r.kind === "card" && r.img)
+      ? '<span class="cr-av cr-av-img"><img src="' + getThumbnailUrl(r.img) + '" loading="lazy" alt=""></span>'
+      : (r.kind === "anni" && r.icon)
       ? '<span class="cr-av" style="background:' + a.color + '26">' + r.icon + "</span>"
       : a.avatar
         ? '<span class="cr-av" style="background:' + a.color + '26">' + avaInner(a) + "</span>"
@@ -11407,6 +11459,10 @@ function openEventModal(id){
     rep: ev.rep || "none", repUnit: ev.repUnit || "day", repEvery: ev.repEvery || 1,
     repEnd: ev.repEnd || "never", repEndDate: ev.repEndDate || "", repCount: ev.repCount || 10
   } : { rep: "none", repUnit: "day", repEvery: 1, repEnd: "never", repEndDate: "", repCount: 10 };
+  _evLoc = ev ? (ev.loc || "") : "";
+  const locEl = document.getElementById("evLoc");
+  if(locEl) locEl.value = _evLoc;
+  renderEvLocHis();
   _evLunar = ev && ev.lunar ? 1 : 0;
   const lunEl = document.getElementById("evLunar");
   if(lunEl) lunEl.checked = !!_evLunar;
@@ -11421,6 +11477,57 @@ function openEventModal(id){
     }, 120);
   }
 }
+/* ---- 地点：历史输入，点选填入，长按删除 ---- */
+const EV_LOC_KEY = "jlt_ev_locs";
+let _evLoc = "";
+function loadEvLocs(){
+  let arr = null;
+  try{ arr = JSON.parse(localStorage.getItem(EV_LOC_KEY)); }catch(e){ arr = null; }
+  return Array.isArray(arr) ? arr.filter(x => typeof x === "string" && x) : [];
+}
+function evLocPush(v){
+  const arr = loadEvLocs().filter(x => x !== v);
+  arr.unshift(v);
+  try{ localStorage.setItem(EV_LOC_KEY, JSON.stringify(arr.slice(0, 24))); }catch(e){}
+  renderEvLocHis();
+}
+function renderEvLocHis(){
+  const box = document.getElementById("evLocHis");
+  if(!box) return;
+  const cur = (_evLoc || "").trim();
+  box.innerHTML = loadEvLocs().map(v =>
+    '<span class="ev-loc-chip' + (v === cur ? " on" : "") + '" data-v="' + escapeHtml(v) + '" onclick="evLocPick(this)">' + escapeHtml(v) + "</span>"
+  ).join("");
+  Array.prototype.forEach.call(box.querySelectorAll(".ev-loc-chip"), el => bindLocLong(el));
+}
+function bindLocLong(el){
+  let timer = null, moved = false;
+  const start = () => { moved = false; timer = setTimeout(() => {
+      const v = el.getAttribute("data-v");
+      if(confirm('删除历史地点「' + v + '」？')){
+        const arr = loadEvLocs().filter(x => x !== v);
+        try{ localStorage.setItem(EV_LOC_KEY, JSON.stringify(arr)); }catch(e){}
+        renderEvLocHis();
+        showToast("已删除", 2);
+      }
+    }, 600); };
+  const cancel = () => { if(timer){ clearTimeout(timer); timer = null; } };
+  el.addEventListener("touchstart", start, {passive:true});
+  el.addEventListener("touchend", cancel);
+  el.addEventListener("touchmove", () => { moved = true; cancel(); }, {passive:true});
+  el.addEventListener("touchcancel", cancel);
+  el.addEventListener("mousedown", start);
+  el.addEventListener("mouseup", cancel);
+  el.addEventListener("mouseleave", cancel);
+}
+function evLocPick(el){
+  const v = el.getAttribute("data-v") || "";
+  _evLoc = v;
+  const inp = document.getElementById("evLoc");
+  if(inp) inp.value = v;
+  Array.prototype.forEach.call(document.querySelectorAll("#evLocHis .ev-loc-chip"), x => x.classList.toggle("on", x === el));
+}
+
 /* ---- 日期/时间：胶囊按钮 + 隐藏原生控件（保证显示完整） ---- */
 function evFmtDate(ds){ return ds ? String(ds).replace(/-/g, "/") : ""; }
 function evSyncBtns(){
@@ -11875,7 +11982,7 @@ function saveEventModal(){
   const rep = _evRep || { rep: "none" };
   const payload = {
     title: title, date: date, end: end || "", time: time, etime: etime, allDay: allDay ? 1 : 0,
-    note: note, account: account,
+    note: note, account: account, loc: (_evLoc || "").trim(),
     rep: rep.rep || "none", repUnit: rep.repUnit || "day", repEvery: rep.repEvery || 1,
     repEnd: rep.repEnd || "never", repEndDate: rep.repEndDate || "", repCount: rep.repCount || 10,
     lunar: _evLunar ? 1 : 0
@@ -11886,6 +11993,8 @@ function saveEventModal(){
   }else{
     list.push(Object.assign({ id: uid(), ts: Date.now() }, payload));
   }
+  const _lc = (_evLoc || "").trim();
+  if(_lc) evLocPush(_lc);
   if(saveEvents(list, true) === false) return false;
   calSel = date;
   const d = parseYmd(date);
