@@ -1197,6 +1197,32 @@ body.dark .fav-back,body.dark .fav-add,body.dark .fav-mng,body.dark .fav-search 
 body.dark .fav-ico{background:#2b2f38;}
 body.dark .fav-title{color:#dfe3ea;}
 body.dark .fav-item:hover{background:rgba(60,66,78,.6);}
+/* 收藏：账户切换 + 文件夹 + 弹窗置顶 */
+#favModal{z-index:4900;}
+.fav-bar{display:flex;align-items:center;gap:8px;max-width:520px;margin:-8px auto 18px;}
+.fav-acct{flex:none;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px;border-radius:15px;
+  border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);color:#5b6b82;font-size:12px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(120,110,160,.1);max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fav-folds{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px;}
+.fav-folds::-webkit-scrollbar{display:none;}
+.fav-fold{flex:none;height:30px;padding:0 11px;border-radius:15px;border:1px solid rgba(255,255,255,.9);
+  background:rgba(255,255,255,.6);color:#6b7688;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.fav-fold.on{background:#ffd9e6;border-color:#ffc0d5;color:#c2255c;font-weight:700;}
+.fav-fold i{font-style:normal;font-size:10.5px;opacity:.6;}
+.fav-fold .fx{font-size:11px;opacity:.65;padding:0 1px;}
+.fav-acct-pop{position:fixed;z-index:4950;background:#fff;border:1px solid #eef2f7;border-radius:14px;
+  box-shadow:0 14px 34px rgba(40,55,80,.18);padding:6px;display:none;max-height:52vh;overflow:auto;min-width:158px;}
+.fav-acct-pop.on{display:block;}
+.fav-acct-pop .fa{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:10px;font-size:13px;color:#46536b;cursor:pointer;}
+.fav-acct-pop .fa.on{background:#fff0f5;color:#c2255c;font-weight:700;}
+#favNameInput,#favUrlInput{width:100%;box-sizing:border-box;}
+.fav-sel{width:100%;height:40px;border-radius:10px;border:1px solid #e6e9ef;background:#f8fafc;padding:0 10px;
+  font-size:14px;color:#333;outline:none;box-sizing:border-box;}
+body.dark .fav-acct,body.dark .fav-fold{background:rgba(48,52,62,.8);border-color:rgba(90,96,110,.6);color:#dfe3ea;}
+body.dark .fav-fold.on{background:#553042;border-color:#7a4258;color:#ffb3cd;}
+body.dark .fav-acct-pop{background:#22252c;border-color:#33363f;}
+body.dark .fav-acct-pop .fa{color:#dfe3ea;}
+body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
 </style>
 </head>
 <body>
@@ -1457,10 +1483,16 @@ body.dark .fav-item:hover{background:rgba(60,66,78,.6);}
       <div class="fav-date" id="favDate"></div>
     </div>
     <div class="fav-search"><input id="favSearch" placeholder="搜索收藏的网站…" oninput="favRender()" autocomplete="off"></div>
+    <div class="fav-bar">
+      <button class="fav-acct" id="favAcctPill" onclick="favToggleAcctPop(event)">👤 全部账户</button>
+      <div class="fav-folds" id="favFolds"></div>
+    </div>
     <div class="fav-grid" id="favGrid"></div>
     <div class="fav-empty" id="favEmpty" style="display:none;">还没有收藏，点右上角「＋」添加网站</div>
   </div>
 </div>
+
+<div class="fav-acct-pop" id="favAcctPop"></div>
 
 <!-- 新增/编辑收藏 -->
 <div class="modal-overlay" id="favModal" onclick="if(event.target===this) closeFavModal()">
@@ -1470,6 +1502,11 @@ body.dark .fav-item:hover{background:rgba(60,66,78,.6);}
     <input type="text" id="favNameInput" placeholder="例如：B站 / 小红书" autocomplete="off">
     <div style="text-align:left;font-size:13px;color:#888;margin:8px 0 4px;">网址：</div>
     <input type="text" id="favUrlInput" placeholder="https://..." autocomplete="off" style="width:100%;">
+    <div style="text-align:left;font-size:13px;color:#888;margin:10px 0 4px;">所属账户：</div>
+    <select class="fav-sel" id="favAcctSel"></select>
+    <div style="text-align:left;font-size:13px;color:#888;margin:10px 0 4px;">文件夹：</div>
+    <select class="fav-sel" id="favFolderSel" onchange="favFolderSelChange()"></select>
+    <input type="text" id="favFolderNew" placeholder="新文件夹名称" style="display:none;margin-top:8px;width:100%;box-sizing:border-box;">
     <div class="btn-row" style="justify-content:flex-end;margin-top:12px;">
       <button class="btn-sec" onclick="closeFavModal()">取消</button>
       <button class="btn-pri" onclick="favSaveModal()">保存</button>
@@ -4292,6 +4329,7 @@ function packCloudData(){
     last_music: localStorage.getItem("last_music"),
     fun: localStorage.getItem("jlt_fun"),
     fav: localStorage.getItem("jlt_fav"),                   // 收藏页网站
+    favFolders: localStorage.getItem("jlt_fav_folders"),      // 收藏页文件夹
     treehole: localStorage.getItem("jlt_treehole"),
     daynight: localStorage.getItem("jlt_daynight"),
     thQuick: localStorage.getItem("jlt_th_quick"),            // 树洞用过的人（快捷用户名）
@@ -4460,6 +4498,7 @@ function applyImportedData(imported){
     if(imported.last_music) localStorage.setItem("last_music", imported.last_music);
     if(imported.fun) localStorage.setItem("jlt_fun", typeof imported.fun === "string" ? imported.fun : JSON.stringify(imported.fun));
     if(imported.fav) localStorage.setItem("jlt_fav", typeof imported.fav === "string" ? imported.fav : JSON.stringify(imported.fav));
+    if(imported.favFolders) localStorage.setItem("jlt_fav_folders", typeof imported.favFolders === "string" ? imported.favFolders : JSON.stringify(imported.favFolders));
     if(imported.treehole) localStorage.setItem("jlt_treehole", typeof imported.treehole === "string" ? imported.treehole : JSON.stringify(imported.treehole));
     if(imported.daynight) localStorage.setItem("jlt_daynight", imported.daynight);
     if(imported.thQuick) localStorage.setItem("jlt_th_quick", typeof imported.thQuick === "string" ? imported.thQuick : JSON.stringify(imported.thQuick));
@@ -5981,7 +6020,7 @@ function switchTab(name){
 /* 页面空白处左右滑切换选项卡：左滑下一个，右滑上一个（访客模式无编辑，自动跳过） */
 (function(){
   let sx = null, sy = null, locked = false;
-  const EXCLUDE = "input,textarea,select,button,a,.card,.th-dm,.fun-chip,.music-fab,.theme-fab,.th-search-item,.th-emoji-pick,canvas,.lightbox,.cal-card,.cal-daylist,.pd-panel,.acct-pop,.drawer";
+  const EXCLUDE = "input,textarea,select,button,a,.card,.th-dm,.fun-chip,.music-fab,.theme-fab,.th-search-item,.th-emoji-pick,canvas,.lightbox,.cal-card,.cal-daylist,.pd-panel,.acct-pop,.drawer,#anniChips,.anni-chips,.fav-page";
   function isExcluded(t){
     if(!t) return true;
     const ov = t.closest(".modal-overlay,.lightbox,#lightbox,#canvasLayer");
@@ -7833,7 +7872,7 @@ function closeGlobalSearch(){ const m = document.getElementById("gsModal"); if(m
 const GS_SOURCES = [];
 function registerGlobalSearchSource(src){ if(src && typeof src.collect === "function") GS_SOURCES.push(src); }
 window.registerGlobalSearchSource = registerGlobalSearchSource;
-const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_treehole","jlt_xinze","jlt_fun","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed"];
+const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_treehole","jlt_xinze","jlt_fun","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed","jlt_fav_folders"];
 function gsScanUnknown(hit, out){
   for(let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i) || "";
@@ -8095,6 +8134,25 @@ function saveFav(list){
   try{ markDirty("fav"); }catch(e){}
   favRender();
 }
+/* 收藏文件夹（每个收藏可归到一个文件夹，也可不属于任何文件夹） */
+const FAV_FOLD_KEY = "jlt_fav_folders";
+function loadFavFolders(){
+  try{ const a = JSON.parse(localStorage.getItem(FAV_FOLD_KEY)); return Array.isArray(a) ? a.filter(f => f && f.id) : []; }catch(e){ return []; }
+}
+function saveFavFolders(l){
+  localStorage.setItem(FAV_FOLD_KEY, JSON.stringify(l));
+  try{ markDirty("fav"); }catch(e){}
+}
+function favFoldById(id){ return loadFavFolders().find(f => f.id === id) || null; }
+/* 收藏可归属的账户（去掉隐藏账户与生理期） */
+function favAcctList(){
+  try{
+    // 只列「自建 / 用户」账户，和新增事项的账户选择保持一致（过滤掉轨迹/纪念日/生理期等自动账户与已屏蔽账户）
+    if(typeof eventAccounts === "function") return eventAccounts();
+    return loadAccounts().filter(a => !a.hidden && a.type !== "period");
+  }catch(e){ return []; }
+}
+let favFolderCur = "", favAcctCur = "";   // "" 表示全部
 let favManage = false, favHoldTimer = null, favClockTimer = null, favEditIdx = -1;
 function favHost(u){ try{ return new URL(u).hostname.replace(/^www\./, ""); }catch(e){ return ""; } }
 function favHue(t){ let h = 0; t = t || "x"; for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return h; }
@@ -8121,9 +8179,13 @@ function favRender(){
   const kw = ((inp && inp.value) || "").trim().toLowerCase();
   const all = loadFav();
   const rows = all.map((it, i) => ({ it: it, i: i })).filter(r => {
+    if(favAcctCur && (r.it.account || "") !== favAcctCur) return false;
+    if(favFolderCur === "__none" && (r.it.folder || "")) return false;
+    if(favFolderCur && favFolderCur !== "__none" && (r.it.folder || "") !== favFolderCur) return false;
     if(!kw) return true;
     return ((r.it.name || "") + " " + (r.it.url || "")).toLowerCase().indexOf(kw) >= 0;
   });
+  favRenderFolds(); favRenderAcctPill();
   const empty = document.getElementById("favEmpty");
   if(empty) empty.style.display = rows.length ? "none" : "";
   grid.classList.toggle("manage", favManage);
@@ -8135,6 +8197,76 @@ function favRender(){
     + "</div>").join("")
     + '<div class="fav-item fav-new" onclick="favAdd()" title="添加收藏"><span class="fav-ico"><b>＋</b></span><span class="fav-nm">添加</span></div>';
 }
+function favRenderFolds(){
+  const box = document.getElementById("favFolds");
+  if(!box) return;
+  const all = loadFav(), folds = loadFavFolders();
+  const cnt = id => all.filter(it => (it.folder || "") === id).length;
+  const noneN = all.filter(it => !(it.folder || "")).length;
+  let h = '<button class="fav-fold' + (favFolderCur ? "" : " on") + '" onclick="favSetFold(\'\')">全部<i>' + all.length + "</i></button>";
+  h += '<button class="fav-fold' + (favFolderCur === "__none" ? " on" : "") + '" onclick="favSetFold(\'__none\')">未分类<i>' + noneN + "</i></button>";
+  folds.forEach(f => {
+    h += '<button class="fav-fold' + (favFolderCur === f.id ? " on" : "") + '" onclick="favSetFold(\'' + f.id + '\')">'
+      + escapeHtml(f.name) + "<i>" + cnt(f.id) + "</i>"
+      + (favManage ? '<span class="fx" onclick="event.stopPropagation();favDelFold(\'' + f.id + '\')">×</span>' : "")
+      + "</button>";
+  });
+  h += '<button class="fav-fold" onclick="favNewFold()">＋ 文件夹</button>';
+  box.innerHTML = h;
+}
+function favSetFold(id){ favFolderCur = id || ""; favRender(); }
+function favNewFold(){
+  const n = (prompt("新文件夹名称") || "").trim();
+  if(!n) return;
+  const l = loadFavFolders();
+  if(l.some(f => f.name === n)){ showToast("已有同名文件夹", 2); return; }
+  const f = { id: "fd" + Date.now(), name: n };
+  l.push(f); saveFavFolders(l);
+  favFolderCur = f.id;
+  favRender();
+}
+function favDelFold(id){
+  const l = loadFavFolders(), f = l.find(x => x.id === id);
+  if(!f) return;
+  if(!confirm("删除文件夹「" + f.name + "」？里面的收藏会移到「未分类」")) return;
+  saveFavFolders(l.filter(x => x.id !== id));
+  const all = loadFav();
+  all.forEach(it => { if(it.folder === id) it.folder = ""; });
+  saveFav(all);
+  if(favFolderCur === id) favFolderCur = "";
+  favRender();
+}
+function favRenderAcctPill(){
+  const b = document.getElementById("favAcctPill");
+  if(!b) return;
+  const a = favAcctCur ? (favAcctList().find(x => x.id === favAcctCur) || acctById(favAcctCur)) : null;
+  b.innerHTML = a ? ((a.avatar || "👤") + " " + escapeHtml(a.name)) : "👤 全部账户";
+  const pop = document.getElementById("favAcctPop");
+  if(!pop) return;
+  pop.innerHTML = '<div class="fa' + (favAcctCur ? "" : " on") + '" onclick="favSetAcct(\'\')">👤 全部账户</div>'
+    + favAcctList().map(x => '<div class="fa' + (favAcctCur === x.id ? " on" : "") + '" onclick="favSetAcct(\'' + x.id + '\')">'
+      + (x.avatar || "👤") + " " + escapeHtml(x.name) + "</div>").join("");
+}
+function favToggleAcctPop(e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  const pop = document.getElementById("favAcctPop"), pill = document.getElementById("favAcctPill");
+  if(!pop || !pill) return;
+  if(pop.classList.contains("on")){ pop.classList.remove("on"); return; }
+  const r = pill.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(r.left, (window.innerWidth || 360) - 180)) + "px";
+  pop.style.top = (r.bottom + 6) + "px";
+  pop.classList.add("on");
+}
+function favSetAcct(id){
+  favAcctCur = id || "";
+  const pop = document.getElementById("favAcctPop"); if(pop) pop.classList.remove("on");
+  favRender();
+}
+document.addEventListener("click", e => {
+  const pop = document.getElementById("favAcctPop");
+  if(pop && pop.classList.contains("on") && !(e.target.closest && e.target.closest("#favAcctPop")) && !(e.target.closest && e.target.closest("#favAcctPill"))) pop.classList.remove("on");
+});
+
 function openFavPage(){
   const el = document.getElementById("favPage");
   if(!el) return;
@@ -8158,14 +8290,42 @@ function favToggleManage(force){
   favManage = typeof force === "boolean" ? force : !favManage;
   const grid = document.getElementById("favGrid");
   if(grid) grid.classList.toggle("manage", favManage);
+  favRenderFolds();
   const b = document.getElementById("favMngBtn");
   if(b) b.textContent = favManage ? "完成" : "管理";
+}
+function favFillAcctSel(it){
+  const sel = document.getElementById("favAcctSel");
+  if(!sel) return;
+  sel.innerHTML = '<option value="">不指定账户</option>'
+    + favAcctList().map(a => '<option value="' + a.id + '">' + (a.avatar || "👤") + " " + escapeHtml(a.name) + "</option>").join("");
+  sel.value = (it && it.account) || (favAcctCur && favAcctCur !== "__none" ? favAcctCur : "") || "";
+  if(sel.value && !favAcctList().some(a => a.id === sel.value)) sel.value = "";
+}
+function favFillFolderSel(it){
+  const sel = document.getElementById("favFolderSel"), nw = document.getElementById("favFolderNew");
+  if(!sel) return;
+  sel.innerHTML = '<option value="">未分类</option>'
+    + loadFavFolders().map(f => '<option value="' + f.id + '">' + escapeHtml(f.name) + "</option>").join("")
+    + '<option value="__new">＋ 新建文件夹…</option>';
+  let v = (it && it.folder) || "";
+  if(!it && favFolderCur && favFolderCur !== "__none" && favFoldById(favFolderCur)) v = favFolderCur;
+  sel.value = v;
+  if(sel.value !== v) sel.value = "";
+  if(nw){ nw.style.display = "none"; nw.value = ""; }
+}
+function favFolderSelChange(){
+  const sel = document.getElementById("favFolderSel"), nw = document.getElementById("favFolderNew");
+  if(!sel || !nw) return;
+  if(sel.value === "__new"){ nw.style.display = ""; try{ nw.focus(); }catch(e){} }
+  else nw.style.display = "none";
 }
 function favAdd(){
   favEditIdx = -1;
   const t = document.getElementById("favModalTitle"); if(t) t.textContent = "新增收藏";
   document.getElementById("favNameInput").value = "";
   document.getElementById("favUrlInput").value = "";
+  favFillAcctSel(null); favFillFolderSel(null);
   document.getElementById("favModal").style.display = "flex";
   setTimeout(() => { try{ document.getElementById("favUrlInput").focus(); }catch(e){} }, 80);
 }
@@ -8176,6 +8336,7 @@ function openFavEdit(i){
   const t = document.getElementById("favModalTitle"); if(t) t.textContent = "编辑收藏";
   document.getElementById("favNameInput").value = it.name || "";
   document.getElementById("favUrlInput").value = it.url || "";
+  favFillAcctSel(it); favFillFolderSel(it);
   document.getElementById("favModal").style.display = "flex";
 }
 function closeFavModal(){ document.getElementById("favModal").style.display = "none"; }
@@ -8184,12 +8345,26 @@ function favSaveModal(){
   let u = document.getElementById("favUrlInput").value.trim();
   if(!u){ showToast("请填写网址", 2); return; }
   if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+  // 文件夹：若选了「＋ 新建文件夹…」就用输入框里的名字当场建一个
+  const fSel = document.getElementById("favFolderSel"), fNew = document.getElementById("favFolderNew");
+  let folder = fSel ? fSel.value : "";
+  if(folder === "__new"){
+    const nm = ((fNew && fNew.value) || "").trim();
+    if(!nm){ showToast("请填写新文件夹名称", 2); return; }
+    const folds = loadFavFolders();
+    let f = folds.find(x => x.name === nm);
+    if(!f){ f = { id: "fd" + Date.now(), name: nm }; folds.push(f); saveFavFolders(folds); }
+    folder = f.id;
+  }
+  if(folder === "__new") folder = "";
+  const aSel = document.getElementById("favAcctSel");
+  const acct = aSel ? aSel.value : "";
   const list = loadFav();
   const name = n || favHost(u) || "未命名";
   if(favEditIdx >= 0 && list[favEditIdx]){
-    list[favEditIdx] = Object.assign({}, list[favEditIdx], { name: name, url: u });
+    list[favEditIdx] = Object.assign({}, list[favEditIdx], { name: name, url: u, folder: folder, account: acct });
   }else{
-    list.push({ id: "f" + Date.now(), name: name, url: u });
+    list.push({ id: "f" + Date.now(), name: name, url: u, folder: folder, account: acct });
   }
   saveFav(list); closeFavModal(); showToast("已保存", 2);
 }
@@ -8545,7 +8720,7 @@ async function enterWithPwd(){
     STORAGE.cards, STORAGE.title, "anniversaries", "jlt_theme", "jlt_fun", "jlt_treehole",
     "jlt_daynight", "card_badges", "last_music", "cloud_loaded",
     "jlt_th_quick", "jlt_th_recent_avatars", "jlt_th_first_done", "jlt_fun_edit", "jlt_captions", "jlt_xinze",
-    "jlt_fav", "jlt_pd_sym"
+    "jlt_fav", "jlt_fav_folders", "jlt_pd_sym"
   ].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   // 只清页面本体缓存，图片（含已缓存的原图）保留；Service Worker 保持注册，交给它自己的版本更新
   await clearLocalBrowserCache();
@@ -9001,13 +9176,28 @@ function renderAnniChips(){
   }).join("") : '<span class="anni-chip" style="opacity:.6">＋ 纪念日</span>';
   bindAnniIconLongPress();
   try{
-    // 先左对齐量出是否溢出，再决定：够宽就靠右（最新贴右），溢出就左对齐并可向右滑
+    // 默认整行居中：内容比容器窄时左右补等宽内边距实现居中；超宽则从左边开始、可横向滑动
     box.style.justifyContent = "flex-start";
-    const over = box.scrollWidth > box.clientWidth + 1;
-    box.style.justifyContent = over ? "flex-start" : "flex-end";
-    box.scrollLeft = box.scrollWidth;
+    box.style.boxSizing = "border-box";
+    box.style.maxWidth = "100%";
+    box.style.paddingLeft = "1px"; box.style.paddingRight = "1px";
+    const chips = box.children;
+    let pad = 1;
+    if(chips.length){
+      const r0 = chips[0].getBoundingClientRect(), r1 = chips[chips.length - 1].getBoundingClientRect();
+      const contentW = r1.right - r0.left;
+      const availW = box.clientWidth - 2;
+      pad = contentW < availW ? Math.floor((availW - contentW) / 2) : 1;
+    }
+    box.style.paddingLeft = Math.max(1, pad) + "px";
+    box.style.paddingRight = Math.max(1, pad) + "px";
+    box.scrollLeft = 0;
   }catch(e){}
-  setTimeout(() => { try{ box.scrollLeft = box.scrollWidth; }catch(e){} }, 60);
+  if(!renderAnniChips._bound){
+    renderAnniChips._bound = 1;
+    let rt = null;
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAnniChips, 160); });
+  }
 }
 /* 首次打开预置两个默认纪念日（告白/求婚），之后用户可自由增改 */
 function seedAnniversaries(){
@@ -10263,7 +10453,8 @@ function itemsForDay(ds, vis, idx){
     (idx.annis[md] || []).forEach(a => {
       const n = dayDiffD(parseYmd(a.date), parseYmd(ds));
       out.push({ kind: "anni", id: a.id, account: ACCT_ANNI, time: "00:00",
-        title: (a.icon || "💗") + " " + (a.label || "纪念日"),
+        icon: a.icon || "💗",
+        title: (a.label || "纪念日"),
         sub: "纪念日 · 第 " + Math.max(0, n) + " 天" });
     });
   }
@@ -10382,17 +10573,21 @@ function renderCalendar(){
   for(let i = 0; i < total; i++){
     const d = cells[i].d, other = cells[i].other, ds = cells[i].ds;
     const items = other ? [] : itemsForDay(ds, vis, idx);
-    // 按账户去重取前 3 个做成小头像/色点
-    const seen = {}, accs = [];
-    items.forEach(it => { if(!seen[it.account]){ seen[it.account] = 1; accs.push(it.account); } });
+    // 纪念日优先用自己的图标，其余账户去重后取前 3 个做成小头像/色点
+    const seen = {}, mkList = [];
+    items.forEach(it => {
+      if(it.kind === "anni"){ mkList.push({ icon: it.icon || "💗", color: "#ff7da9" }); return; }
+      if(!seen[it.account]){ seen[it.account] = 1; mkList.push({ id: it.account }); }
+    });
     let marks = "";
-    accs.slice(0, 3).forEach(id => {
-      const a = acctById(id);
+    mkList.slice(0, 3).forEach(m => {
+      if(m.icon){ marks += '<span class="cal-mk" style="background:' + m.color + '26">' + m.icon + "</span>"; return; }
+      const a = acctById(m.id);
       marks += a.avatar
         ? '<span class="cal-mk" style="background:' + a.color + '26">' + avaInner(a) + "</span>"
         : '<span class="cal-mk dot" style="background:' + a.color + '"></span>';
     });
-    if(accs.length > 3) marks += '<span class="cal-mk more">+' + (accs.length - 3) + "</span>";
+    if(mkList.length > 3) marks += '<span class="cal-mk more">+' + (mkList.length - 3) + "</span>";
     const cls = ["cal-cell"];
     if(other) cls.push("other");
     if(ds === todayStr) cls.push("today");
@@ -10510,9 +10705,11 @@ function renderCalDay(vis, idx){
   }
   box.innerHTML = rows.map(r => {
     const a = acctById(r.account);
-    const av = a.avatar
-      ? '<span class="cr-av" style="background:' + a.color + '26">' + avaInner(a) + "</span>"
-      : '<span class="cr-av dot" style="background:' + a.color + '"></span>';
+    const av = (r.kind === "anni" && r.icon)
+      ? '<span class="cr-av" style="background:' + a.color + '26">' + r.icon + "</span>"
+      : a.avatar
+        ? '<span class="cr-av" style="background:' + a.color + '26">' + avaInner(a) + "</span>"
+        : '<span class="cr-av dot" style="background:' + a.color + '"></span>';
     const noteTxt = r.note ? evPlainNote(r.note) : "";
     return '<div class="cal-row" onclick="calOpenItem(\'' + r.kind + '\',\'' + r.id + '\')">'
       + av + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
