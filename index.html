@@ -1138,6 +1138,13 @@ body.dark .lk-tip{color:#7c8494;}
 .cal-head .cal-up-btn{margin-left:auto;background:#fff0f6;border-color:#ffd9e6;color:#d4407a;}
 .cal-head .cal-up-btn:active{background:#ffe3ee;}
 
+/* ===== 账户管理：屏蔽 ===== */
+.acct-li .ablock{background:#fff3f6;border:1px solid #ffd9e4;color:#e0567a;font-size:12px;line-height:1;padding:5px 7px;border-radius:9px;}
+.acct-li .ablock.on{background:#efe9ff;border-color:#d9ccff;color:#7b5bd6;}
+.acct-li.blocked .aname{color:#b6c0cf;text-decoration:line-through;}
+.acct-li.blocked .aav{opacity:.45;}
+body.dark .acct-li .ablock{background:#3a2a30;border-color:#5b3a46;color:#ff9fbb;}
+
 /* ===== 移步：收藏 ===== */
 .fun-chip.fun-fav{background:#eef4ff;border-color:#c9dcff;color:#3b6fd4;font-weight:600;flex:none;}
 .fun-chip.fun-fav:hover{background:#e3edff;border-color:#a9c8ff;}
@@ -1479,14 +1486,11 @@ body.dark .fav-item:hover{background:rgba(60,66,78,.6);}
   </div>
   <button class="dr-btn" onclick="toggleDrawer(false);openCacheConfirm()">🔑 登录</button>
   <button class="dr-btn" onclick="toggleDrawer(false);openThemeModal()">🎨 主题</button>
-  <div class="dr-sep"></div>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdOpenRestore()">🗂 恢复</button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdDownload()">⬇ 下载</button>
   <button class="dr-btn dr-edit" id="cloudUploadBtn" onclick="toggleDrawer(false);wdUpload()">⬆ 上传</button>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openImportModal()">📥 导入</button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdDownload()">⬇ 下载</button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdOpenRestore()">🗂 恢复</button>
   <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openExportModal()">📤 导出</button>
-  <div class="dr-sep"></div>
-  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openAcctModal()">👥 账户管理</button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openImportModal()">📥 导入</button>
 </div>
 
 <!-- 账户切换（正上方中间，可多选/全部，选择会记住） -->
@@ -8517,6 +8521,8 @@ async function cloudPullAfterClear(){
     showToast("云端拉取失败，已保留本地数据：" + err.message, 5);
   }finally{
     setTimeout(()=>showCloudLoading(false), 400);
+    // 重新登录后账户复选框恢复到「全部账户」
+    try{ resetAcctSelAll(); updateAcctPill(); renderCalendar(); }catch(e){}
     // 拉完顺带核对一次：本地缓存过的原图在云端是否还在、有没有被换成别的图（不匹配就清掉本地记录）
     scheduleVerifyFullCache();
   }
@@ -9809,9 +9815,25 @@ function avaHtml(a, cls, bg){
   return '<span class="' + cls + '" style="' + st + '">' + avaInner(a) + "</span>";
 }
 
+/* 屏蔽：被屏蔽的账户在时光页（复选框、账户弹层、事项账户选择）都不出现 */
+function acctHidden(a){ return !!(a && a.hidden); }
+function visibleAccounts(){ return loadAccounts().filter(a => !acctHidden(a)); }
+function acctToggleHide(id){
+  const arr = loadAccounts();
+  const a = arr.find(x => x.id === id);
+  if(!a) return;
+  a.hidden = !a.hidden;
+  saveAccounts(arr);
+  renderAcctList(); updateAcctPill(); renderCalendar();
+  showToast(a.hidden ? "已屏蔽「" + a.name + "」，时光页里不再显示" : "已取消屏蔽「" + a.name + "」", 2.5);
+}
+/* 重新登录后恢复全选 */
+function resetAcctSelAll(){
+  try{ localStorage.setItem(ACCT_SEL_KEY, JSON.stringify(["__all__"])); }catch(e){}
+}
 /* 选择：显式多选；全部账户 = 全选状态（点一下全选，再点一下全不选） */
 function loadAcctSel(){
-  const ids = loadAccounts().map(a => a.id);
+  const ids = visibleAccounts().map(a => a.id);
   let raw = null;
   try{ raw = JSON.parse(localStorage.getItem(ACCT_SEL_KEY)); }catch(e){ raw = null; }
   if(!Array.isArray(raw)) return ids.slice();
@@ -9825,11 +9847,11 @@ function saveAcctSel(sel){
 }
 function acctVisibleIds(){ return loadAcctSel(); }
 function allAcctSelected(){
-  const ids = loadAccounts().map(a => a.id);
+  const ids = visibleAccounts().map(a => a.id);
   return ids.length > 0 && loadAcctSel().length === ids.length;
 }
 function toggleAcctRow(id){
-  const ids = loadAccounts().map(a => a.id);
+  const ids = visibleAccounts().map(a => a.id);
   let sel = loadAcctSel();
   if(id === "__all__"){
     sel = (sel.length === ids.length) ? [] : ids.slice();
@@ -9844,7 +9866,7 @@ function toggleAcctRow(id){
 function updateAcctPill(){
   const txt = document.getElementById("acctPillText"), cb = document.getElementById("acctPillCb");
   if(!txt) return;
-  const sel = loadAcctSel(), total = loadAccounts().length;
+  const sel = loadAcctSel(), total = visibleAccounts().length;
   if(cb){
     cb.className = "acct-cb " + (!sel.length ? "none" : (sel.length === total ? "all" : "part"));
   }
@@ -9856,7 +9878,7 @@ function updateAcctPill(){
 function renderAcctPop(){
   const pop = document.getElementById("acctPop");
   if(!pop) return;
-  const accts = loadAccounts(), sel = loadAcctSel();
+  const accts = visibleAccounts(), sel = loadAcctSel();
   const allOn = allAcctSelected();
   let html = '<div class="ap-row' + (allOn ? " on" : "") + '" onclick="toggleAcctRow(\'__all__\')">'
     + '<span class="ap-cb">' + (allOn ? "✓" : "") + "</span>"
@@ -9939,11 +9961,12 @@ function renderAcctList(){
     items.forEach(a => {
       const i = arr.indexOf(a);
       const auto = isAutoAcct(a);
-      html += '<div class="acct-li">'
+      html += '<div class="acct-li' + (a.hidden ? " blocked" : "") + '">'
         + '<span class="aav" onclick="acctAvatarEdit(\'' + a.id + '\')" title="点击换头像">' + (a.avatar ? avaInner(a) : "＋") + "</span>"
         + '<span class="aname">' + escapeHtml(a.name)
         + (a.type === "period" ? '<span class="afix">固定</span>' : ((a.type === "track" || a.type === "anni") ? '<span class="afix">自动</span>' : ""))
         + "</span>"
+        + '<button class="ablock' + (a.hidden ? " on" : "") + '" onclick="acctToggleHide(\'' + a.id + '\')" title="' + (a.hidden ? "取消屏蔽" : "屏蔽：时光页里不显示") + '">' + (a.hidden ? "🙈" : "🚫") + "</button>"
         + '<button onclick="acctMove(\'' + a.id + '\',-1)" title="上移"' + (i === 0 ? " disabled" : "") + ">↑</button>"
         + '<button onclick="acctMove(\'' + a.id + '\',1)" title="下移"' + (i === arr.length - 1 ? " disabled" : "") + ">↓</button>"
         + (auto ? "" : '<button class="adel" onclick="acctDel(\'' + a.id + '\')" title="删除">✕</button>')
@@ -10108,7 +10131,7 @@ function evColor(e){ return acctById(e.account).color || "#4fc3f7"; }
 function normalAccounts(){ return loadAccounts().filter(a => a.type !== "period"); }
 /* 事项只能挂到「自建」或「用户」账户，轨迹/纪念日/生理期是自动生成的，不能自选 */
 function eventAccounts(){
-  return loadAccounts().filter(a => a.type !== "period" && a.type !== "track" && a.type !== "anni");
+  return loadAccounts().filter(a => a.type !== "period" && a.type !== "track" && a.type !== "anni" && !a.hidden);
 }
 
 /* 一天里的所有日期内容（一次性建索引，逐格查表，避免 42 格反复遍历） */
