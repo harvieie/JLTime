@@ -706,6 +706,170 @@ button{border-radius:12px;}
   0%{transform:translate(0,0) scale(.5) rotate(0);opacity:1;}
   100%{transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(var(--rot));opacity:0;}
 }
+/* ==================== 顶栏：汉堡菜单 / 账户切换 / 搜索 ==================== */
+.appbar{display:flex;align-items:center;gap:9px;margin:0 auto 10px;max-width:800px;}
+.abtn{width:40px;height:40px;flex:none;border-radius:13px;border:1px solid #eef2f7;background:#f7f9fc;color:#5b6b82;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;padding:0;line-height:1;}
+.abtn:active{background:#eef3fa;}
+.bars{display:flex;flex-direction:column;gap:3.5px;}
+.bars i{display:block;width:17px;height:2px;border-radius:2px;background:#5b6b82;}
+.acct-pill{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 12px;border-radius:14px;background:#f7f9fc;border:1px solid #eef2f7;font-size:14px;font-weight:600;color:#3f4a5c;cursor:pointer;overflow:hidden;}
+.acct-pill-tx{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;}
+.acct-dot{width:9px;height:9px;border-radius:50%;background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);flex:none;}
+.acct-caret{font-size:10px;color:#9aa6b8;flex:none;}
+.acct-pop-mask{position:fixed;inset:0;background:transparent;z-index:99000;display:none;}
+.acct-pop{position:fixed;left:50%;transform:translateX(-50%);top:66px;width:min(340px,92vw);background:#fff;border-radius:16px;border:1px solid #eef2f7;box-shadow:0 14px 34px rgba(40,55,80,.18);padding:8px;z-index:99001;display:none;max-height:70vh;overflow:auto;}
+.acct-pop.open,.acct-pop-mask.open{display:block;}
+.ap-row{display:flex;align-items:center;gap:9px;padding:10px 8px;border-radius:11px;font-size:13.5px;color:#3f4a5c;cursor:pointer;}
+.ap-row:active{background:#f4f8fd;}
+.ap-cb{width:19px;height:19px;flex:none;border-radius:6px;border:1.6px solid #d3dbe6;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;background:#fff;}
+.ap-row.on .ap-cb{background:#4fc3f7;border-color:#4fc3f7;}
+.ap-dot{width:10px;height:10px;border-radius:50%;flex:none;}
+.ap-name{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ap-tag{font-size:10px;color:#e0567a;background:#fff0f5;border-radius:6px;padding:1px 5px;flex:none;}
+.ap-foot{display:flex;gap:8px;margin-top:7px;padding-top:9px;border-top:1px solid #f2f5f9;}
+.ap-foot button{flex:1;padding:9px 0;border-radius:11px;border:1px solid #eef2f7;background:#f8fafd;font-size:13px;cursor:pointer;color:#4a5668;}
+
+/* ==================== 左上角抽屉菜单 ==================== */
+.drawer-mask{position:fixed;inset:0;background:rgba(20,26,36,.36);z-index:99500;display:none;}
+.drawer-mask.open{display:block;}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:238px;max-width:82vw;background:#fff;z-index:99600;transform:translateX(-104%);transition:transform .22s ease;box-shadow:8px 0 26px rgba(25,35,55,.16);padding:14px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;}
+.drawer.open{transform:none;}
+.dr-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px;}
+.dr-title{font-size:13px;color:#9aa6b8;letter-spacing:2px;}
+.dr-x{border:none;background:transparent;font-size:15px;color:#9aa6b8;cursor:pointer;padding:4px 6px;}
+.dr-sep{height:1px;background:#f1f4f9;margin:4px 2px;}
+.dr-btn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:12px 13px;border-radius:13px;border:1px solid #eef2f7;background:#fbfcfe;font-size:14px;color:#3f4a5c;cursor:pointer;position:relative;}
+.dr-btn:active{background:#f2f6fc;}
+.dr-btn.dr-off{display:none;}
+.dr-btn .dirty-dot{position:absolute;top:9px;right:10px;}
+
+/* ==================== 时光：日历 ==================== */
+#panelTime.active{display:block;padding:0;background:transparent;border:none;backdrop-filter:none;}
+.cal-wrap{width:100%;}
+.cal-card{background:#fff;border-radius:18px;border:1px solid #f0f3f8;box-shadow:0 3px 14px rgba(120,140,175,.07);padding:10px 8px 8px;}
+.cal-head{display:flex;align-items:center;gap:7px;padding:0 3px 8px;}
+.cal-month{flex:1;text-align:center;font-size:16.5px;font-weight:700;color:#2f3a4b;letter-spacing:.5px;}
+.cal-nav{width:30px;height:30px;flex:none;border-radius:10px;border:none;background:#f3f6fb;color:#5b6b82;font-size:16px;line-height:1;cursor:pointer;padding:0;}
+.cal-today{border:1px solid #ffd3e0;background:#fff6f9;color:#e05c85;font-size:12px;padding:5px 10px;border-radius:10px;cursor:pointer;flex:none;}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11px;color:#9aa6b8;text-align:center;padding:2px 0 5px;}
+.cal-week .sun,.cal-week .sat{color:#e8839c;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;}
+.cal-cell{min-width:0;min-height:58px;border-radius:10px;padding:3px 2px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;overflow:hidden;transition:background .15s;}
+.cal-cell.other{opacity:.3;}
+.cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
+.cal-num{font-size:12.5px;width:21px;height:21px;line-height:21px;border-radius:50%;text-align:center;color:#3b4657;font-weight:600;flex:none;}
+.cal-cell.today .cal-num{background:var(--primary);color:#fff;}
+.cal-cell.pd-rec{background:#ffe8ef;}
+.cal-cell.pd-pred{background:#fff4f7;box-shadow:inset 0 0 0 1px #ffc9d9;}
+.cal-cell.pd-fert{background:#f5eeff;}
+.cal-cell.pd-ovu{background:#eee3ff;}
+.cal-cell.pd-ovu .cal-num{box-shadow:0 0 0 2px #b388ff inset;}
+.cal-ev{width:100%;min-width:0;display:flex;flex-direction:column;gap:1.5px;}
+.cal-pill{display:block;min-width:0;max-width:100%;box-sizing:border-box;font-size:8.5px;line-height:11px;height:11px;border-radius:3px;padding:0 2px;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-weight:500;}
+.cal-cell.has-anni::after{content:"";position:absolute;right:4px;bottom:3px;width:4px;height:4px;border-radius:50%;background:#ff7da9;}
+.cal-more{font-size:8.5px;line-height:10px;color:#9aa6b8;text-align:center;}
+.cal-mark{font-size:8.5px;line-height:10px;color:#e05c85;text-align:center;font-weight:600;}
+.cal-daycard{margin-top:10px;background:#fff;border-radius:18px;border:1px solid #f0f3f8;padding:10px 13px 12px;box-shadow:0 3px 14px rgba(120,140,175,.06);}
+.cal-dayhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.cal-dayhead span{font-size:13.5px;font-weight:700;color:#3f4a5c;}
+.cal-add{border:none;background:#eef4ff;color:#2f80ed;border-radius:10px;font-size:12.5px;padding:6px 11px;cursor:pointer;font-weight:600;}
+.cal-row{display:flex;align-items:flex-start;gap:9px;padding:8px 2px;border-bottom:1px dashed #f1f3f7;cursor:pointer;}
+.cal-row:last-child{border-bottom:none;}
+.cal-daylist{min-width:0;}
+.cal-row .cr-bar{width:3.5px;border-radius:3px;flex:none;align-self:stretch;min-height:18px;}
+.cr-main{flex:1;min-width:0;}
+.cr-title{font-size:13.5px;color:#2f3a4b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cr-sub{font-size:11px;color:#93a0b3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-empty{font-size:12px;color:#b6c0cf;text-align:center;padding:14px 0;}
+
+/* ==================== 生理期面板 ==================== */
+.pd-panel{margin-top:10px;background:#fff;border-radius:18px;border:1px solid #f0f3f8;padding:14px;box-shadow:0 3px 14px rgba(120,140,175,.06);}
+.pd-big{font-size:22px;font-weight:800;color:#e05c85;letter-spacing:.5px;}
+.pd-sub{font-size:12px;color:#93a0b3;margin-top:4px;}
+.pd-meta{font-size:11.5px;color:#9aa6b8;margin-top:9px;padding-top:9px;border-top:1px dashed #f2dde5;}
+.pd-phases{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.pd-ph{font-size:11.5px;padding:4px 9px;border-radius:9px;background:#f6f8fb;color:#9aa6b8;border:1px solid transparent;}
+.pd-ph.on{background:#ffe8ef;color:#e0567a;border-color:#ffcdd9;font-weight:600;}
+.pd-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.pd-btns button{flex:1;min-width:88px;padding:10px 0;border-radius:12px;border:none;font-size:13px;font-weight:600;cursor:pointer;}
+.pd-b1{background:#ff5b8a;color:#fff;}
+.pd-b2{background:#fff0f5;color:#e0567a;}
+.pd-b3{background:#f3f6fb;color:#5b6b82;}
+.pd-hist{margin-top:14px;padding-top:6px;border-top:1px solid #f4f6fa;}
+.pd-hist-t{font-size:12px;color:#9aa6b8;margin:6px 0 2px;}
+.pd-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #f4f6fa;font-size:12.5px;color:#4a5668;}
+.pd-item:last-child{border-bottom:none;}
+.pd-item .pdt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pd-item .pdflow{font-size:11px;color:#e0567a;background:#fff0f5;border-radius:7px;padding:2px 6px;flex:none;}
+.pd-item .pddel{border:none;background:transparent;color:#c9d2de;font-size:14px;cursor:pointer;padding:0 4px;}
+.pd-empty{font-size:12px;color:#b6c0cf;padding:10px 0;}
+
+/* ==================== 新弹窗内部字段 ==================== */
+.fld{margin:9px 0;text-align:left;}
+.fld label{display:block;font-size:12px;color:#8b98ab;margin-bottom:4px;}
+.fld input,.fld select,.fld textarea{width:100%;padding:9px 11px;border:1px solid #e7edf5;border-radius:11px;font-size:13.5px;outline:none;background:#fbfcfe;color:#2f3a4b;}
+.fld textarea{min-height:66px;resize:vertical;}
+.fld2{display:flex;gap:9px;}
+.fld2 .fld{flex:1;min-width:0;}
+.acct-tip{font-size:11.5px;color:#9aa6b8;text-align:left;margin:2px 0 8px;line-height:1.5;}
+.acct-list{max-height:44vh;overflow:auto;}
+.acct-li{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px dashed #f2f5f9;font-size:13.5px;color:#3f4a5c;}
+.acct-li .adot{width:12px;height:12px;border-radius:50%;flex:none;}
+.acct-li .aname{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.acct-li .afix{font-size:10px;color:#e0567a;background:#fff0f5;border-radius:6px;padding:1px 6px;}
+.acct-li button{border:1px solid #eef2f7;background:#f8fafd;color:#61708a;border-radius:8px;width:26px;height:26px;font-size:12px;cursor:pointer;padding:0;flex:none;}
+.acct-li button.adel{color:#e0567a;}
+.acct-new{margin-top:12px;padding-top:12px;border-top:1px solid #f2f5f9;}
+.acct-new input{width:100%;padding:9px 11px;border:1px solid #e7edf5;border-radius:11px;font-size:13.5px;outline:none;background:#fbfcfe;}
+.acct-colors{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0;}
+.acct-colors span{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+.acct-colors span.on{border-color:#2f3a4b;box-shadow:0 0 0 2px #fff inset;}
+.pd-flow{display:flex;gap:8px;}
+.pd-flow span{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:#f6f8fb;font-size:12.5px;color:#7b8a9e;cursor:pointer;border:1px solid transparent;}
+.pd-flow span.on{background:#ffe8ef;color:#e0567a;border-color:#ffcdd9;font-weight:600;}
+.pd-chips{display:flex;gap:7px;flex-wrap:wrap;}
+.pd-chips span{padding:6px 10px;border-radius:9px;background:#f6f8fb;font-size:12px;color:#7b8a9e;cursor:pointer;border:1px solid transparent;}
+.pd-chips span.on{background:#fff0f5;color:#e0567a;border-color:#ffcdd9;font-weight:600;}
+
+/* 暗色 */
+body.dark .abtn{background:#2a2d34;border-color:#3a3e48;color:#cfd3da;}
+body.dark .bars i{background:#cfd3da;}
+body.dark .acct-pill{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
+body.dark .acct-pop{background:#22252c;border-color:#33363f;}
+body.dark .ap-row{color:#dfe3ea;}
+body.dark .ap-row:active{background:#2b2f38;}
+body.dark .ap-cb{background:#1b1d22;border-color:#414652;}
+body.dark .ap-foot{border-color:#33363f;}
+body.dark .ap-foot button{background:#2a2d34;border-color:#3a3e48;color:#cfd3da;}
+body.dark .drawer{background:#1e2026;}
+body.dark .dr-btn{background:#262a31;border-color:#343943;color:#dfe3ea;}
+body.dark .dr-sep{background:#2f333b;}
+body.dark .cal-card,body.dark .cal-daycard,body.dark .pd-panel{background:#22252c;border-color:#33363f;}
+body.dark .cal-month,body.dark .cal-dayhead span{color:#e6e6e6;}
+body.dark .cal-num{color:#cfd3da;}
+body.dark .cal-nav{background:#2a2d34;color:#cfd3da;}
+body.dark .cal-cell.sel{background:#2b3444;box-shadow:inset 0 0 0 1.5px #4a6a9d;}
+body.dark .cal-cell.pd-rec{background:#4a2231;}
+body.dark .cal-cell.pd-pred{background:#3a2430;}
+body.dark .cal-cell.pd-fert{background:#302a42;}
+body.dark .cal-cell.pd-ovu{background:#362a4a;}
+body.dark .cr-title{color:#e6e6e6;}
+body.dark .fld input,body.dark .fld select,body.dark .fld textarea,body.dark .acct-new input{background:#1b1d22;border-color:#3a3e48;color:#e6e6e6;}
+body.dark .acct-li{color:#dfe3ea;border-color:#2f333b;}
+body.dark .acct-li button{background:#2a2d34;border-color:#3a3e48;color:#cfd3da;}
+body.dark .pd-flow span,body.dark .pd-chips span{background:#2a2d34;color:#b9c2cf;}
+body.dark .pd-ph{background:#2a2d34;color:#b9c2cf;}
+body.dark .pd-big{color:#ff9ec4;}
+body.dark .pd-item{color:#dfe3ea;border-color:#2f333b;}
+body.dark .pd-b3{background:#2a2d34;color:#cfd3da;}
+body.dark .pd-b2{background:#3a2430;color:#ff9ec4;}
+body.dark .cal-add{background:#26313f;color:#7fb2ff;}
+body.dark .cal-today{background:#3a2430;border-color:#5a3348;color:#ff9ec4;}
+body.dark .pd-hist{border-color:#2f333b;}
+body.dark .pd-hist-t{color:#8b98ab;}
+body.dark .cal-row{border-color:#2b2f38;}
+body.dark .cal-daylist .cal-empty{color:#6d788a;}
+
 </style>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://gcore.jsdelivr.net">
@@ -738,7 +902,7 @@ button{border-radius:12px;}
   </div>
 </div>
 
-<!-- 登录弹窗（首次打开 & 简驭登录按钮共用） -->
+<!-- 登录弹窗（首次打开 & 抽屉里的登录共用） -->
 <div class="modal-overlay" id="cacheConfirmModal" onclick="if(event.target===this) closeCacheConfirm()">
   <div class="modal-box" style="text-align:center;">
     <div class="modal-title">登录</div>
@@ -754,7 +918,7 @@ button{border-radius:12px;}
   </div>
 </div>
 
-<!-- 全局搜索（简驭 → 搜索）：文字 / 数字 / 日期 / 图标，点结果直接跳转 -->
+<!-- 全局搜索（右上角 🔍）：文字 / 数字 / 日期 / 图标，点结果直接跳转 -->
 <div class="modal-overlay" id="gsModal" onclick="if(event.target===this) closeGlobalSearch()">
   <div class="modal-box" style="max-width:430px;max-height:76vh;display:flex;flex-direction:column;text-align:left;">
     <div class="modal-title" style="text-align:center;">搜索</div>
@@ -831,10 +995,47 @@ button{border-radius:12px;}
 </div>
 
 <div class="topbar">
+  <!-- 顶栏：左汉堡菜单 / 中间账户切换 / 右搜索 -->
+  <div class="appbar">
+    <button type="button" class="abtn" onclick="toggleDrawer(true)" title="菜单" aria-label="菜单">
+      <span class="bars"><i></i><i></i><i></i></span>
+    </button>
+    <div class="acct-pill" id="acctPill" onclick="toggleAcctPop(event)">
+      <span class="acct-dot" id="acctPillDot"></span>
+      <span class="acct-pill-tx" id="acctPillText">全部账户</span>
+      <span class="acct-caret">▾</span>
+    </div>
+    <button type="button" class="abtn abtn-search" onclick="openGlobalSearch()" title="搜索网页里的一切文字、数字、图标" aria-label="搜索">🔍</button>
+  </div>
+
   <div class="tab-bar" id="tabBar">
-    <button type="button" class="tab-btn" id="tabEdit" onclick="switchTab('edit')">简驭</button>
-    <button type="button" class="tab-btn active" id="tabFilter" onclick="switchTab('filter')">时迹</button>
+    <button type="button" class="tab-btn" id="tabTime" onclick="switchTab('time')">时光</button>
+    <button type="button" class="tab-btn active" id="tabFilter" onclick="switchTab('filter')">轨迹</button>
     <button type="button" class="tab-btn" id="tabFun" onclick="switchTab('fun')">拾趣</button>
+  </div>
+
+  <!-- 时光：日历（账户切换固定在正上方中间） -->
+  <div class="tab-panel" id="panelTime">
+    <div class="cal-wrap">
+      <div class="cal-card">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" onclick="calShift(-1)" aria-label="上个月">‹</button>
+          <div class="cal-month" id="calTitle">2026年12月</div>
+          <button type="button" class="cal-nav" onclick="calShift(1)" aria-label="下个月">›</button>
+          <button type="button" class="cal-today" onclick="calBackToday()">今天</button>
+        </div>
+        <div class="cal-week"><span class="sun">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="cal-daycard">
+        <div class="cal-dayhead">
+          <span id="calDayTitle">今天</span>
+          <button type="button" class="cal-add" onclick="openEventModal()">＋ 新增</button>
+        </div>
+        <div class="cal-daylist" id="calDayList"></div>
+      </div>
+      <div class="pd-panel" id="periodPanel" style="display:none;"></div>
+    </div>
   </div>
 
   <!-- 筛选面板 -->
@@ -854,20 +1055,6 @@ button{border-radius:12px;}
     <button onclick="resetAll()">重置</button>
     <button id="sortDateBtn">时间↓晚-早</button>
     <button id="sortLocBtn">地点↑A-Z</button>
-  </div>
-
-  <!-- 编辑面板 -->
-  <div class="tab-panel" id="panelEdit">
-    <button id="loginBtn" style="background:#e91e63;color:#fff;font-weight:bold;" onclick="openCacheConfirm()">登录</button>
-    <button onclick="openThemeModal()" title="主题色/背景" style="background:#4fc3f7;color:#fff;">主题</button>
-    <button class="checked-mode" onclick="wdOpenRestore()">恢复</button>
-    <button onclick="wdDownload()">下载</button>
-    <button class="success" id="cloudUploadBtn" onclick="wdUpload()">上传</button>
-    <button class="import" onclick="openImportModal()">导入</button>
-    <button class="export" onclick="openExportModal()">导出</button>
-    <button class="checked-mode" id="multiDelBtn" onclick="toggleMultiDelete()">选删</button>
-    <button class="success" onclick="openAddCardModal()">新增</button>
-    <button onclick="openGlobalSearch()" title="搜索网页里的一切文字、数字、图标" style="background:#795548;color:#fff;">搜索</button>
   </div>
 
   <!-- 拾趣面板：网页框 + 树洞框 -->
@@ -906,6 +1093,88 @@ button{border-radius:12px;}
         <span class="xz-foot-btn" onclick="xzOpenSearch()" title="搜索">🔍</span>
         <span class="xz-foot-btn" onclick="xzAdd()" title="添加">＋</span>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 左上角三条杠抽屉：原「简驭」里的功能，全部竖排（搜索已移到右上角） -->
+<div class="drawer-mask" id="drawerMask" onclick="toggleDrawer(false)"></div>
+<div class="drawer" id="drawer">
+  <div class="dr-head">
+    <span class="dr-title">菜单</span>
+    <button type="button" class="dr-x" onclick="toggleDrawer(false)" aria-label="关闭">✕</button>
+  </div>
+  <button class="dr-btn" onclick="toggleDrawer(false);openCacheConfirm()">🔑 登录</button>
+  <button class="dr-btn" onclick="toggleDrawer(false);openThemeModal()">🎨 主题</button>
+  <div class="dr-sep"></div>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdOpenRestore()">🗂 恢复</button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);wdDownload()">⬇ 下载</button>
+  <button class="dr-btn dr-edit" id="cloudUploadBtn" onclick="toggleDrawer(false);wdUpload()">⬆ 上传</button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openImportModal()">📥 导入</button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openExportModal()">📤 导出</button>
+  <div class="dr-sep"></div>
+  <button class="dr-btn dr-edit" id="multiDelBtn" onclick="toggleDrawer(false);toggleMultiDelete()">☑ 选删</button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openAddCardModal()">＋ 新增轨迹</button>
+  <button class="dr-btn dr-edit" onclick="toggleDrawer(false);openAcctModal()">👥 账户管理</button>
+</div>
+
+<!-- 账户切换（正上方中间，可多选/全部，选择会记住） -->
+<div class="acct-pop-mask" id="acctPopMask" onclick="closeAcctPop()"></div>
+<div class="acct-pop" id="acctPop"></div>
+
+<!-- 时光：新增 / 编辑事项 -->
+<div class="modal-overlay" id="evModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-title" id="evModalTitle">新增事项</div>
+    <div class="fld"><label>事项</label><input id="evTitle" placeholder="例如：体检、约会、还书" maxlength="40"></div>
+    <div class="fld"><label>账户</label><select id="evAccount"></select></div>
+    <div class="fld2">
+      <div class="fld"><label>日期</label><input type="date" id="evDate"></div>
+      <div class="fld"><label>结束（可选）</label><input type="date" id="evEnd"></div>
+    </div>
+    <div class="fld"><label>时间（可选）</label><input type="time" id="evTime"></div>
+    <div class="fld"><label>备注</label><textarea id="evNote" placeholder="补充说明…"></textarea></div>
+    <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:12px;">
+      <button class="btn-pri" onclick="saveEventModal()" style="padding:7px 11px;font-size:13px;white-space:nowrap;">保存</button>
+      <button class="btn-danger" id="evDelBtn" onclick="delEvent()" style="display:none;padding:7px 11px;font-size:13px;white-space:nowrap;">删除</button>
+      <button class="btn-sec" onclick="closeEventModal()" style="padding:7px 11px;font-size:13px;white-space:nowrap;">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 账户管理：添加 / 删除 / 排序 / 颜色 -->
+<div class="modal-overlay" id="acctModal">
+  <div class="modal-box" style="max-width:430px;">
+    <div class="modal-title">账户管理</div>
+    <div class="acct-tip">↑↓ 调整顺序，每个账户一种颜色，事项按账户颜色插进日历；「生理期」账户固定保留。</div>
+    <div class="acct-list" id="acctList"></div>
+    <div class="acct-new">
+      <input id="acctNewName" placeholder="新账户名称（如：工作、家人）" maxlength="10">
+      <div class="acct-colors" id="acctColors"></div>
+      <button class="btn-pri" onclick="acctAdd()" style="width:100%;padding:9px 0;">＋ 添加账户</button>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn-sec" onclick="closeAcctModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 生理期记录 -->
+<div class="modal-overlay" id="pdModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-title" id="pdModalTitle">记录经期</div>
+    <div class="fld2">
+      <div class="fld"><label>开始</label><input type="date" id="pdStart"></div>
+      <div class="fld"><label>结束（未结束留空）</label><input type="date" id="pdEnd"></div>
+    </div>
+    <div class="fld"><label>流量</label><div class="pd-flow" id="pdFlow"></div></div>
+    <div class="fld"><label>症状</label><div class="pd-chips" id="pdSym"></div></div>
+    <div class="fld"><label>心情</label><div class="pd-chips" id="pdMood"></div></div>
+    <div class="fld"><label>备注</label><input id="pdNote" placeholder="可留空" maxlength="60"></div>
+    <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:12px;">
+      <button class="btn-pri" onclick="savePdModal()" style="padding:7px 11px;font-size:13px;white-space:nowrap;">保存</button>
+      <button class="btn-danger" id="pdDelBtn" onclick="delPdLog()" style="display:none;padding:7px 11px;font-size:13px;white-space:nowrap;">删除</button>
+      <button class="btn-sec" onclick="closePdModal()" style="padding:7px 11px;font-size:13px;white-space:nowrap;">关闭</button>
     </div>
   </div>
 </div>
@@ -3447,7 +3716,11 @@ function packCloudData(){
     daynight: localStorage.getItem("jlt_daynight"),
     thQuick: localStorage.getItem("jlt_th_quick"),            // 树洞用过的人（快捷用户名）
     thAvatars: localStorage.getItem("jlt_th_recent_avatars"), // 树洞最近用过的头像
-    xinze: localStorage.getItem("jlt_xinze")               // 心喜簿
+    xinze: localStorage.getItem("jlt_xinze"),              // 心喜簿
+    accounts: localStorage.getItem("jlt_accounts"),        // 时光：账户
+    acctSel: localStorage.getItem("jlt_acct_sel"),         // 时光：账户选择
+    calEvents: localStorage.getItem("jlt_cal_events"),     // 时光：事项
+    period: localStorage.getItem("jlt_period")             // 生理期记录
   };
 }
 
@@ -3609,6 +3882,10 @@ function applyImportedData(imported){
     if(imported.thQuick) localStorage.setItem("jlt_th_quick", typeof imported.thQuick === "string" ? imported.thQuick : JSON.stringify(imported.thQuick));
     if(imported.thAvatars) localStorage.setItem("jlt_th_recent_avatars", typeof imported.thAvatars === "string" ? imported.thAvatars : JSON.stringify(imported.thAvatars));
     if(imported.xinze) localStorage.setItem("jlt_xinze", typeof imported.xinze === "string" ? imported.xinze : JSON.stringify(imported.xinze));
+    if(imported.accounts) localStorage.setItem("jlt_accounts", typeof imported.accounts === "string" ? imported.accounts : JSON.stringify(imported.accounts));
+    if(imported.acctSel) localStorage.setItem("jlt_acct_sel", typeof imported.acctSel === "string" ? imported.acctSel : JSON.stringify(imported.acctSel));
+    if(imported.calEvents) localStorage.setItem("jlt_cal_events", typeof imported.calEvents === "string" ? imported.calEvents : JSON.stringify(imported.calEvents));
+    if(imported.period) localStorage.setItem("jlt_period", typeof imported.period === "string" ? imported.period : JSON.stringify(imported.period));
   }else{
     throw new Error("数据格式不正确：需要卡片数组，或 {title, cards} 对象");
   }
@@ -3620,6 +3897,7 @@ function applyImportedData(imported){
   applyDayNight(); updateThemeFab();  // 应用云端保存的昼夜模式
   renderFun();
   renderAllCards();
+  if(typeof seedCalendar === "function") seedCalendar();   // 恢复账户/事项/生理期
   // 载入/导入的数据作为当前基线：清除改动标记，上传按钮不再出现红点
   if(typeof clearDirty === "function") clearDirty();
   return cards.length;
@@ -4518,8 +4796,8 @@ function closeRestoreModal(){ document.getElementById("restoreModal").style.disp
 
 /* ==================== 回收站（本地删除 + 云端图片 + 云端数据节点） ==================== */
 const TRASH_KEY = "jlt_trash";
-const TRASH_TYPE_LABEL = { card: "卡片", img: "图片", barrage: "弹幕", xinze: "心喜簿", anni: "纪念日", cimg: "图片", node: "数据节点" };
-const TRASH_TYPE_ORDER = ["card", "img", "barrage", "xinze", "anni", "cimg", "node"];
+const TRASH_TYPE_LABEL = { card: "卡片", img: "图片", barrage: "弹幕", xinze: "心喜簿", anni: "纪念日", event: "事项", period: "经期", cimg: "图片", node: "数据节点" };
+const TRASH_TYPE_ORDER = ["card", "img", "event", "period", "barrage", "xinze", "anni", "cimg", "node"];
 let _trashSel = new Set();
 let _trashCloudImgs = [];
 let _trashNodes = [];
@@ -4753,6 +5031,20 @@ function trashRestoreLocalItem(item){
       if(typeof xzRender === "function") xzRender();
       return true;
     }
+    case "event": {
+      if(!p.item) return "数据缺失";
+      const list = loadEvents();
+      if(list.some(x => x.id === p.item.id)) return "事项已存在";
+      list.push(p.item); saveEvents(list);
+      return true;
+    }
+    case "period": {
+      if(!p.item) return "数据缺失";
+      const list = loadPeriod();
+      if(list.some(x => x.id === p.item.id)) return "记录已存在";
+      list.push(p.item); savePeriod(list);
+      return true;
+    }
     case "anni": {
       if(!p.item) return "数据缺失";
       const list = loadAnniversaries();
@@ -4939,7 +5231,7 @@ function fallbackCopy(text, done){
 const VIEW_PWD = atob("MTIz");     // 访客模式（编码混淆）
 const EDIT_PWD = atob("MzI4");     // 编辑模式（编码混淆）
 let viewMode = "full";   // "full" | "view"
-let currentTab = "filter";  // 当前激活选项卡：filter(时迹) / edit(简驭) / fun(拾趣)
+let currentTab = "filter";  // 当前激活选项卡：time(时光) / filter(轨迹) / fun(拾趣)
 function openCacheConfirm(){
   document.getElementById("cachePwd").value = "";
   document.getElementById("cacheConfirmModal").style.display = "flex";
@@ -4963,9 +5255,8 @@ function applyViewMode(mode){
   viewMode = mode;
   sessionStorage.setItem("view_mode", mode);
   const isEdit = mode === "full" && isAuthGranted();
-  // 编辑选项卡：访客也显示「简驭」按钮，但点击会弹登录框、不显示里面按钮
-  const tabEdit = document.getElementById("tabEdit");
-  if(tabEdit) tabEdit.style.display = "";
+  // 抽屉里只属于编辑模式的功能（恢复/下载/上传/导入/导出/选删/新增/账户管理）
+  document.querySelectorAll("#drawer .dr-edit").forEach(b => b.classList.toggle("dr-off", !isEdit));
   // 拾趣选项卡：授权即可见（访客/编辑都能进入，仅未授权时隐藏）
   const tabFun = document.getElementById("tabFun");
   if(tabFun) tabFun.style.display = isAuthGranted() ? "" : "none";
@@ -4988,31 +5279,29 @@ function applyViewMode(mode){
     fab.style.cursor = locked ? "not-allowed" : "";
   }
   renderFun();
-  // 非编辑模式若停在编辑选项卡则回到筛选（访客可停留在拾趣）
-  if(!isEdit && isTabActive("edit")) switchTab("filter");
+  if(typeof updateAcctPill === "function") updateAcctPill();
   renderAllCards();
 }
+const TAB_MAP = { time: { panel: "panelTime", btn: "tabTime" }, filter: { panel: "panelFilter", btn: "tabFilter" }, fun: { panel: "panelFun", btn: "tabFun" } };
 function isTabActive(name){
-  const b = document.getElementById(name === "filter" ? "tabFilter" : name === "edit" ? "tabEdit" : "tabFun");
-  return b && b.classList.contains("active");
+  const m = TAB_MAP[name];
+  const b = m ? document.getElementById(m.btn) : null;
+  return !!(b && b.classList.contains("active"));
 }
 function switchTab(name){
-  // 访客/未授权点「简驭」：不显示里面按钮，直接弹登录框
-  if(name === "edit" && !(viewMode === "full" && isAuthGranted())){
-    openCacheConfirm();
-    return;
-  }
+  if(name === "edit") name = "filter";          // 旧的「简驭」页已并入左上角菜单
+  if(!TAB_MAP[name]) name = "filter";
   currentTab = name;
-  const panels = { filter: "panelFilter", edit: "panelEdit", fun: "panelFun" };
-  const btns = { filter: "tabFilter", edit: "tabEdit", fun: "tabFun" };
-  Object.keys(panels).forEach(k => {
-    document.getElementById(panels[k]).classList.toggle("active", k === name);
-    const b = document.getElementById(btns[k]);
+  Object.keys(TAB_MAP).forEach(k => {
+    const p = document.getElementById(TAB_MAP[k].panel);
+    if(p) p.classList.toggle("active", k === name);
+    const b = document.getElementById(TAB_MAP[k].btn);
     if(b) b.classList.toggle("active", k === name);
   });
-  // 拾趣面板时隐藏卡片时间轴，切回筛选/编辑时恢复
+  // 只有「轨迹」页显示卡片时间轴
   const tl = document.getElementById("timelineWrap");
-  if(tl) tl.style.display = name === "fun" ? "none" : "";
+  if(tl) tl.style.display = name === "filter" ? "" : "none";
+  if(name === "time" && typeof renderCalendar === "function") renderCalendar();
   updateMusicFab();
   if(name === "fun" && typeof thStart === "function"){ thStart(); xzStart(); }  // 切回拾趣时确保弹幕/心喜簿在动
   else if(typeof xzStop === "function") xzStop();
@@ -5020,7 +5309,7 @@ function switchTab(name){
 /* 页面空白处左右滑切换选项卡：左滑下一个，右滑上一个（访客模式无编辑，自动跳过） */
 (function(){
   let sx = null, sy = null, locked = false;
-  const EXCLUDE = "input,textarea,select,button,a,.card,.th-dm,.fun-chip,.music-fab,.theme-fab,.th-search-item,.th-emoji-pick,canvas,.lightbox";
+  const EXCLUDE = "input,textarea,select,button,a,.card,.th-dm,.fun-chip,.music-fab,.theme-fab,.th-search-item,.th-emoji-pick,canvas,.lightbox,.cal-card,.cal-daylist,.pd-panel,.acct-pop,.drawer";
   function isExcluded(t){
     if(!t) return true;
     const ov = t.closest(".modal-overlay,.lightbox,#lightbox,#canvasLayer");
@@ -5028,8 +5317,8 @@ function switchTab(name){
     return !!t.closest(EXCLUDE);
   }
   function swipeTab(dir){
-    const order = ["edit","filter","fun"].filter(n => {
-      const b = document.getElementById(n === "filter" ? "tabFilter" : n === "edit" ? "tabEdit" : "tabFun");
+    const order = ["time","filter","fun"].filter(n => {
+      const b = document.getElementById(TAB_MAP[n].btn);
       return b && b.style.display !== "none";
     });
     const cur = order.find(n => isTabActive(n));
@@ -6872,7 +7161,7 @@ function closeGlobalSearch(){ const m = document.getElementById("gsModal"); if(m
 const GS_SOURCES = [];
 function registerGlobalSearchSource(src){ if(src && typeof src.collect === "function") GS_SOURCES.push(src); }
 window.registerGlobalSearchSource = registerGlobalSearchSource;
-const GS_KNOWN_KEYS = ["jlt_treehole","jlt_xinze","jlt_fun","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed"];
+const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_treehole","jlt_xinze","jlt_fun","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed"];
 function gsScanUnknown(hit, out){
   for(let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i) || "";
@@ -6904,7 +7193,7 @@ function gsQuery(q){
 }
 
 /* 注册现有模块 */
-registerGlobalSearchSource({ group: "时迹", icon: "📷", collect: (q, hit) => {
+registerGlobalSearchSource({ group: "轨迹", icon: "📷", collect: (q, hit) => {
   const rows = [];
   (loadCards() || []).forEach(c => {
     const locs = (c.locs || []).join(" / ");
@@ -7029,6 +7318,20 @@ function gsGo(act){
   }else if(kind === "xz"){
     switchTab("fun");
     setTimeout(() => { try{ xzOpenDetail(key); }catch(e){} }, 240);
+  }else if(kind === "cal"){
+    const p = key.split("|");
+    switchTab("time");
+    setTimeout(() => {
+      try{ calPickDay(p[0]); renderCalendar(); }catch(e){}
+      if(p[1]) setTimeout(() => { try{ openEventModal(p[1]); }catch(e){} }, 220);
+    }, 240);
+  }else if(kind === "pd"){
+    switchTab("time");
+    setTimeout(() => {
+      const l = loadPeriod().find(x => x.id === key);
+      if(l){ try{ calPickDay(l.start); }catch(e){} }
+      setTimeout(() => { try{ openPdModal(key); }catch(e){} }, 220);
+    }, 240);
   }else if(kind === "raw"){
     if(typeof showToast === "function") showToast("这条内容还在该模块内部，暂不支持直接跳转", 2);
   }
@@ -8397,7 +8700,7 @@ function bindBackTop(){
     const y = window.scrollY;
     const docH = document.documentElement.scrollHeight;
     const isBottom = (y + window.innerHeight) >= docH - 40;
-    const onTimeline = (currentTab === "filter" || currentTab === "edit");  // 时迹/简驭页才显示
+    const onTimeline = (currentTab === "filter");  // 只有轨迹页才显示
     if(!onTimeline){ btn.style.display="none"; btm.style.display="none"; return; }
     // 倒带按钮：下滑稍一点出现，滑到第三卡片(750px)位置切换为置顶
     if(y > 150 && y < 750 && !isBottom){ btm.style.display = "block"; }
@@ -8615,6 +8918,721 @@ function registerSW(){
   ["pointerdown","keydown","touchstart","wheel"].forEach(t =>
     window.addEventListener(t, () => { _userTouched = true; }, { once: true, passive: true }));
 }
+/* ============================================================
+   时光日历：账户体系 + 事项 + 生理期
+   - 账户：id/名称/颜色/固定类型（生理期固定保留），可增删排序
+   - 事项：{id,title,date,end,time,note,account}，按账户颜色插入日历
+   - 生理期：{id,start,end,flow,symptoms,mood,note}，推出周期/预测/易孕期
+   全部走 localStorage，随云端快照整体保存（packCloudData / applyImportedData）
+   ============================================================ */
+const ACCT_KEY = "jlt_accounts", ACCT_SEL_KEY = "jlt_acct_sel";
+const EV_KEY = "jlt_cal_events", PD_KEY = "jlt_period";
+const PERIOD_ID = "acct_period";
+const ACCT_COLORS = ["#4fc3f7","#ff7597","#ffb74d","#7ed957","#b388ff","#4db6ac","#f06292","#9575cd","#ff8a65","#7986cb"];
+const PD_FLOWS = ["少","中","多","很多"];
+const PD_SYMS = ["痛经","腰酸","头痛","乏力","嗜睡","情绪波动","长痘","乳房胀痛","食欲变化"];
+const PD_MOODS = ["开心","平静","低落","烦躁","敏感"];
+
+/* ---------- 日期小工具 ---------- */
+function ymdOf(d){
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + dd;
+}
+function parseYmd(s){
+  const m = String(s || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3]);
+}
+function addDaysD(d, n){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() + n);
+  return x;
+}
+function dayDiffD(a, b){  // b - a（天）
+  if(!a || !b) return 0;
+  const A = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+  const B = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((B - A) / 86400000);
+}
+function fmtMd(s){
+  const d = parseYmd(s);
+  return d ? (d.getMonth() + 1) + "月" + d.getDate() + "日" : String(s || "");
+}
+function todayYmd(){ return ymdOf(new Date()); }
+
+/* ---------- 账户 ---------- */
+function defaultAccounts(){
+  return [
+    { id: "acct_daily", name: "日常", color: "#4fc3f7", order: 0 },
+    { id: PERIOD_ID, name: "生理期", color: "#ff5b8a", order: 1, type: "period" }
+  ];
+}
+function loadAccounts(){
+  let arr = null;
+  try{ arr = JSON.parse(localStorage.getItem(ACCT_KEY)); }catch(e){ arr = null; }
+  if(!Array.isArray(arr) || !arr.length){ arr = defaultAccounts(); }
+  arr = arr.filter(a => a && a.id && a.name);
+  if(!arr.some(a => a.id === PERIOD_ID)) arr.push({ id: PERIOD_ID, name: "生理期", color: "#ff5b8a", type: "period" });
+  // 顺序字段缺失时按当前数组位置补齐
+  arr.forEach((a, i) => { if(typeof a.order !== "number") a.order = i; });
+  arr.sort((a, b) => a.order - b.order);
+  localStorage.setItem(ACCT_KEY, JSON.stringify(arr));
+  return arr;
+}
+function saveAccounts(arr){
+  arr.forEach((a, i) => { a.order = i; });
+  localStorage.setItem(ACCT_KEY, JSON.stringify(arr));
+  if(typeof markDirty === "function") markDirty("accounts");
+  renderCalendar(); updateAcctPill();
+}
+function acctById(id){
+  const a = loadAccounts().find(x => x.id === id);
+  return a || { id: id, name: "未分类", color: "#9aa6b8" };
+}
+function normalAccounts(){ return loadAccounts().filter(a => a.id !== PERIOD_ID); }
+
+/* 选择状态：["__all__"] 表示全部；否则是账户 id 列表（会持久保存，下次打开还是已选的） */
+function loadAcctSel(){
+  let arr = null;
+  try{ arr = JSON.parse(localStorage.getItem(ACCT_SEL_KEY)); }catch(e){ arr = null; }
+  const ids = loadAccounts().map(a => a.id);
+  if(!Array.isArray(arr) || !arr.length) return ["__all__"];
+  arr = arr.filter(id => id === "__all__" || ids.indexOf(id) >= 0);
+  if(!arr.length) return ["__all__"];
+  if(arr.indexOf("__all__") >= 0) return ["__all__"];
+  return arr;
+}
+function saveAcctSel(sel){
+  if(typeof sel === "string") sel = [sel];
+  localStorage.setItem(ACCT_SEL_KEY, JSON.stringify(sel));
+  if(typeof markDirty === "function") markDirty("acctSel");
+}
+function acctVisibleIds(){
+  const sel = loadAcctSel();
+  if(sel.indexOf("__all__") >= 0) return loadAccounts().map(a => a.id);
+  return sel;
+}
+function acctOnlyPeriod(){
+  const v = acctVisibleIds();
+  return v.length === 1 && v[0] === PERIOD_ID;
+}
+function updateAcctPill(){
+  const txt = document.getElementById("acctPillText"), dot = document.getElementById("acctPillDot");
+  if(!txt) return;
+  const sel = loadAcctSel();
+  const rainbow = "conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7)";
+  if(sel.indexOf("__all__") >= 0){
+    txt.textContent = "全部账户";
+    if(dot) dot.style.background = rainbow;
+    return;
+  }
+  if(sel.length === 1){
+    const a = acctById(sel[0]);
+    txt.textContent = a.name;
+    if(dot) dot.style.background = a.color;
+  }else{
+    const names = sel.map(id => acctById(id).name);
+    txt.textContent = names.length <= 2 ? names.join("、") : names[0] + " 等" + names.length + " 个";
+    if(dot) dot.style.background = rainbow;
+  }
+}
+function renderAcctPop(){
+  const pop = document.getElementById("acctPop");
+  if(!pop) return;
+  const accts = loadAccounts(), sel = loadAcctSel();
+  const allOn = sel.indexOf("__all__") >= 0;
+  let html = '<div class="ap-row' + (allOn ? " on" : "") + '" onclick="acctToggle(\'__all__\')">'
+    + '<span class="ap-cb">' + (allOn ? "✓" : "") + "</span>"
+    + '<span class="ap-dot" style="background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7)"></span>'
+    + '<span class="ap-name">全部账户</span></div>';
+  accts.forEach(a => {
+    const on = allOn || sel.indexOf(a.id) >= 0;
+    html += '<div class="ap-row' + (on ? " on" : "") + '" onclick="acctToggle(\'' + a.id + '\')">'
+      + '<span class="ap-cb">' + (on ? "✓" : "") + "</span>"
+      + '<span class="ap-dot" style="background:' + a.color + '"></span>'
+      + '<span class="ap-name">' + escapeHtml(a.name) + "</span>"
+      + (a.id === PERIOD_ID ? '<span class="ap-tag">固定</span>' : "")
+      + "</div>";
+  });
+  html += '<div class="ap-foot"><button onclick="closeAcctPop();openAcctModal()">账户管理</button>'
+    + '<button onclick="closeAcctPop();openEventModal()">＋ 新增事项</button></div>';
+  pop.innerHTML = html;
+}
+function toggleAcctPop(e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  const pop = document.getElementById("acctPop"), mask = document.getElementById("acctPopMask");
+  if(!pop) return;
+  if(pop.classList.contains("open")){ closeAcctPop(); return; }
+  renderAcctPop();
+  pop.classList.add("open");
+  if(mask) mask.classList.add("open");
+}
+function closeAcctPop(){
+  const pop = document.getElementById("acctPop"), mask = document.getElementById("acctPopMask");
+  if(pop) pop.classList.remove("open");
+  if(mask) mask.classList.remove("open");
+}
+function acctToggle(id){
+  let sel = loadAcctSel().filter(x => x !== "__all__");
+  if(id === "__all__"){
+    sel = ["__all__"];
+  }else{
+    if(sel.indexOf(id) >= 0) sel = sel.filter(x => x !== id);
+    else sel.push(id);
+    const ids = loadAccounts().map(a => a.id);
+    if(!sel.length || sel.length === ids.length) sel = ["__all__"];
+  }
+  saveAcctSel(sel);
+  renderAcctPop(); updateAcctPill(); renderCalendar();
+}
+
+/* ---------- 账户管理弹窗 ---------- */
+let _acctNewColor = ACCT_COLORS[0];
+function openAcctModal(){
+  if(!isFunEditMode()) return openCacheConfirm();
+  _acctNewColor = ACCT_COLORS[(loadAccounts().length) % ACCT_COLORS.length];
+  const nameEl = document.getElementById("acctNewName");
+  if(nameEl) nameEl.value = "";
+  renderAcctList();
+  document.getElementById("acctModal").style.display = "flex";
+}
+function closeAcctModal(){ document.getElementById("acctModal").style.display = "none"; }
+function renderAcctList(){
+  const box = document.getElementById("acctList");
+  if(!box) return;
+  const arr = loadAccounts();
+  let html = "";
+  arr.forEach((a, i) => {
+    const fixed = a.id === PERIOD_ID;
+    html += '<div class="acct-li">'
+      + '<span class="adot" style="background:' + a.color + '"></span>'
+      + '<span class="aname">' + escapeHtml(a.name) + (fixed ? ' <span class="afix">固定</span>' : "") + "</span>"
+      + '<button onclick="acctMove(\'' + a.id + '\',-1)" title="上移"' + (i === 0 ? " disabled" : "") + ">↑</button>"
+      + '<button onclick="acctMove(\'' + a.id + '\',1)" title="下移"' + (i === arr.length - 1 ? " disabled" : "") + ">↓</button>"
+      + (fixed ? "" : '<button class="adel" onclick="acctDel(\'' + a.id + '\')" title="删除">✕</button>')
+      + "</div>";
+  });
+  box.innerHTML = html;
+  const pal = document.getElementById("acctColors");
+  if(pal){
+    pal.innerHTML = ACCT_COLORS.map(c => '<span data-c="' + c + '" class="' + (c === _acctNewColor ? "on" : "") + '" style="background:' + c + '" onclick="acctPickColor(\'' + c + '\')"></span>').join("");
+  }
+}
+function acctPickColor(c){ _acctNewColor = c; renderAcctList(); }
+function acctMove(id, dir){
+  const arr = loadAccounts();
+  const i = arr.findIndex(a => a.id === id);
+  const j = i + dir;
+  if(i < 0 || j < 0 || j >= arr.length) return;
+  const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  saveAccounts(arr); renderAcctList();
+}
+function acctDel(id){
+  if(id === PERIOD_ID) return;
+  const arr = loadAccounts();
+  const target = arr.find(a => a.id === id);
+  if(!target) return;
+  if(arr.filter(a => a.id !== PERIOD_ID).length <= 1) return showToast("至少保留一个普通账户", 2);
+  const evs = loadEvents();
+  const belongs = evs.filter(e => e.account === id);
+  if(!confirm('删除账户「' + target.name + '」？' + (belongs.length ? "\n它的 " + belongs.length + " 个事项会移到第一个账户下。" : ""))) return;
+  const fallback = arr.find(a => a.id !== id && a.id !== PERIOD_ID) || { id: "acct_daily" };
+  evs.forEach(e => { if(e.account === id) e.account = fallback.id; });
+  saveEvents(evs, true);
+  saveAccounts(arr.filter(a => a.id !== id));
+  let sel = loadAcctSel().filter(x => x !== id && x !== "__all__");
+  saveAcctSel(sel.length ? sel : ["__all__"]);
+  renderAcctList(); updateAcctPill(); renderCalendar();
+  showToast("已删除账户「" + target.name + "」", 2);
+}
+function acctAdd(){
+  const el = document.getElementById("acctNewName");
+  const name = (el && el.value || "").trim();
+  if(!name) return showToast("先填账户名称", 2);
+  const arr = loadAccounts();
+  if(arr.some(a => a.name === name)) return showToast("已经有同名账户了", 2);
+  arr.push({ id: "acct_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), name: name, color: _acctNewColor, order: arr.length });
+  saveAccounts(arr);
+  if(el) el.value = "";
+  renderAcctList(); updateAcctPill(); renderCalendar();
+  showToast("已添加账户「" + name + "」", 2);
+}
+
+/* ---------- 抽屉菜单 ---------- */
+function toggleDrawer(open){
+  const dr = document.getElementById("drawer"), mask = document.getElementById("drawerMask");
+  if(!dr) return;
+  const on = (open === undefined) ? !dr.classList.contains("open") : !!open;
+  dr.classList.toggle("open", on);
+  if(mask) mask.classList.toggle("open", on);
+  document.body.style.overflow = on ? "hidden" : "";
+}
+
+/* ---------- 事项 ---------- */
+function loadEvents(){
+  let arr = null;
+  try{ arr = JSON.parse(localStorage.getItem(EV_KEY)); }catch(e){ arr = null; }
+  return Array.isArray(arr) ? arr.filter(e => e && e.id && e.date) : [];
+}
+function saveEvents(arr, silent){
+  localStorage.setItem(EV_KEY, JSON.stringify(arr));
+  if(typeof markDirty === "function") markDirty("cal");
+  if(!silent) renderCalendar();
+}
+function evColor(e){ return acctById(e.account).color || "#4fc3f7"; }
+/* 纪念日按「月-日」索引，方便日历逐格比对 */
+function anniMapByMD(){
+  const map = {};
+  if(typeof loadAnniversaries !== "function") return map;
+  (loadAnniversaries() || []).forEach(a => {
+    const m = String(a && a.date || "").match(/\d{4}-(\d{2})-(\d{2})/);
+    if(!m) return;
+    const k = m[1] + "-" + m[2];
+    (map[k] = map[k] || []).push(a);
+  });
+  return map;
+}
+function evsOnDay(ds, vis){
+  return loadEvents().filter(e => vis.indexOf(e.account) >= 0 && ds >= e.date && ds <= (e.end || e.date))
+    .sort((a, b) => String(a.time || "99:99").localeCompare(String(b.time || "99:99")));
+}
+
+/* ---------- 日历渲染 ---------- */
+let calY = 0, calM = 0, calSel = "", calInitDone = false;
+function calInitState(){
+  if(calInitDone) return;
+  const t = new Date();
+  calY = t.getFullYear(); calM = t.getMonth(); calSel = ymdOf(t);
+  calInitDone = true;
+}
+function calShift(n){
+  calM += n;
+  while(calM < 0){ calM += 12; calY--; }
+  while(calM > 11){ calM -= 12; calY++; }
+  renderCalendar();
+}
+function calBackToday(){
+  const t = new Date();
+  calY = t.getFullYear(); calM = t.getMonth(); calSel = ymdOf(t);
+  renderCalendar();
+}
+function calPickDay(ds){
+  calSel = ds;
+  const d = parseYmd(ds);
+  if(d && (d.getFullYear() !== calY || d.getMonth() !== calM)){ calY = d.getFullYear(); calM = d.getMonth(); }
+  renderCalendar();
+}
+function renderCalendar(){
+  calInitState();
+  const grid = document.getElementById("calGrid");
+  if(!grid) return;
+  const title = document.getElementById("calTitle");
+  if(title) title.textContent = calY + "年" + (calM + 1) + "月";
+  const vis = acctVisibleIds();
+  const withPeriod = vis.indexOf(PERIOD_ID) >= 0;
+  const st = periodStats();
+  const first = new Date(calY, calM, 1);
+  const startDow = first.getDay();
+  const dim = new Date(calY, calM + 1, 0).getDate();
+  const pdim = new Date(calY, calM, 0).getDate();
+  const total = Math.ceil((startDow + dim) / 7) * 7;
+  const todayStr = todayYmd();
+  const evs = loadEvents().filter(e => vis.indexOf(e.account) >= 0);
+  const anniMD = anniMapByMD();   // 纪念日：按 MM-DD 索引，日历上打小圆点
+  let html = "";
+  for(let i = 0; i < total; i++){
+    let d, other = false;
+    if(i < startDow){ d = new Date(calY, calM - 1, pdim - startDow + 1 + i); other = true; }
+    else if(i >= startDow + dim){ d = new Date(calY, calM + 1, i - (startDow + dim) + 1); other = true; }
+    else d = new Date(calY, calM, i - startDow + 1);
+    const ds = ymdOf(d);
+    const dayEvs = evs.filter(e => ds >= e.date && ds <= (e.end || e.date))
+      .sort((a, b) => String(a.time || "99:99").localeCompare(String(b.time || "99:99")));
+    let pills = "";
+    dayEvs.slice(0, 2).forEach(e => {
+      pills += '<span class="cal-pill" style="background:' + evColor(e) + '">' + escapeHtml(e.title) + "</span>";
+    });
+    if(dayEvs.length > 2) pills += '<span class="cal-more">+' + (dayEvs.length - 2) + "</span>";
+    const cls = ["cal-cell"];
+    if(other) cls.push("other");
+    if(ds === todayStr) cls.push("today");
+    if(ds === calSel) cls.push("sel");
+    if(withPeriod){
+      const mk = periodMarkFor(ds, st);
+      if(mk && !other) cls.push(mk);
+    }
+    if(anniMD[ds.slice(5)]) cls.push("has-anni");
+    html += '<div class="' + cls.join(" ") + '" data-date="' + ds + '" onclick="calPickDay(\'' + ds + '\')">'
+      + '<span class="cal-num">' + d.getDate() + "</span>"
+      + '<span class="cal-ev">' + pills + "</span></div>";
+  }
+  grid.innerHTML = html;
+  renderCalDay();
+  renderPeriodPanel();
+}
+function renderCalDay(){
+  const t = document.getElementById("calDayTitle"), box = document.getElementById("calDayList");
+  if(!t || !box) return;
+  const d = parseYmd(calSel) || new Date();
+  const ds = ymdOf(d);
+  const isToday = ds === todayYmd();
+  t.textContent = (d.getMonth() + 1) + "月" + d.getDate() + "日 周" + "日一二三四五六".charAt(d.getDay()) + (isToday ? " · 今天" : "");
+  const vis = acctVisibleIds();
+  const rows = evsOnDay(ds, vis).map(e => ({ ev: e }));
+  if(vis.indexOf(PERIOD_ID) >= 0){
+    const st = periodStats();
+    const l = st.logs.find(x => {
+      const s0 = parseYmd(x.start); if(!s0) return false;
+      const e0 = x.end ? parseYmd(x.end) : (x === st.lastLog ? st.today : s0);
+      return d >= s0 && d <= (e0 || s0);
+    });
+    if(l) rows.unshift({ pd: l });
+  }
+  let html = "";
+  const md = ds.slice(5);
+  (anniMapByMD()[md] || []).forEach(a => {
+    const n = typeof daysBetween === "function" ? daysBetween(a.date) : 0;
+    const label = (a.icon ? a.icon + " " : "") + (a.label || "纪念日");
+    const when = n === 0 ? "就是今天" : (n > 0 ? "第 " + n + " 天" : "还有 " + (-n) + " 天");
+    html += '<div class="cal-row" onclick="openAnniModal()">'
+      + '<span class="cr-bar" style="background:#ff7da9"></span>'
+      + '<span class="cr-main"><span class="cr-title">' + escapeHtml(label) + "</span>"
+      + '<span class="cr-sub">' + escapeHtml("纪念日 · " + when + " · " + a.date) + "</span></span></div>";
+  });
+  rows.forEach(r => {
+    if(r.pd){
+      const n = dayDiffD(parseYmd(r.pd.start), d) + 1;
+      const meta = ["生理期", "经期第 " + n + " 天"];
+      if(r.pd.flow) meta.push("流量：" + PD_FLOWS[Math.min(3, Math.max(0, r.pd.flow - 1))]);
+      if(r.pd.note) meta.push(r.pd.note);
+      html += '<div class="cal-row" onclick="openPdModal(\'' + r.pd.id + '\')">'
+        + '<span class="cr-bar" style="background:#ff5b8a"></span>'
+        + '<span class="cr-main"><span class="cr-title">' + escapeHtml("经期第 " + n + " 天") + "</span>"
+        + '<span class="cr-sub">' + escapeHtml(meta.join(" · ")) + "</span></span></div>";
+      return;
+    }
+    const e = r.ev, a = acctById(e.account);
+    const meta = [];
+    if(e.time) meta.push(e.time);
+    meta.push(a.name);
+    if(e.end && e.end !== e.date) meta.push("到 " + fmtMd(e.end));
+    if(e.note) meta.push(e.note);
+    html += '<div class="cal-row" onclick="openEventModal(\'' + e.id + '\')">'
+      + '<span class="cr-bar" style="background:' + a.color + '"></span>'
+      + '<span class="cr-main"><span class="cr-title">' + escapeHtml(e.title) + "</span>"
+      + '<span class="cr-sub">' + escapeHtml(meta.join(" · ")) + "</span></span></div>";
+  });
+  if(!html) html = '<div class="cal-empty">这一天还没有事项，点右上「＋ 新增」</div>';
+  box.innerHTML = html;
+}
+
+/* ---------- 事项弹窗 ---------- */
+let evEditId = null;
+function openEventModal(id){
+  if(!isFunEditMode()) return openCacheConfirm();
+  const normal = normalAccounts();
+  if(!normal.length) return showToast("先添加一个账户", 2);
+  evEditId = id || null;
+  const sel = document.getElementById("evAccount");
+  sel.innerHTML = normal.map(a => '<option value="' + a.id + '">' + escapeHtml(a.name) + "</option>").join("");
+  const ev = id ? loadEvents().find(e => e.id === id) : null;
+  document.getElementById("evModalTitle").textContent = ev ? "编辑事项" : "新增事项";
+  document.getElementById("evTitle").value = ev ? ev.title : "";
+  document.getElementById("evDate").value = ev ? ev.date : (calSel || todayYmd());
+  document.getElementById("evEnd").value = ev ? (ev.end || "") : "";
+  document.getElementById("evTime").value = ev ? (ev.time || "") : "";
+  document.getElementById("evNote").value = ev ? (ev.note || "") : "";
+  if(ev) sel.value = ev.account;
+  else {
+    const vis = acctVisibleIds();
+    const pick = normal.find(a => vis.indexOf(a.id) >= 0);
+    if(pick) sel.value = pick.id;
+  }
+  document.getElementById("evDelBtn").style.display = ev ? "" : "none";
+  document.getElementById("evModal").style.display = "flex";
+}
+function closeEventModal(){ document.getElementById("evModal").style.display = "none"; }
+function saveEventModal(){
+  const title = (document.getElementById("evTitle").value || "").trim();
+  if(!title) return showToast("事项名称不能为空", 2);
+  const date = document.getElementById("evDate").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return showToast("请选择日期", 2);
+  let end = document.getElementById("evEnd").value || "";
+  if(end && !/^\d{4}-\d{2}-\d{2}$/.test(end)) end = "";
+  if(end && end < date){ const t = end; end = date; }
+  const time = document.getElementById("evTime").value || "";
+  const note = (document.getElementById("evNote").value || "").trim();
+  const account = document.getElementById("evAccount").value;
+  const list = loadEvents();
+  if(evEditId){
+    const i = list.findIndex(e => e.id === evEditId);
+    if(i >= 0) list[i] = Object.assign({}, list[i], { title: title, date: date, end: end, time: time, note: note, account: account });
+  }else{
+    list.push({ id: uid(), title: title, date: date, end: end, time: time, note: note, account: account, ts: Date.now() });
+  }
+  saveEvents(list);
+  calSel = date;
+  const d = parseYmd(date);
+  if(d){ calY = d.getFullYear(); calM = d.getMonth(); }
+  closeEventModal();
+  renderCalendar();
+  showToast("已保存「" + title + "」", 2);
+}
+function delEvent(){
+  if(!evEditId) return;
+  const list = loadEvents();
+  const ev = list.find(e => e.id === evEditId);
+  if(!ev) return closeEventModal();
+  if(!confirm('删除事项「' + ev.title + '」？可在回收站找回')) return;
+  if(typeof trashAdd === "function") trashAdd("event", ev.title, ev.date, { item: JSON.parse(JSON.stringify(ev)) });
+  saveEvents(list.filter(e => e.id !== evEditId));
+  closeEventModal();
+  showToast("已删除", 2);
+}
+
+/* ---------- 生理期：数据与推算 ---------- */
+function loadPeriod(){
+  let arr = null;
+  try{ arr = JSON.parse(localStorage.getItem(PD_KEY)); }catch(e){ arr = null; }
+  return Array.isArray(arr) ? arr.filter(l => l && l.id && l.start) : [];
+}
+function savePeriod(list){
+  localStorage.setItem(PD_KEY, JSON.stringify(list));
+  if(typeof markDirty === "function") markDirty("period");
+  renderCalendar();
+}
+function periodStats(){
+  const logs = loadPeriod().slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  const starts = logs.map(l => parseYmd(l.start)).filter(Boolean);
+  const diffs = [];
+  for(let i = 1; i < starts.length; i++){
+    const d = dayDiffD(starts[i - 1], starts[i]);
+    if(d >= 18 && d <= 60) diffs.push(d);
+  }
+  const cycle = diffs.length ? Math.round(diffs.reduce((a, b) => a + b, 0) / diffs.length) : 28;
+  const lens = logs.filter(l => l.end).map(l => dayDiffD(parseYmd(l.start), parseYmd(l.end)) + 1).filter(n => n >= 1 && n <= 15);
+  const plen = lens.length ? Math.round(lens.reduce((a, b) => a + b, 0) / lens.length) : 5;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const lastLog = logs.length ? logs[logs.length - 1] : null;
+  const last = lastLog ? parseYmd(lastLog.start) : null;
+  let next = last ? addDaysD(last, cycle) : null;
+  let guard = 0;
+  while(next && dayDiffD(next, today) >= cycle && guard++ < 200) next = addDaysD(next, cycle);
+  const ovu = next ? addDaysD(next, -14) : null;
+  let ongoing = 0;
+  if(lastLog && !lastLog.end && last){
+    const n = dayDiffD(last, today);
+    if(n >= 0 && n <= 14) ongoing = n + 1;
+  }
+  return { logs: logs, cycle: cycle, plen: plen, lastLog: lastLog, last: last, next: next, ovu: ovu, today: today, ongoing: ongoing, count: logs.length };
+}
+function periodMarkFor(ds, st){
+  if(!st || !st.count) return "";
+  const d = parseYmd(ds);
+  if(!d) return "";
+  for(let i = 0; i < st.logs.length; i++){
+    const l = st.logs[i];
+    const s0 = parseYmd(l.start);
+    if(!s0) continue;
+    let e0;
+    if(l.end) e0 = parseYmd(l.end);
+    else if(l === st.lastLog) e0 = st.today;
+    else e0 = s0;
+    if(!e0) e0 = s0;
+    if(d >= s0 && d <= e0) return "pd-rec";
+  }
+  if(st.ovu){
+    const k = dayDiffD(d, st.ovu);      // ovu - d
+    if(k === 0) return "pd-ovu";
+    if((k >= 1 && k <= 5) || k === -1) return "pd-fert";
+  }
+  if(st.next){
+    const ns = st.next, ne = addDaysD(ns, st.plen - 1);
+    if(d >= ns && d <= ne) return "pd-pred";
+  }
+  return "";
+}
+function pdPhaseToday(st){
+  if(!st || !st.count) return "";
+  const mk = periodMarkFor(todayYmd(), st);
+  if(mk === "pd-rec" || mk === "pd-pred") return "经期";
+  if(mk === "pd-ovu") return "排卵日";
+  if(mk === "pd-fert") return "易孕期";
+  return st.next ? "安全期" : "";
+}
+function renderPeriodPanel(){
+  const box = document.getElementById("periodPanel");
+  if(!box) return;
+  if(!acctOnlyPeriod()){ box.style.display = "none"; box.innerHTML = ""; return; }
+  box.style.display = "";
+  const st = periodStats();
+  let big = "", sub = "", phase = "";
+  if(st.ongoing){
+    big = "经期第 " + st.ongoing + " 天";
+    sub = "开始于 " + fmtMd(st.lastLog.start) + (st.lastLog.note ? " · " + st.lastLog.note : "");
+    phase = "经期";
+  }else if(st.next){
+    const dd = dayDiffD(st.today, st.next);
+    if(dd >= 0){ big = "预计 " + dd + " 天后"; sub = "下次经期 " + fmtMd(ymdOf(st.next)); }
+    else { big = "预计已过 " + (-dd) + " 天"; sub = "按记录推算 " + fmtMd(ymdOf(st.next)) + "，可补记"; }
+    phase = pdPhaseToday(st);
+  }else{
+    big = "还没有记录";
+    sub = "点「开始经期」记下第一天，之后会自动推算周期";
+  }
+  const phases = ["经期", "易孕期", "排卵日", "安全期"];
+  let html = '<div class="pd-big">' + escapeHtml(big) + "</div>"
+    + '<div class="pd-sub">' + escapeHtml(sub) + "</div>"
+    + '<div class="pd-phases">' + phases.map(p => '<span class="pd-ph ' + (p === phase ? "on" : "") + '">' + p + "</span>").join("") + "</div>"
+    + '<div class="pd-meta">周期 ' + st.cycle + " 天 · 经期 " + st.plen + " 天 · 已记录 " + st.count + " 次</div>"
+    + '<div class="pd-btns">'
+    + '<button class="pd-b1" onclick="pdStartToday()">开始经期</button>'
+    + '<button class="pd-b2" onclick="pdEndToday()">结束经期</button>'
+    + '<button class="pd-b3" onclick="openPdModal()">补记 / 详情</button>'
+    + "</div>"
+    + '<div class="pd-hist"><div class="pd-hist-t">历史记录</div>';
+  const hist = st.logs.slice().reverse().slice(0, 8);
+  if(!hist.length) html += '<div class="pd-empty">还没有记录</div>';
+  hist.forEach(l => {
+    const span = fmtMd(l.start) + (l.end ? " - " + fmtMd(l.end) : " · 进行中");
+    const flow = l.flow ? '<span class="pdflow">' + PD_FLOWS[Math.min(3, Math.max(0, l.flow - 1))] + "</span>" : "";
+    html += '<div class="pd-item"><span class="pdt">' + escapeHtml(span) + "</span>" + flow
+      + '<button class="pddel" onclick="delPdLog(\'' + l.id + '\')" title="删除">✕</button></div>';
+  });
+  html += "</div>";
+  box.innerHTML = html;
+}
+function pdStartToday(){
+  if(!isFunEditMode()) return openCacheConfirm();
+  const st = periodStats();
+  if(st.ongoing) return showToast("正在经期中，第 " + st.ongoing + " 天", 2);
+  const logs = loadPeriod();
+  logs.push({ id: uid(), start: todayYmd(), end: "", flow: 2, symptoms: [], mood: "", note: "" });
+  savePeriod(logs);
+  showToast("已记录今天开始", 2);
+}
+function pdEndToday(){
+  if(!isFunEditMode()) return openCacheConfirm();
+  const logs = loadPeriod().slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  const last = logs[logs.length - 1];
+  if(!last) return showToast("还没有开始记录", 2);
+  if(last.end) return showToast("最近一次已在 " + fmtMd(last.end) + " 结束", 2);
+  const t = todayYmd();
+  last.end = t < last.start ? last.start : t;
+  savePeriod(logs);
+  showToast("已记录结束：" + fmtMd(last.end), 2);
+}
+function delPdLog(id){
+  const logs = loadPeriod();
+  const l = logs.find(x => x.id === id);
+  if(!l) return;
+  if(!confirm("删除这条经期记录（" + fmtMd(l.start) + "）？可在回收站找回")) return;
+  if(typeof trashAdd === "function") trashAdd("period", "经期 " + fmtMd(l.start), l.end ? fmtMd(l.end) : "进行中", { item: JSON.parse(JSON.stringify(l)) });
+  savePeriod(logs.filter(x => x.id !== id));
+  showToast("已删除", 2);
+}
+
+/* ---------- 生理期记录弹窗 ---------- */
+let _pdEditId = null, _pdFlow = 2, _pdSym = [], _pdMood = "";
+function openPdModal(id){
+  if(!isFunEditMode()) return openCacheConfirm();
+  _pdEditId = id || null;
+  const l = id ? loadPeriod().find(x => x.id === id) : null;
+  document.getElementById("pdModalTitle").textContent = l ? "经期记录" : "记录经期";
+  document.getElementById("pdStart").value = l ? l.start : (calSel || todayYmd());
+  document.getElementById("pdEnd").value = l ? (l.end || "") : "";
+  document.getElementById("pdNote").value = l ? (l.note || "") : "";
+  _pdFlow = l ? (l.flow || 2) : 2;
+  _pdSym = l ? (l.symptoms || []).slice() : [];
+  _pdMood = l ? (l.mood || "") : "";
+  pdRenderChips();
+  document.getElementById("pdDelBtn").style.display = l ? "" : "none";
+  document.getElementById("pdModal").style.display = "flex";
+}
+function closePdModal(){ document.getElementById("pdModal").style.display = "none"; }
+function pdRenderChips(){
+  const f = document.getElementById("pdFlow");
+  if(f) f.innerHTML = PD_FLOWS.map((n, i) => '<span class="' + (_pdFlow === i + 1 ? "on" : "") + '" onclick="pdSetFlow(' + (i + 1) + ')">' + n + "</span>").join("");
+  const s = document.getElementById("pdSym");
+  if(s) s.innerHTML = PD_SYMS.map(n => '<span class="' + (_pdSym.indexOf(n) >= 0 ? "on" : "") + '" onclick="pdToggleSym(\'' + n + '\')">' + n + "</span>").join("");
+  const m = document.getElementById("pdMood");
+  if(m) m.innerHTML = PD_MOODS.map(n => '<span class="' + (_pdMood === n ? "on" : "") + '" onclick="pdSetMood(\'' + n + '\')">' + n + "</span>").join("");
+}
+function pdSetFlow(n){ _pdFlow = n; pdRenderChips(); }
+function pdToggleSym(n){
+  const i = _pdSym.indexOf(n);
+  if(i >= 0) _pdSym.splice(i, 1); else _pdSym.push(n);
+  pdRenderChips();
+}
+function pdSetMood(n){ _pdMood = (_pdMood === n ? "" : n); pdRenderChips(); }
+function savePdModal(){
+  const start = document.getElementById("pdStart").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(start || "")) return showToast("请选择开始日期", 2);
+  let end = document.getElementById("pdEnd").value || "";
+  if(end && !/^\d{4}-\d{2}-\d{2}$/.test(end)) end = "";
+  if(end && end < start) end = start;
+  const note = (document.getElementById("pdNote").value || "").trim();
+  const logs = loadPeriod();
+  if(_pdEditId){
+    const i = logs.findIndex(x => x.id === _pdEditId);
+    if(i >= 0) logs[i] = Object.assign({}, logs[i], { start: start, end: end, flow: _pdFlow, symptoms: _pdSym.slice(), mood: _pdMood, note: note });
+  }else{
+    logs.push({ id: uid(), start: start, end: end, flow: _pdFlow, symptoms: _pdSym.slice(), mood: _pdMood, note: note });
+  }
+  savePeriod(logs);
+  closePdModal();
+  const d = parseYmd(start);
+  if(d){ calY = d.getFullYear(); calM = d.getMonth(); }
+  calSel = start;
+  renderCalendar();
+  showToast("已保存经期记录", 2);
+}
+
+/* ---------- 搜索接入：事项 / 生理期（以后新增模块同样在这里注册） ---------- */
+registerGlobalSearchSource({ group: "时光", icon: "📅", collect: (q, hit) => {
+  const rows = [];
+  loadEvents().forEach(e => {
+    const an = acctById(e.account).name;
+    if(hit(e.title) || hit(e.note) || hit(e.date) || hit(e.end) || hit(an)){
+      rows.push({
+        icon: "📅", title: e.title || "(事项)",
+        sub: e.date + (e.end && e.end !== e.date ? "→" + e.end : "") + " · " + an,
+        full: (e.title || "") + "\n日期：" + e.date + (e.end && e.end !== e.date ? "→" + e.end : "")
+          + (e.time ? "\n时间：" + e.time : "") + "\n账户：" + an + (e.note ? "\n备注：" + e.note : ""),
+        kind: "cal", key: e.date + "|" + e.id
+      });
+    }
+  });
+  return rows;
+} });
+registerGlobalSearchSource({ group: "生理期", icon: "🌸", collect: (q, hit) => {
+  const rows = [];
+  loadPeriod().forEach(l => {
+    const txt = [l.start, l.end, l.note, l.mood, (l.symptoms || []).join(" "), l.flow ? PD_FLOWS[Math.min(3, Math.max(0, l.flow - 1))] : ""].join(" ");
+    if(hit(txt)){
+      rows.push({
+        icon: "🌸", title: "经期 " + fmtMd(l.start) + (l.end ? " - " + fmtMd(l.end) : " · 进行中"),
+        sub: (l.flow ? "流量：" + PD_FLOWS[Math.min(3, Math.max(0, l.flow - 1))] + " · " : "") + ((l.symptoms || []).join("、") || ""),
+        full: "开始：" + l.start + (l.end ? "\n结束：" + l.end : "\n（未记录结束）")
+          + (l.flow ? "\n流量：" + PD_FLOWS[Math.min(3, Math.max(0, l.flow - 1))] : "")
+          + ((l.symptoms || []).length ? "\n症状：" + l.symptoms.join("、") : "")
+          + (l.mood ? "\n心情：" + l.mood : "") + (l.note ? "\n备注：" + l.note : ""),
+        kind: "pd", key: l.id
+      });
+    }
+  });
+  return rows;
+} });
+
+/* 首次进入：准备好默认账户与状态 */
+function seedCalendar(){
+  loadAccounts();
+  loadAcctSel();
+  calInitState();
+  updateAcctPill();
+  renderCalendar();
+}
+
 function init(){
   document.getElementById("pageTitle").textContent = getPageTitle();
   // 状态机：模式持久化在 localStorage（jlt_mode），每次打开网址自动恢复上次的模式
@@ -8659,6 +9677,8 @@ function init(){
   renderAnniChips();
   seedAnniversaries();
   renderAnniChips();
+  seedCalendar();
+  updateAcctPill();
   seedFun();
   renderFun();
   bindFunPointer();
