@@ -822,7 +822,7 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-cell.pd-ovu .cal-num{color:#ff9a2e;}
 .cal-cell.pd-fert .cal-num{color:#ff9a2e;}
 .cal-cell.pd-safe .cal-num{color:#8b6bd9;}
-.cal-cell.pd-ovu::after{content:"★";position:absolute;left:50%;transform:translateX(-50%);bottom:1px;font-size:8px;line-height:1;color:#ff9a2e;}
+.cal-cell.pd-ovu::after{content:"★";position:absolute;left:calc(50% + 9px);top:4px;font-size:8px;line-height:1;color:#ff9a2e;}
 .cal-marks{display:flex;align-items:center;justify-content:center;gap:2px;height:15px;width:100%;min-width:0;overflow:hidden;}
 .cal-mk{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;overflow:hidden;flex:none;background:#f2f5fa;color:#fff;letter-spacing:0;}
 .cal-mk img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
@@ -1402,7 +1402,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
             <span class="acct-caret">▾</span>
           </div>
           <button type="button" class="cal-today-btn" onclick="calBackToday()">今天</button>
-          <button type="button" class="cal-today-btn cal-up-btn ju-edit" onclick="calUpload()" title="直接上传到云端">上传</button>
+          <button type="button" class="cal-today-btn cal-up-btn" onclick="calUpload()" title="直接上传到云端">上传</button>
         </div>
         <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span><span class="sun">日</span></div>
         <div class="cal-grid" id="calGrid"></div>
@@ -8137,6 +8137,8 @@ function renderFun(){
   }
 }
 function isFunEditMode(){ return viewMode === "full" && isAuthGranted(); }
+/* 访客模式也能「记录」：事项、生理期点选；账户管理 / 经期管理仍只限编辑模式 */
+function canEditData(){ return isAuthGranted(); }
 
 /* ---------- 收藏页（iTab 风格：时钟 + 搜索 + 图标网格） ---------- */
 const FAV_KEY = "jlt_fav";
@@ -9978,7 +9980,7 @@ let _userTouched = false;
 let _swReloading = false;
 function registerSW(){
   if(!("serviceWorker" in navigator)) return;
-  navigator.serviceWorker.register("sw.js?v=6").then(reg => {
+  navigator.serviceWorker.register("sw.js?v=7").then(reg => {
     try{ reg.update(); }catch(e){}   // 立刻拉新 sw，别让旧缓存挡着
   }).catch(() => {});
   // 后台发现线上有新版本：还没操作就自动刷新一次，已经动过就提示一下，不打扰
@@ -10787,7 +10789,7 @@ function calOpenItem(kind, id){
 let evEditId = null;
 let _evRep = null;   // 当前编辑中的重复规则
 function openEventModal(id){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const normal = eventAccounts();
   if(!normal.length) return showToast("先添加一个账户", 2);
   evEditId = id || null;
@@ -11429,7 +11431,7 @@ function renderPeriodPanel(){
     + '<div class="pd-q pd-q-mood">'
     + '<input class="pd-mood-input" id="pdMoodInput" maxlength="40" placeholder="写一句今天的心情…" value="' + escapeHtml(day.mood || "") + '" onchange="pdSetMoodText(this.value)"></div>'
     + "</div>"
-    + '<div class="pd-actions"><button onclick="openPdManage()">经期管理</button><button onclick="openPdStats()">统计</button></div>';
+    + '<div class="pd-actions">' + (isFunEditMode() ? '<button onclick="openPdManage()">经期管理</button>' : "") + '<button onclick="openPdStats()">统计</button></div>';
   // 历史记录
   html += '<div class="pd-hist"><div class="pd-hist-t"><span>最近记录</span><b onclick="openPdSegList()">全部 ›</b></div>';
   const segs = pdRecentSegs(3);
@@ -11460,7 +11462,7 @@ function pdDaySyms(ds){
   return Array.isArray(d.symptoms) ? d.symptoms : [];
 }
 function openPdSym(){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   _pdSymEdit = false;
   renderPdSymChips();
   document.getElementById("pdSymModal").style.display = "flex";
@@ -11481,7 +11483,7 @@ function renderPdSymChips(){
   }).join("");
 }
 function pdSymToggle(n){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const ds = calSel, cur = pdDaySyms(ds).slice();
   const i = cur.indexOf(n);
   if(i >= 0) cur.splice(i, 1); else cur.push(n);
@@ -11639,7 +11641,7 @@ function pdRecentDays(limit){
 }
 function pdGoDay(ds){ calSel = ds; renderCalendar(); }
 function pdClearDay(ds){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   if(!confirm("清空 " + fmtMd(ds) + " 这天的记录？")) return;
   const o = loadPdDays();
   delete o[ds];
@@ -11647,19 +11649,19 @@ function pdClearDay(ds){
   renderPeriodPanel();
 }
 function pdSetFlowDay(n){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const cur = pdDayGet(calSel).flow || 0;
   pdDaySet(calSel, { flow: cur === n ? 0 : n });
   renderPeriodPanel();
 }
 function pdSetPainDay(n){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const cur = pdDayGet(calSel).pain || 0;
   pdDaySet(calSel, { pain: cur === n ? 0 : n });
   renderPeriodPanel();
 }
 function pdSetStart(ds, yes){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const st = periodStats();
   if(!yes){
     const l = st.logs.find(x => x.start === ds);
@@ -11682,7 +11684,7 @@ function pdSetStart(ds, yes){
   showToast("已记录 " + fmtMd(ds) + " 开始", 2);
 }
 function pdSetEnd(ds, yes){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const logs = loadPeriod().slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
   const candidates = logs.filter(l => !l.end && l.start <= ds);
   const last = candidates[candidates.length - 1];
@@ -11700,7 +11702,7 @@ function pdSetEnd(ds, yes){
 }
 /* 一天只放一行：还没开始 → 「姨妈来了」；已经在经期里 → 同一行变成「姨妈走了」 */
 function pdArriveYes(ds){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const st = periodStats();
   const d = parseYmd(ds);
   const cov = st.logs.find(l => {
@@ -11712,7 +11714,7 @@ function pdArriveYes(ds){
   return pdSetStart(ds, 1);
 }
 function pdArriveNo(ds){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const st = periodStats();
   const d = parseYmd(ds);
   const cov = st.logs.find(l => {
@@ -11725,17 +11727,17 @@ function pdArriveNo(ds){
   return showToast("这天没有经期记录可取消", 2);
 }
 function pdToggleLove(v){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   pdDaySet(calSel, { love: v ? 1 : 0 });
   renderPeriodPanel();
 }
 function pdSetMoodText(v){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   pdDaySet(calSel, { mood: String(v || "").trim() });
   showToast("心情已记下", 1.6);
 }
 function pdInputTemp(){
-  if(!isFunEditMode()) return openCacheConfirm();
+  if(!canEditData()) return openCacheConfirm();
   const cur = pdDayGet(calSel).temp || "";
   const v = prompt("记录 " + fmtMd(calSel) + " 的基础体温（℃）", cur);
   if(v === null) return;
