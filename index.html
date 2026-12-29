@@ -874,7 +874,7 @@ body.dark .st-sum b.g{color:#5fd39b;}
 .ev-cost-row input{flex:1;min-width:0;border:0;background:#f6f8fb;border-radius:9px;height:32px;padding:0 10px;font-size:12.5px;color:#2c3444;outline:none;}
 .ev-cost-row input.ev-cost-name{flex:1.15;}
 .ev-cost-row input.ev-cost-num{flex:.85;text-align:right;}
-.ev-cost-del{width:26px;height:26px;flex:none;border-radius:8px;background:#fff1f4;color:#ff5a72;border:0;font-size:12px;line-height:1;}
+.ev-cost-del{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border-radius:8px;background:#fff1f4;color:#ff5a72;border:0;font-size:12px;line-height:1;}
 .ev-cost-sum{color:#ff5a72;}
 .cal-cost-total{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 0;padding:7px 10px;border-radius:12px;background:#fff5f8;font-size:12px;color:#ff5a72;}
 .cal-cost-total b{font-size:13px;}
@@ -884,7 +884,7 @@ body.dark .st-sum b.g{color:#5fd39b;}
 .ev-inc-del{background:#eefaf3;color:#22a06b;}
 body.dark .cr-inc{color:#5fd39b;}
 body.dark .ev-inc-del{background:#16281f;color:#5fd39b;}
-.ev-loc-inp{flex:1;min-width:0;border:0;background:transparent;font-size:13px;text-align:right;color:#2c3444;outline:none;padding:0;}
+.ev-loc-inp{flex:1;min-width:0;height:32px;line-height:32px;border:0;background:transparent;font-size:13.5px;text-align:right;color:#2c3444;outline:none;padding:0 2px 0 0;}
 .ev-loc-his{display:flex;flex-wrap:nowrap;gap:5px;padding:0 0 2px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;}
 .ev-loc-his::-webkit-scrollbar{display:none;height:0;}
 .ev-loc-his:empty{display:none;}
@@ -1311,46 +1311,44 @@ body.dark .acct-li .ablock{background:#3a2a30;border-color:#5b3a46;color:#ff9fbb
 .fun-chip.fun-fav:hover{background:#e3edff;border-color:#a9c8ff;}
 
 
-/* ===== 移步：清单（参考 Gooh 旅记 的行李清单：类型 + 日期列 + 勾选） ===== */
+/* ===== 移步：清单（Excel 式：分区 × 同行成员） ===== */
 .lst-page{position:fixed;inset:0;z-index:8800;background:linear-gradient(180deg,#fff7fa,#fdfdff 42%,#fff);display:none;overflow:hidden;}
 .lst-page.open{display:block;}
-.lst-inner{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;box-sizing:border-box;}
-.lst-top{display:flex;align-items:center;gap:8px;flex:none;padding:2px 0 8px;}
-.lst-back,.lst-ico{width:34px;height:34px;border:0;border-radius:12px;background:#fff;color:#5b6678;font-size:17px;line-height:1;box-shadow:0 2px 8px rgba(180,160,175,.14);flex:none;}
+.lst-inner{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 6px;box-sizing:border-box;}
+.lst-top{display:flex;align-items:center;gap:8px;flex:none;padding:2px 12px 8px;}
+.lst-back,.lst-ico{width:34px;height:34px;border:0;border-radius:12px;background:#fff;color:#5b6678;font-size:17px;line-height:1;box-shadow:0 2px 8px rgba(180,160,175,.14);flex:none;display:flex;align-items:center;justify-content:center;padding:0;}
 .lst-title{flex:1;text-align:center;font-size:16px;font-weight:700;color:#2c3444;letter-spacing:1px;}
-.lst-search{flex:none;padding:0 2px 8px;display:none;}
+.lst-search{flex:none;padding:0 12px 8px;display:none;}
 .lst-search input{width:100%;box-sizing:border-box;height:34px;border:0;border-radius:12px;background:#f4f6fb;padding:0 12px;font-size:13px;color:#2c3444;outline:none;}
-.lst-body{flex:1;min-height:0;display:flex;gap:9px;}
-.lst-types{width:74px;flex:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:7px;padding-bottom:12px;}
-.lst-types::-webkit-scrollbar{display:none;}
-.lst-type{flex:none;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(180,160,175,.12);padding:9px 4px;text-align:center;font-size:12.5px;color:#5b6678;line-height:1.25;word-break:break-all;position:relative;}
-.lst-type.on{color:#fff;background:linear-gradient(135deg,#ff9ab5,#ff7aa2);box-shadow:0 6px 16px rgba(255,122,162,.32);}
-.lst-type .lst-tn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.lst-type .lst-tc{display:block;font-size:9.5px;opacity:.72;margin-top:2px;}
-.lst-cols{flex:1;min-width:0;display:flex;align-items:flex-start;gap:9px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:10px;scrollbar-width:none;}
-.lst-cols::-webkit-scrollbar{display:none;}
-.lst-col{flex:0 0 calc(50% - 5px);max-width:calc(50% - 5px);scroll-snap-align:start;border-radius:18px;background:#f2f4f8;box-shadow:inset 0 0 0 1px #eaedf3;padding:10px 10px 8px;display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden;opacity:.92;}
-.lst-col.done{background:#fff;box-shadow:0 8px 22px rgba(255,150,180,.18),inset 0 0 0 1.5px #ffd7e2;opacity:1;}
-.lst-col-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;}
-.lst-col-hd b{font-size:13px;color:#3b4657;letter-spacing:.2px;}
-.lst-col.done .lst-col-hd b{color:#ff5a72;}
-.lst-cal{font-size:10px;color:#8f9cb0;background:rgba(255,255,255,.9);border-radius:9px;padding:3px 7px;flex:none;}
-.lst-col.done .lst-cal{background:#fff3f6;color:#ff7d9c;}
-.lst-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:#7d8899;margin-top:5px;flex:none;}
-.lst-meta i{font-style:normal;color:#aab4c2;flex:none;}
-.lst-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.lst-rows{flex:0 1 auto;min-height:0;max-height:56vh;overflow-y:auto;margin-top:7px;display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain;}
-.lst-row{display:flex;align-items:flex-start;gap:6px;background:rgba(255,255,255,.78);border-radius:11px;padding:6px 8px;font-size:11.5px;color:#4a5568;line-height:1.35;}
-.lst-col.done .lst-row{background:#f8fafd;}
-.lst-row .rk{flex:none;color:#a7b1c0;font-size:10px;padding-top:1px;}
-.lst-row .rv{flex:1;min-width:0;word-break:break-all;}
-.lst-row.on{background:#eefaf3;color:#1f8a5c;}
-.lst-row.on .rv{text-decoration:line-through;opacity:.75;}
-.lst-row .rd{width:14px;height:14px;flex:none;border-radius:5px;border:1.5px solid #d5dce6;margin-left:2px;margin-top:1px;}
-.lst-row.on .rd{background:#38c98b;border-color:#38c98b;position:relative;}
-.lst-row.on .rd::after{content:"✓";position:absolute;inset:0;color:#fff;font-size:10px;line-height:12px;text-align:center;}
-.lst-col-ft{flex:none;display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:10.5px;color:#a7b1c0;}
-.lst-empty{flex:1;display:flex;align-items:center;justify-content:center;color:#b6c0cf;font-size:12px;text-align:center;padding:20px;}
+.lst-deck{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;}
+.lst-deck::-webkit-scrollbar{display:none;}
+.lst-card{flex:0 0 100%;max-width:100%;scroll-snap-align:start;overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 20px;box-sizing:border-box;}
+.lst-cap{display:flex;align-items:center;gap:7px;padding:4px 2px 8px;}
+.lst-cap b{font-size:12.5px;color:#a6889a;font-weight:600;}
+.lst-cap .pl{flex:1;min-width:0;font-size:11.5px;color:#a6b1c1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lst-cap .lst-flag{flex:none;font-size:10px;color:#38a97a;background:#eaf8f1;border-radius:8px;padding:2px 6px;}
+.lst-cap .lst-more{flex:none;font-size:15px;color:#b8c2d0;padding:0 2px;line-height:1;}
+.lst-sec{background:#fff;border:1px solid #eef1f6;border-radius:16px;margin-bottom:10px;overflow:hidden;box-shadow:0 3px 12px rgba(180,160,175,.07);}
+.lst-sec-hd{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#fbfcff;cursor:pointer;}
+.lst-sec .lst-tbl{border-top:1px solid #f1f4f9;}
+.lst-sec-hd .nm{font-size:12.5px;color:#5b6678;font-weight:600;}
+.lst-dots{display:flex;gap:3px;align-items:center;}
+.lst-dots i{width:6px;height:6px;border-radius:50%;display:block;}
+.lst-sec-hd .ar{margin-left:auto;color:#b8c2d0;font-size:12px;transition:transform .18s;}
+.lst-hd{display:flex;align-items:stretch;background:#f9fbfe;border-bottom:1px solid #f0f3f8;}
+.lst-hd .nm{flex:0 0 33%;display:flex;align-items:center;padding:6px 10px;font-size:10.5px;color:#a6b1c1;}
+.lst-hd .mh{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;min-width:0;cursor:pointer;}
+.lst-hd .mh .av{font-size:14px;line-height:1;}
+.lst-hd .mh span{max-width:100%;font-size:10.5px;color:#5b6678;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lst-tr{display:flex;align-items:stretch;border-bottom:1px solid #f4f6fa;min-height:40px;}
+.lst-tr:last-child{border-bottom:none;}
+.lst-tr .nm{flex:0 0 33%;display:flex;align-items:center;padding:8px 10px;font-size:12px;color:#3b4657;line-height:1.3;min-width:0;word-break:break-word;}
+.lst-tr.done .nm{color:#38a97a;text-decoration:line-through;}
+.lst-cell{flex:1;margin:5px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.3;min-height:28px;padding:3px 5px;text-align:center;word-break:break-all;background:#f7f9fc;color:#5b6678;}
+.lst-cell.p{background:#fdf1f6;color:#b9537b;}
+.lst-cell.b{background:#eef6fc;color:#3a6f96;}
+.lst-cell.empty{color:#cfd7e2;}
+.lst-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#b6c0cf;font-size:12.5px;text-align:center;padding:70px 20px;}
 .lst-sheet-mask{position:fixed;inset:0;background:rgba(28,32,40,.30);z-index:8810;display:none;}
 .lst-sheet-mask.open{display:block;}
 .lst-sheet{position:fixed;left:0;right:0;bottom:0;z-index:8820;background:#fff;border-radius:22px 22px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateY(110%);transition:transform .22s ease;max-height:82vh;overflow-y:auto;}
@@ -1364,28 +1362,29 @@ body.dark .acct-li .ablock{background:#3a2a30;border-color:#5b3a46;color:#ff9fbb
 .lst-sheet-btn.pri{background:linear-gradient(135deg,#ff9ab5,#ff7aa2);color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(255,122,162,.28);}
 .lst-sheet-btn.danger{background:#fff1f4;color:#ff5a72;}
 .lst-sheet-tip{font-size:11px;color:#aab4c2;text-align:center;margin:6px 0 0;}
-.st-place.g b{color:#22a06b;}
-body.dark .st-place.g b{color:#5fd39b;}
-.lst-rows-edit{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow-y:auto;}
-.lst-rows-edit .r{display:flex;align-items:center;gap:6px;}
-.lst-rows-edit input{flex:1;min-width:0;height:34px;border:0;border-radius:10px;background:#f4f6fb;padding:0 10px;font-size:13px;color:#2c3444;outline:none;}
-.lst-rows-edit .b{width:30px;height:30px;flex:none;border:0;border-radius:9px;background:#f4f6fb;color:#8f9cb0;font-size:12px;}
+.lst-pal{display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px;}
+.lst-pal i{width:24px;height:24px;border-radius:50%;display:block;box-shadow:0 0 0 2px #fff inset;}
 body.dark .lst-page{background:linear-gradient(180deg,#1b1f27,#171b22 42%,#151920);}
-body.dark .lst-type{background:#232936;color:#aeb8c8;box-shadow:none;}
-body.dark .lst-type.on{background:linear-gradient(135deg,#4a2b38,#3a2530);color:#ffd0dc;box-shadow:none;}
-body.dark .lst-col{background:#1f242e;box-shadow:inset 0 0 0 1px #2b323d;}
-body.dark .lst-col.done{background:#232935;box-shadow:inset 0 0 0 1.5px #4a3340;}
-body.dark .lst-col-hd b{color:#dfe4ec;}
-body.dark .lst-row{background:#232935;color:#c3ccd9;}
-body.dark .lst-row.on{background:#1d2f27;color:#5fd39b;}
-body.dark .lst-sheet{background:#1d222b;}
-body.dark .lst-sheet h4{color:#e6eaf1;}
-body.dark .lst-sheet-row{color:#c3ccd9;border-color:#2a303b;}
-body.dark .lst-sheet-row input,body.dark .lst-sheet-row select,body.dark .lst-rows-edit input{background:#28303c;color:#e6eaf1;}
-body.dark .lst-sheet-btn{background:#28303c;color:#c3ccd9;}
 body.dark .lst-back,body.dark .lst-ico{background:#28303c;color:#c3ccd9;box-shadow:none;}
 body.dark .lst-title{color:#e6eaf1;}
 body.dark .lst-search input{background:#28303c;color:#e6eaf1;}
+body.dark .lst-sec{background:#1f242e;border-color:#2b323d;box-shadow:none;}
+body.dark .lst-sec-hd{background:#232935;}
+body.dark .lst-sec-hd .nm{color:#aeb8c8;}
+body.dark .lst-hd{background:#232935;border-color:#2b323d;}
+body.dark .lst-hd .mh span{color:#c3ccd9;}
+body.dark .lst-tr{border-color:#262c37;}
+body.dark .lst-tr .nm{color:#dfe4ec;}
+body.dark .lst-cell{background:#262c37;color:#c3ccd9;}
+body.dark .lst-cell.p{background:#31232b;color:#e9a8c2;}
+body.dark .lst-cell.b{background:#1e2b36;color:#8fc2e0;}
+body.dark .lst-sheet{background:#1d222b;}
+body.dark .lst-sheet h4{color:#e6eaf1;}
+body.dark .lst-sheet-row{color:#c3ccd9;border-color:#2a303b;}
+body.dark .lst-sheet-row input[type=text],body.dark .lst-sheet-row input[type=date],body.dark .lst-sheet-row select{background:#28303c;color:#e6eaf1;}
+body.dark .lst-sheet-btn{background:#28303c;color:#c3ccd9;}
+.sp-place.g b,.st-place.g b{color:#22a06b;}
+body.dark .st-place.g b{color:#5fd39b;}
 
 /* ===== 收藏页（iTab 风格） ===== */
 .fav-page{position:fixed;inset:0;z-index:4300;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -1707,21 +1706,19 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
 
 
 <!-- 清单（移步） -->
+<!-- 清单（移步）：Excel 式分区 × 同行成员 -->
 <div class="lst-page" id="lstPage">
   <div class="lst-inner">
     <div class="lst-top">
       <button class="lst-back" onclick="closeLstPage()" aria-label="返回">‹</button>
       <div class="lst-title">清单</div>
-      <button class="lst-ico" id="lstSearchBtn" onclick="lstToggleSearch()" aria-label="搜索">🔍</button>
+      <button class="lst-ico" onclick="lstToggleSearch()" aria-label="搜索">🔍</button>
       <button class="lst-ico" onclick="lstNew()" aria-label="新建">＋</button>
     </div>
     <div class="lst-search" id="lstSearchWrap">
-      <input id="lstSearchInp" placeholder="搜索地点 / 账户 / 内容" oninput="lstRender()" autocomplete="off">
+      <input id="lstSearchInp" placeholder="搜索物品 / 地点 / 成员" oninput="lstRender()" autocomplete="off">
     </div>
-    <div class="lst-body">
-      <div class="lst-types" id="lstTypes"></div>
-      <div class="lst-cols" id="lstCols"></div>
-    </div>
+    <div class="lst-deck" id="lstDeck"></div>
   </div>
 </div>
 <div class="lst-sheet-mask" id="lstMask" onclick="lstCloseSheet()"></div>
@@ -1891,8 +1888,8 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     </div>
     </div>
     <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:12px;">
-      <button class="btn-pri" onclick="saveEventModal()" style="padding:8px 14px;font-size:13px;white-space:nowrap;">保存</button>
-      <button class="success" id="evCloudBtn" onclick="if(saveEventModal(false)!==false) wdUpload('事项', true);" style="padding:8px 14px;font-size:13px;white-space:nowrap;">上传</button>
+      <button class="btn-pri" onclick="saveEventModal()" style="min-width:74px;height:36px;padding:0 16px;border-radius:20px;font-size:13px;white-space:nowrap;">保存</button>
+      <button class="success" id="evCloudBtn" onclick="if(saveEventModal(false)!==false) wdUpload('事项', true);" style="min-width:74px;height:36px;padding:0 16px;border-radius:20px;font-size:13px;white-space:nowrap;">上传</button>
       <button class="btn-danger" id="evDelBtn" onclick="delEvent()" style="display:none;padding:8px 14px;font-size:13px;white-space:nowrap;">删除</button>
       <button class="btn-sec" onclick="closeEventModal()" style="padding:8px 14px;font-size:13px;white-space:nowrap;">关闭</button>
     </div>
@@ -8536,514 +8533,567 @@ function seedFun(){
 }
 /* 编辑态：长按激活。点击跳转；编辑态下 ×删除/点文字编辑/＋新增/拖动排序。🎲随机固定最前，不可删改排序 */
 let funEditActive = false, funRandomTimer = null;
-/* ===== 移步：清单（类型 + 日期列 + 行勾选，参考 Gooh 旅记 行李清单） ===== */
+/* ===== 移步：清单（Excel 式：分区 × 同行成员） ===== */
 const LST_KEY = "jlt_lists";
-let _lstTypeId = "", _lstLpAt = 0;
+let _lstLpAt = 0, _lstAsk = null, _lstIdx = 0;
 
-function lstDefaultTypes(){
-  return [
-    { id: "lt_travel", name: "出行", color: "#6fa8ff", rows: [{ id: uid(), name: "物品" }, { id: uid(), name: "备注" }] },
-    { id: "lt_buy", name: "采购", color: "#ff8fb1", rows: [{ id: uid(), name: "物品" }, { id: uid(), name: "数量" }] },
-    { id: "lt_home", name: "家务", color: "#8b6bd9", rows: [{ id: uid(), name: "事项" }] }
+function lstTplSections(){
+  const g = [
+    { n: "证照类", it: ["身份证", "学生证", "驾驶证", "少量现金", "银行卡"] },
+    { n: "洗漱用品", it: ["牙刷 / 牙膏", "洗发水 / 护发素", "沐浴露 / 身体乳", "一次性马桶垫", "一次性毛巾浴巾", "洗脸巾", "折叠衣架", "四件套"] },
+    { n: "化妆护肤", it: ["卸妆产品", "爽肤水", "乳液 / 精华", "面霜 / 眼霜", "面膜", "洗面奶"] },
+    { n: "其他", it: ["卫生巾", "雨伞", "感冒药", "创口贴"] }
   ];
+  return g.map(function(x){
+    return { id: uid(), name: x.n, collapsed: 0, items: x.it.map(function(n){ return { id: uid(), name: n, cells: {}, hidden: 0, done: 0 }; }) };
+  });
+}
+function lstDefaultMembers(){
+  let accts = [];
+  try { accts = (typeof loadAccounts === "function" ? loadAccounts() : []).filter(function(a){ return a.type !== "func"; }); } catch(e) { accts = []; }
+  if(accts.length){
+    return accts.slice(0, 2).map(function(a){ return { id: uid(), name: a.name, color: a.color || "#ff9ab5", avatar: a.avatar || "🙂" }; });
+  }
+  return [{ id: uid(), name: "我", color: "#ff9ab5", avatar: "🐰" }, { id: uid(), name: "你", color: "#8fc6ff", avatar: "🐻" }];
+}
+function migrateLst(old){
+  const members = [], idx = {}, lists = [];
+  const types = Array.isArray(old.types) ? old.types : [];
+  (Array.isArray(old.lists) ? old.lists : []).forEach(function(l){
+    const nm = l.account || "我";
+    if(idx[nm] === undefined){ idx[nm] = uid(); members.push({ id: idx[nm], name: nm, color: "#ff9ab5", avatar: "🙂" }); }
+    const mid = idx[nm];
+    const t = types.find(function(x){ return x.id === l.typeId; }) || { name: "清单", rows: [] };
+    const items = (t.rows || []).map(function(r){
+      const c = (l.rows || {})[r.id] || {};
+      const cells = {};
+      if(c.text) cells[mid] = { v: c.text };
+      return { id: uid(), name: r.name, cells: cells, hidden: c.hidden ? 1 : 0, done: 0 };
+    });
+    lists.push({ id: l.id || uid(), ts: l.ts || Date.now(), date: l.date || todayYmd(), place: l.place || "",
+      title: t.name || "清单", done: l.done ? 1 : 0,
+      sections: [{ id: uid(), name: t.name || "清单", collapsed: 0, items: items }] });
+  });
+  return { v: 2, members: members.length ? members : lstDefaultMembers(), lists: lists };
 }
 function loadLstState(){
   let st = null;
   try { st = JSON.parse(localStorage.getItem(LST_KEY)); } catch(e) { st = null; }
   if(!st || typeof st !== "object") st = {};
-  if(!Array.isArray(st.types) || !st.types.length) st.types = lstDefaultTypes();
+  if(st.v !== 2) st = migrateLst(st);
+  if(!Array.isArray(st.members) || !st.members.length) st.members = lstDefaultMembers();
   if(!Array.isArray(st.lists)) st.lists = [];
-  st.types.forEach(function(t){
-    if(!t.id) t.id = uid();
-    if(!t.name) t.name = "未命名";
-    if(!Array.isArray(t.rows) || !t.rows.length) t.rows = [{ id: uid(), name: "物品" }];
-  });
-  st.lists.forEach(function(l){
-    if(!l.id) l.id = uid();
-    if(!l.rows || typeof l.rows !== "object") l.rows = {};
-    if(!l.date) l.date = todayYmd();
-  });
   return st;
 }
 function saveLstState(st){
   try { localStorage.setItem(LST_KEY, JSON.stringify(st)); } catch(e) {}
-  if(typeof markDirty === "function") { try { markDirty(); } catch(e) {} }
+  try { if(typeof markDirty === "function") markDirty("lists"); } catch(e) {}
 }
-function lstType(id){
-  const st = loadLstState();
-  return st.types.find(function(t){ return t.id === id; }) || st.types[0];
-}
-function lstCurType(){
-  const st = loadLstState();
-  if(!_lstTypeId || !st.types.some(function(t){ return t.id === _lstTypeId; })) _lstTypeId = st.types[0].id;
-  return _lstTypeId;
-}
+function lstFindList(st, id){ return (st.lists || []).find(function(l){ return l.id === id; }); }
+function lstFmtDate(ds){ return String(ds || "").replace(/-/g, "."); }
+
 function openLstPage(){
-  document.getElementById("lstPage").classList.add("open");
-  lstCurType();
+  const p = document.getElementById("lstPage");
+  if(!p) return;
+  p.classList.add("open");
+  lstBindDeck();
   lstRender();
 }
 function closeLstPage(){
   lstCloseSheet();
-  document.getElementById("lstPage").classList.remove("open");
+  const p = document.getElementById("lstPage");
+  if(p) p.classList.remove("open");
 }
 function lstToggleSearch(){
   const w = document.getElementById("lstSearchWrap");
+  if(!w) return;
   const open = w.style.display !== "block";
   w.style.display = open ? "block" : "none";
-  if(open){ const i = document.getElementById("lstSearchInp"); i.value = ""; setTimeout(function(){ try{ i.focus(); }catch(e){} }, 120); }
+  if(open){
+    const i = document.getElementById("lstSearchInp");
+    i.value = "";
+    setTimeout(function(){ try { i.focus(); } catch(e) {} }, 120);
+  }
   lstRender();
 }
-function lstFmtDate(ds){ return String(ds || "").replace(/-/g, "."); }
-function lstRowName(t, rid){
-  const r = (t.rows || []).find(function(x){ return x.id === rid; });
-  return r ? r.name : "";
+function lstDots(st){
+  return '<span class="lst-dots">' + st.members.map(function(m){
+    return '<i style="background:' + (m.color || "#ddd") + '"></i>';
+  }).join("") + "</span>";
 }
-function lstRowText(l, rid){
-  const c = (l.rows || {})[rid];
-  return c && c.text ? c.text : "";
-}
-function lstDoneCount(l, t){
-  let n = 0, all = 0;
-  (t.rows || []).forEach(function(r){
-    const c = (l.rows || {})[r.id];
-    if(c && c.hidden) return;
-    all++;
-    if(c && c.done) n++;
+function lstTextual(l){
+  const arr = [l.place || "", l.title || "", l.date || ""];
+  (l.sections || []).forEach(function(sec){
+    arr.push(sec.name || "");
+    (sec.items || []).forEach(function(it){
+      arr.push(it.name || "");
+      Object.keys(it.cells || {}).forEach(function(k){ arr.push((it.cells[k] || {}).v || ""); });
+    });
   });
-  return { n: n, all: all };
+  return arr.join(" ").toLowerCase();
+}
+function lstCardHtml(st, l){
+  const secs = (l.sections || []).map(function(sec){
+    const hd = '<div class="lst-sec-hd" data-sec-hd="' + sec.id + '" data-lid="' + l.id + '">'
+      + '<span class="nm">' + escapeHtml(sec.name) + "</span>" + lstDots(st)
+      + '<span class="ar">' + (sec.collapsed ? "›" : "⌄") + "</span></div>";
+    if(sec.collapsed) return '<div class="lst-sec">' + hd + "</div>";
+    const thead = '<div class="lst-hd"><div class="nm">同行成员</div>' + st.members.map(function(m){
+      return '<div class="mh" data-mem="' + m.id + '"><span class="av">' + escapeHtml(m.avatar || "🙂") + "</span><span>"
+        + escapeHtml(m.name) + "</span></div>";
+    }).join("") + "</div>";
+    const rows = (sec.items || []).filter(function(it){ return !it.hidden; }).map(function(it){
+      const cells = st.members.map(function(m, i){
+        const v = ((it.cells || {})[m.id] || {}).v || "";
+        const cls = "lst-cell " + (i % 2 ? "b" : "p") + (v ? "" : " empty");
+        return '<div class="' + cls + '" data-lid="' + l.id + '" data-iid="' + it.id + '" data-mid="' + m.id + '">'
+          + escapeHtml(v || "＋") + "</div>";
+      }).join("");
+      return '<div class="lst-tr' + (it.done ? " done" : "") + '" data-lid="' + l.id + '" data-iid="' + it.id + '">'
+        + '<div class="nm" data-item-nm="' + it.id + '">' + escapeHtml(it.name) + "</div>" + cells + "</div>";
+    }).join("");
+    return '<div class="lst-sec">' + hd + '<div class="lst-tbl">' + thead + rows + "</div></div>";
+  }).join("");
+  return '<div class="lst-card" data-card="' + l.id + '">'
+    + '<div class="lst-cap"><b data-cap="' + l.id + '">' + lstFmtDate(l.date) + "</b>"
+    + '<span class="pl">' + escapeHtml(l.place || "未填地点") + "</span>"
+    + (l.done ? '<span class="lst-flag">已做过</span>' : "")
+    + '<span class="lst-more" data-more="' + l.id + '">⋯</span></div>'
+    + secs + "</div>";
 }
 function lstRender(){
   const st = loadLstState();
-  const tid = lstCurType();
-  const t = st.types.find(function(x){ return x.id === tid; }) || st.types[0];
-  const typesBox = document.getElementById("lstTypes");
-  const colsBox = document.getElementById("lstCols");
-  if(!typesBox || !colsBox) return;
-  typesBox.innerHTML = st.types.map(function(tt){
-    const cnt = st.lists.filter(function(l){ return l.typeId === tt.id; }).length;
-    return '<div class="lst-type' + (tt.id === tid ? " on" : "") + '" data-type="' + tt.id + '">'
-      + '<span class="lst-tn">' + escapeHtml(tt.name) + "</span>"
-      + '<span class="lst-tc">' + (cnt ? cnt + " 条" : "—") + "</span></div>";
-  }).join("");
-  Array.prototype.forEach.call(typesBox.querySelectorAll(".lst-type"), function(el){
-    const id = el.getAttribute("data-type");
-    el.addEventListener("click", function(){
-      if(Date.now() - _lstLpAt < 700) return;
-      _lstTypeId = id; lstRender();
-    });
-    lstBindLong(el, function(){ _lstLpAt = Date.now(); lstTypeMenu(id); });
-  });
-
-  const q = (document.getElementById("lstSearchInp").value || "").trim().toLowerCase();
-  let lists = st.lists.slice();
-  if(q){
-    lists = lists.filter(function(l){
-      const tt = st.types.find(function(x){ return x.id === l.typeId; }) || { rows: [] };
-      const parts = [l.place || "", l.account || "", l.date || "", (tt.name || "")];
-      (tt.rows || []).forEach(function(r){ parts.push(lstRowText(l, r.id)); });
-      return parts.join(" ").toLowerCase().indexOf(q) >= 0;
-    });
-  }else{
-    lists = lists.filter(function(l){ return l.typeId === tid; });
-  }
-  lists.sort(function(a, b){
+  const deck = document.getElementById("lstDeck");
+  if(!deck) return;
+  const q = ((document.getElementById("lstSearchInp") || {}).value || "").trim().toLowerCase();
+  let lists = st.lists.slice().sort(function(a, b){
     const da = a.date || "", db = b.date || "";
     if(da !== db) return db.localeCompare(da);
     return (b.ts || 0) - (a.ts || 0);
   });
+  if(q) lists = lists.filter(function(l){ return lstTextual(l).indexOf(q) >= 0; });
   if(!lists.length){
-    colsBox.innerHTML = '<div class="lst-empty">' + (q ? "没有匹配的清单" : "还没有清单，点右上角 ＋ 新建") + "</div>";
+    deck.innerHTML = '<div class="lst-card"><div class="lst-empty"><div>' + (q ? "没有匹配的清单" : "还没有清单") + "</div>"
+      + '<button class="lst-sheet-btn pri" style="max-width:180px;" onclick="lstNew()">＋ 新建清单</button></div></div>';
     return;
   }
-  colsBox.innerHTML = lists.map(function(l){
-    const tt = st.types.find(function(x){ return x.id === l.typeId; }) || { rows: [] };
-    const cnt = lstDoneCount(l, tt);
-    const rows = (tt.rows || []).filter(function(r){
-      const c = (l.rows || {})[r.id];
-      return !(c && c.hidden);
-    }).map(function(r){
-      const c = (l.rows || {})[r.id] || {};
-      const txt = c.text || "—";
-      return '<div class="lst-row' + (c.done ? " on" : "") + '" data-lid="' + l.id + '" data-rid="' + r.id + '">'
-        + '<span class="rk">' + escapeHtml(r.name) + "</span>"
-        + '<span class="rv">' + escapeHtml(txt) + "</span>"
-        + '<span class="rd"></span></div>';
-    }).join("");
-    return '<div class="lst-col' + (l.done ? " done" : "") + '" data-lid="' + l.id + '">'
-      + '<div class="lst-col-hd" data-lid="' + l.id + '">'
-      + "<b>" + lstFmtDate(l.date) + "</b>"
-      + '<span class="lst-cal" data-cal="' + l.id + '">＋日历</span></div>'
-      + '<div class="lst-meta"><i>地点</i><span>' + escapeHtml(l.place || "—") + "</span></div>"
-      + '<div class="lst-meta"><i>账户</i><span>' + escapeHtml(l.account || "—") + "</span></div>"
-      + '<div class="lst-rows">' + rows + "</div>"
-      + '<div class="lst-col-ft"><span>' + cnt.n + "/" + cnt.all + "</span>"
-      + '<span data-more="' + l.id + '" style="padding:0 4px;">⋯</span></div>'
-      + "</div>";
-  }).join("");
-
-  // 绑定：点卡片头 → 点亮；点行 → 勾选；长按 → 菜单；＋日历
-  Array.prototype.forEach.call(colsBox.querySelectorAll(".lst-col"), function(col){
-    const lid = col.getAttribute("data-lid");
-    lstBindLong(col.querySelector(".lst-col-hd"), function(){ _lstLpAt = Date.now(); lstColMenu(lid); });
-    col.querySelector(".lst-col-hd").addEventListener("click", function(){
-      if(Date.now() - _lstLpAt < 700) return;
-      lstToggleDone(lid);
-    });
-    const calBtn = col.querySelector(".lst-cal");
-    calBtn.addEventListener("click", function(ev){
-      ev.stopPropagation();
-      if(Date.now() - _lstLpAt < 700) return;
-      lstToCal(lid);
-    });
-    const more = col.querySelector("[data-more]");
-    if(more) more.addEventListener("click", function(ev){ ev.stopPropagation(); lstColMenu(lid); });
-    Array.prototype.forEach.call(col.querySelectorAll(".lst-row"), function(row){
-      const rid = row.getAttribute("data-rid");
-      row.addEventListener("click", function(){
-        if(Date.now() - _lstLpAt < 700) return;
-        lstToggleRow(lid, rid);
-      });
-      lstBindLong(row, function(){ _lstLpAt = Date.now(); lstRowMenu(lid, rid); });
-    });
+  deck.innerHTML = lists.map(function(l){ return lstCardHtml(st, l); }).join("");
+  const idx = Math.min(_lstIdx, lists.length - 1);
+  setTimeout(function(){ deck.scrollLeft = Math.max(0, idx) * deck.clientWidth; }, 0);
+}
+function lstBindDeck(){
+  const deck = document.getElementById("lstDeck");
+  if(!deck || deck.__lstBound) return;
+  deck.__lstBound = true;
+  let timer = null, sx = 0, sy = 0, lpFired = false;
+  const longPress = function(el){
+    if(!el) return;
+    if(el.hasAttribute("data-cell-x")) return;
+  };
+  const start = function(x, y, target){
+    lpFired = false; sx = x; sy = y;
+    const cell = target.closest && target.closest(".lst-cell");
+    const sec = target.closest && target.closest("[data-sec-hd]");
+    const cap = target.closest && target.closest("[data-cap]");
+    const mem = target.closest && target.closest("[data-mem]");
+    const row = target.closest && target.closest(".lst-tr");
+    if(!(cell || sec || cap || mem || row)) return;
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(function(){
+      timer = null; lpFired = true; _lstLpAt = Date.now();
+      try { navigator.vibrate && navigator.vibrate(12); } catch(e) {}
+      if(mem) lstMemberMenu(mem.getAttribute("data-mem"));
+      else if(cell) lstItemMenu(cell.getAttribute("data-lid"), cell.getAttribute("data-iid"));
+      else if(row) lstItemMenu(row.getAttribute("data-lid"), row.getAttribute("data-iid"));
+      else if(sec) lstSecMenu(sec.getAttribute("data-lid"), sec.getAttribute("data-sec-hd"));
+      else if(cap) lstListMenu(cap.getAttribute("data-cap"));
+    }, 520);
+  };
+  const cancel = function(){ if(timer){ clearTimeout(timer); timer = null; } };
+  deck.addEventListener("touchstart", function(e){ const t = e.touches[0]; start(t.clientX, t.clientY, e.target); }, { passive: true });
+  deck.addEventListener("touchmove", function(e){
+    if(!timer) return;
+    const t = e.touches[0];
+    if(Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) cancel();
+  }, { passive: true });
+  deck.addEventListener("touchend", cancel);
+  deck.addEventListener("touchcancel", cancel);
+  deck.addEventListener("mousedown", function(e){ start(e.clientX, e.clientY, e.target); });
+  deck.addEventListener("mouseup", cancel);
+  deck.addEventListener("mouseleave", cancel);
+  deck.addEventListener("scroll", function(){
+    if(deck.clientWidth) _lstIdx = Math.round(deck.scrollLeft / deck.clientWidth);
+  }, { passive: true });
+  deck.addEventListener("click", function(e){
+    if(lpFired || Date.now() - _lstLpAt < 600){ lpFired = false; return; }
+    const t = e.target;
+    const cell = t.closest && t.closest(".lst-cell");
+    if(cell) return lstCellEdit(cell.getAttribute("data-lid"), cell.getAttribute("data-iid"), cell.getAttribute("data-mid"));
+    const more = t.closest && t.closest("[data-more]");
+    if(more) return lstListMenu(more.getAttribute("data-more"));
+    const mem = t.closest && t.closest("[data-mem]");
+    if(mem) return lstMemberMenu(mem.getAttribute("data-mem"));
+    const sec = t.closest && t.closest("[data-sec-hd]");
+    if(sec) return lstSecToggle(sec.getAttribute("data-lid"), sec.getAttribute("data-sec-hd"));
+    const cap = t.closest && t.closest("[data-cap]");
+    if(cap) return lstToggleDone(cap.getAttribute("data-cap"));
+    const nm = t.closest && t.closest("[data-item-nm]");
+    const row = nm && nm.closest(".lst-tr");
+    if(row) return lstToggleItem(row.getAttribute("data-lid"), row.getAttribute("data-iid"));
   });
 }
-/* 通用长按 */
-function lstBindLong(el, fn){
-  if(!el) return;
-  let timer = null;
-  const start = function(){ if(timer) clearTimeout(timer); timer = setTimeout(function(){ timer = null; try { navigator.vibrate && navigator.vibrate(12); } catch(e){} fn(); }, 520); };
-  const cancel = function(){ if(timer){ clearTimeout(timer); timer = null; } };
-  el.addEventListener("touchstart", start, { passive: true });
-  el.addEventListener("touchmove", cancel, { passive: true });
-  el.addEventListener("touchend", cancel);
-  el.addEventListener("touchcancel", cancel);
-  el.addEventListener("mousedown", start);
-  el.addEventListener("mouseup", cancel);
-  el.addEventListener("mouseleave", cancel);
-}
-/* 弹层 */
+/* 底部弹层 */
 function lstSheet(html){
-  const s = document.getElementById("lstSheet"), m = document.getElementById("lstMask");
-  if(!s || !m) return;
-  s.innerHTML = html;
-  s.classList.add("open");
-  m.classList.add("open");
+  const sh = document.getElementById("lstSheet"), m = document.getElementById("lstMask");
+  if(!sh || !m) return;
+  sh.innerHTML = html; sh.classList.add("open"); m.classList.add("open");
 }
 function lstCloseSheet(){
-  const s = document.getElementById("lstSheet"), m = document.getElementById("lstMask");
-  if(s) s.classList.remove("open");
+  const sh = document.getElementById("lstSheet"), m = document.getElementById("lstMask");
+  if(sh) sh.classList.remove("open");
   if(m) m.classList.remove("open");
 }
-function lstFindList(st, id){ return (st.lists || []).find(function(l){ return l.id === id; }); }
-
-/* 点亮 / 勾选 */
+function lstAsk(title, value, cb, lk){
+  _lstAsk = cb;
+  lstSheet("<h4>" + escapeHtml(title) + "</h4>"
+    + '<div class="lst-sheet-row"><span class="lk">' + (lk || "内容") + '</span><input id="lstAskInp" type="text" value="' + escapeHtml(value || "") + '"></div>'
+    + '<button class="lst-sheet-btn pri" onclick="lstAskOk()">确定</button>');
+  setTimeout(function(){ const i = document.getElementById("lstAskInp"); if(i){ try { i.focus(); } catch(e) {} } }, 160);
+}
+function lstAskOk(){
+  const i = document.getElementById("lstAskInp");
+  const v = i ? (i.value || "").trim() : "";
+  const cb = _lstAsk; _lstAsk = null;
+  lstCloseSheet();
+  if(cb) cb(v);
+}
+/* 整张清单：点亮 / 菜单 */
 function lstToggleDone(id){
-  const st = loadLstState();
-  const l = lstFindList(st, id);
-  if(!l) return;
+  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
   l.done = l.done ? 0 : 1;
-  saveLstState(st);
-  lstRender();
-}
-function lstToggleRow(id, rid){
-  const st = loadLstState();
-  const l = lstFindList(st, id);
-  if(!l) return;
-  l.rows = l.rows || {};
-  const c = l.rows[rid] || (l.rows[rid] = { text: "", done: 0, hidden: 0 });
-  c.done = c.done ? 0 : 1;
-  saveLstState(st);
-  lstRender();
-}
-/* 卡片菜单 */
-function lstColMenu(id){
-  const st = loadLstState();
-  const l = lstFindList(st, id);
-  if(!l) return;
-  lstSheet('<h4>' + lstFmtDate(l.date) + " · " + escapeHtml(l.place || "无地点") + "</h4>"
-    + '<button class="lst-sheet-btn pri" onclick="lstCloseSheet();lstEdit(\'' + id + '\')">编辑内容 / 日期 / 地点 / 账户</button>'
-    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstToCal(\'' + id + '\')">加入到拾光日历</button>'
-    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstDuplicate(\'' + id + '\')">复制成今天的新清单</button>'
-    + '<button class="lst-sheet-btn danger" onclick="lstCloseSheet();lstDelete(\'' + id + '\')">删除这条清单</button>'
-    + '<p class="lst-sheet-tip">点日期标题可点亮/取消，点行可勾选，长按行可隐藏、清空或合并</p>');
-}
-/* 行菜单 */
-function lstRowMenu(id, rid){
-  const st = loadLstState();
-  const l = lstFindList(st, id);
-  if(!l) return;
-  const t = st.types.find(function(x){ return x.id === l.typeId; }) || { rows: [] };
-  const idx = (t.rows || []).findIndex(function(r){ return r.id === rid; });
-  const next = idx >= 0 && (t.rows || [])[idx + 1];
-  lstSheet("<h4>「" + escapeHtml(lstRowName(t, rid)) + "」这一行</h4>"
-    + '<button class="lst-sheet-btn pri" onclick="lstCloseSheet();lstRowHide(\'' + id + '\',\'' + rid + '\')">从这条清单隐藏这一行</button>'
-    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstRowClear(\'' + id + '\',\'' + rid + '\')">只清空这一行内容</button>'
-    + (next ? '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstRowMerge(\'' + id + '\',\'' + rid + '\')">与下一行「' + escapeHtml(next.name) + '」合并</button>' : "")
-    + '<button class="lst-sheet-btn danger" onclick="lstCloseSheet();lstRowDel(\'' + id + '\',\'' + rid + '\')">删除这一行（整类模板都去掉）</button>');
-}
-function lstRowHide(id, rid){
-  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
-  l.rows = l.rows || {};
-  const c = l.rows[rid] || (l.rows[rid] = { text: "", done: 0, hidden: 0 });
-  c.hidden = 1;
-  saveLstState(st); lstRender(); showToast("这一行已隐藏", 2);
-}
-function lstRowClear(id, rid){
-  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
-  l.rows = l.rows || {};
-  const c = l.rows[rid] || (l.rows[rid] = { text: "", done: 0, hidden: 0 });
-  c.text = ""; c.done = 0;
-  saveLstState(st); lstRender(); showToast("已清空", 2);
-}
-function lstRowMerge(id, rid){
-  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
-  const t = st.types.find(function(x){ return x.id === l.typeId; }); if(!t) return;
-  const i = t.rows.findIndex(function(r){ return r.id === rid; });
-  if(i < 0 || !t.rows[i + 1]) return;
-  const nid = t.rows[i + 1].id;
-  l.rows = l.rows || {};
-  const a = l.rows[rid] || {}, b = l.rows[nid] || {};
-  l.rows[nid] = { text: [a.text, b.text].filter(Boolean).join(" / "), done: (a.done && b.done) ? 1 : 0, hidden: b.hidden || 0 };
-  l.rows[rid] = { text: "", done: 0, hidden: 1 };
-  saveLstState(st); lstRender(); showToast("已合并到下一行", 2);
-}
-function lstRowDel(id, rid){
-  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
-  const t = st.types.find(function(x){ return x.id === l.typeId; }); if(!t) return;
-  if(!confirm("删除这一行？这一类清单里都不会再有这一行")) return;
-  t.rows = t.rows.filter(function(r){ return r.id !== rid; });
-  st.lists.forEach(function(x){ if(x.rows) delete x.rows[rid]; });
   saveLstState(st); lstRender();
 }
-/* 加入日历 */
+function lstListMenu(id){
+  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
+  lstSheet("<h4>" + lstFmtDate(l.date) + " · " + escapeHtml(l.place || "未填地点") + "</h4>"
+    + '<button class="lst-sheet-btn pri" onclick="lstCloseSheet();lstEditMeta(\'' + id + '\')">编辑日期 / 地点 / 标题</button>'
+    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstMemberAdd()">＋ 添加同行成员</button>'
+    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstSecAdd(\'' + id + '\')">＋ 添加一个分类</button>'
+    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstToCal(\'' + id + '\')">加入到拾光日历</button>'
+    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstDuplicate(\'' + id + '\')">复制成今天的新清单</button>'
+    + '<button class="lst-sheet-btn danger" onclick="lstCloseSheet();lstDelete(\'' + id + '\')">删除这张清单</button>'
+    + '<p class="lst-sheet-tip">点日期点亮表示已做过 · 点格子填内容 · 长按格子或行名管理这一行</p>');
+}
+function lstDuplicate(id){
+  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
+  const cp = JSON.parse(JSON.stringify(l));
+  cp.id = uid(); cp.ts = Date.now(); cp.date = todayYmd(); cp.done = 0;
+  (cp.sections || []).forEach(function(sec){ (sec.items || []).forEach(function(it){ it.done = 0; it.cells = {}; }); });
+  st.lists.push(cp); saveLstState(st); _lstIdx = 0; lstRender();
+  showToast("已复制到今天", 2);
+}
+function lstDelete(id){
+  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
+  if(!confirm("删除这张清单？")) return;
+  st.lists = st.lists.filter(function(x){ return x.id !== id; });
+  saveLstState(st); _lstIdx = 0; lstRender();
+}
 function lstToCal(id){
-  const st = loadLstState();
-  const l = lstFindList(st, id);
-  if(!l) return;
-  const t = st.types.find(function(x){ return x.id === l.typeId; }) || { name: "清单", rows: [] };
-  const list = loadEvents();
-  const accts = loadAccounts();
-  const pick = accts.find(function(a){ return a.name === l.account; });
-  const note = (t.rows || []).map(function(r){
-    const c = (l.rows || {})[r.id];
-    if(!c || c.hidden || !c.text) return "";
-    return "- " + r.name + "：" + c.text;
-  }).filter(Boolean).join("\n");
-  list.push({
-    id: uid(), ts: Date.now(),
-    title: t.name + (l.place ? " · " + l.place : ""),
-    date: l.date, end: "", time: "", etime: "", allDay: 1,
-    note: note, account: pick ? pick.id : (eventAccounts()[0] || {}).id,
-    loc: l.place || "", rep: "none", lunar: 0, costs: [], incomes: []
+  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
+  const accts = (typeof loadAccounts === "function" ? loadAccounts() : []).filter(function(a){ return a.type !== "func"; });
+  const m0 = st.members[0] || {};
+  const pick = accts.find(function(a){ return a.name === m0.name; }) || accts[0];
+  const note = [];
+  (l.sections || []).forEach(function(sec){
+    (sec.items || []).forEach(function(it){
+      if(it.hidden) return;
+      const vals = st.members.map(function(m){ return ((it.cells || {})[m.id] || {}).v || ""; }).filter(Boolean);
+      if(!vals.length) return;
+      note.push("- " + it.name + "：" + vals.join(" / "));
+    });
   });
+  const list = loadEvents();
+  list.push({ id: uid(), ts: Date.now(), title: (l.title || "清单") + (l.place ? " · " + l.place : ""),
+    date: l.date, end: "", time: "", etime: "", allDay: 1, note: note.join("\n"),
+    account: pick ? pick.id : "", loc: l.place || "", rep: "none", lunar: 0, costs: [], incomes: [] });
   saveEvents(list, true);
   showToast("已加到 " + lstFmtDate(l.date) + " 的日历", 2);
   try { renderCalendar(); } catch(e) {}
 }
-function lstDuplicate(id){
-  const st = loadLstState();
-  const l = lstFindList(st, id);
-  if(!l) return;
-  const cp = JSON.parse(JSON.stringify(l));
-  cp.id = uid(); cp.ts = Date.now(); cp.date = todayYmd(); cp.done = 0;
-  Object.keys(cp.rows || {}).forEach(function(k){ cp.rows[k].done = 0; });
-  st.lists.push(cp);
-  saveLstState(st); _lstTypeId = cp.typeId; lstRender();
-  showToast("已复制到今天", 2);
-}
-function lstDelete(id){
-  const st = loadLstState();
-  const l = lstFindList(st, id); if(!l) return;
-  if(!confirm("删除这条清单？")) return;
-  st.lists = st.lists.filter(function(x){ return x.id !== id; });
-  saveLstState(st); lstRender();
-}
-/* 新建 / 编辑 */
-function lstAcctOptions(sel){
-  const accts = loadAccounts().filter(function(a){ return a.type !== "func"; });
-  return accts.map(function(a){
-    return '<option value="' + escapeHtml(a.name) + '"' + (a.name === sel ? " selected" : "") + ">" + escapeHtml(a.name) + "</option>";
-  }).join("");
-}
+/* 新建 / 编辑清单 */
 function lstNew(){
   const st = loadLstState();
-  const tid = lstCurType();
   const opts = st.lists.slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); }).slice(0, 8);
-  lstSheet('<h4>新建清单</h4>'
-    + '<div class="lst-sheet-row"><span class="lk">类型</span><select id="lstNewType">'
-    + st.types.map(function(t){ return '<option value="' + t.id + '"' + (t.id === tid ? " selected" : "") + ">" + escapeHtml(t.name) + "</option>"; }).join("")
-    + "</select></div>"
+  lstSheet("<h4>新建清单</h4>"
+    + '<div class="lst-sheet-row"><span class="lk">标题</span><input type="text" id="lstNewTitle" value="出行清单"></div>'
     + '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNewDate" value="' + todayYmd() + '"></div>'
     + '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstNewPlace" placeholder="可不填"></div>'
-    + '<div class="lst-sheet-row"><span class="lk">账户</span><select id="lstNewAcct">' + lstAcctOptions("") + "</select></div>"
     + '<div class="lst-sheet-row"><span class="lk">模板</span><select id="lstNewTpl">'
-    + '<option value="">空白（用类型的默认行）</option>'
-    + opts.map(function(l){
-        const tt = st.types.find(function(x){ return x.id === l.typeId; }) || { name: "" };
-        return '<option value="' + l.id + '">' + lstFmtDate(l.date) + " · " + escapeHtml(tt.name) + (l.place ? " · " + escapeHtml(l.place) : "") + "</option>";
-      }).join("")
+    + '<option value="">空白（行李模板：证照/洗漱/化妆/其他）</option>'
+    + opts.map(function(l){ return '<option value="' + l.id + '">' + lstFmtDate(l.date) + " · " + escapeHtml(l.title || "清单") + (l.place ? " · " + escapeHtml(l.place) : "") + "</option>"; }).join("")
     + "</select></div>"
     + '<button class="lst-sheet-btn pri" onclick="lstCreate()">创建</button>'
-    + '<p class="lst-sheet-tip">用历史清单当模板会带上它的内容，随时可改</p>');
+    + '<p class="lst-sheet-tip">成员列取当前同行成员，可在清单里再加减</p>');
 }
 function lstCreate(){
   const st = loadLstState();
-  const typeId = document.getElementById("lstNewType").value;
-  const date = document.getElementById("lstNewDate").value || todayYmd();
-  const place = (document.getElementById("lstNewPlace").value || "").trim();
-  const account = document.getElementById("lstNewAcct").value || "";
-  const tplId = document.getElementById("lstNewTpl").value;
-  const t = st.types.find(function(x){ return x.id === typeId; }) || st.types[0];
-  const rows = {};
+  const title = ((document.getElementById("lstNewTitle") || {}).value || "").trim() || "清单";
+  const date = (document.getElementById("lstNewDate") || {}).value || todayYmd();
+  const place = ((document.getElementById("lstNewPlace") || {}).value || "").trim();
+  const tplId = (document.getElementById("lstNewTpl") || {}).value || "";
+  let sections;
   if(tplId){
     const src = lstFindList(st, tplId);
-    (t.rows || []).forEach(function(r){
-      const c = src && src.rows ? src.rows[r.id] : null;
-      rows[r.id] = { text: c && c.text ? c.text : "", done: 0, hidden: 0 };
+    sections = JSON.parse(JSON.stringify((src && src.sections) || []));
+    sections.forEach(function(sec){
+      sec.id = uid();
+      (sec.items || []).forEach(function(it){ it.id = uid(); it.done = 0; it.cells = {}; it.hidden = 0; });
     });
   }else{
-    (t.rows || []).forEach(function(r){ rows[r.id] = { text: "", done: 0, hidden: 0 }; });
+    sections = lstTplSections();
   }
-  st.lists.push({ id: uid(), ts: Date.now(), typeId: typeId, date: date, place: place, account: account, done: 0, rows: rows });
-  saveLstState(st);
-  _lstTypeId = typeId;
-  lstCloseSheet(); lstRender();
-  showToast("已创建，长按可编辑内容", 2);
+  st.lists.push({ id: uid(), ts: Date.now(), date: date, place: place, title: title, done: 0, sections: sections });
+  saveLstState(st); lstCloseSheet(); _lstIdx = 0; lstRender();
+  showToast("已创建，点格子填内容", 2);
 }
-function lstEdit(id){
-  const st = loadLstState();
-  const l = lstFindList(st, id); if(!l) return;
-  const t = st.types.find(function(x){ return x.id === l.typeId; }) || { rows: [] };
-  const rowsHtml = (t.rows || []).map(function(r){
-    const c = (l.rows || {})[r.id] || {};
-    return '<div class="r" data-rid="' + r.id + '">'
-      + '<input type="text" value="' + escapeHtml(c.text || "") + '" placeholder="' + escapeHtml(r.name) + '">'
-      + '<button class="b" onclick="lstEditRowToggle(this)" title="隐藏/显示">' + (c.hidden ? "◌" : "◉") + "</button>"
-      + "</div>";
-  }).join("");
-  lstSheet("<h4>编辑清单</h4>"
+function lstEditMeta(id){
+  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
+  lstSheet("<h4>编辑这张清单</h4>"
+    + '<div class="lst-sheet-row"><span class="lk">标题</span><input type="text" id="lstETitle" value="' + escapeHtml(l.title || "") + '"></div>'
     + '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstEDate" value="' + (l.date || todayYmd()) + '"></div>'
-    + '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstEPlace" value="' + escapeHtml(l.place || "") + '" placeholder="可不填"></div>'
-    + '<div class="lst-sheet-row"><span class="lk">账户</span><select id="lstEAcct">' + lstAcctOptions(l.account || "") + "</select></div>"
-    + '<p class="lst-sheet-tip" style="text-align:left;">下面是每一行的内容，右侧圆点可隐藏该行</p>'
-    + '<div class="lst-rows-edit" id="lstERows">' + rowsHtml + "</div>"
-    + '<button class="lst-sheet-btn pri" onclick="lstSaveEdit(\'' + id + '\')">保存</button>');
+    + '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstEPlace" value="' + escapeHtml(l.place || "") + '"></div>'
+    + '<button class="lst-sheet-btn pri" onclick="lstSaveMeta(\'' + id + '\')">保存</button>');
 }
-function lstEditRowToggle(btn){
-  btn.textContent = btn.textContent === "◉" ? "◌" : "◉";
-}
-function lstSaveEdit(id){
-  const st = loadLstState();
-  const l = lstFindList(st, id); if(!l) return;
-  l.date = document.getElementById("lstEDate").value || l.date;
-  l.place = (document.getElementById("lstEPlace").value || "").trim();
-  l.account = document.getElementById("lstEAcct").value || "";
-  Array.prototype.forEach.call(document.querySelectorAll("#lstERows .r"), function(row){
-    const rid = row.getAttribute("data-rid");
-    const inp = row.querySelector("input");
-    const hide = row.querySelector(".b").textContent === "◌";
-    l.rows = l.rows || {};
-    const old = l.rows[rid] || { text: "", done: 0, hidden: 0 };
-    l.rows[rid] = { text: (inp.value || "").trim(), done: old.done || 0, hidden: hide ? 1 : 0 };
-  });
-  saveLstState(st);
-  lstCloseSheet(); lstRender();
+function lstSaveMeta(id){
+  const st = loadLstState(); const l = lstFindList(st, id); if(!l) return;
+  l.title = ((document.getElementById("lstETitle") || {}).value || "").trim() || l.title;
+  l.date = (document.getElementById("lstEDate") || {}).value || l.date;
+  l.place = ((document.getElementById("lstEPlace") || {}).value || "").trim();
+  saveLstState(st); lstCloseSheet(); lstRender();
   showToast("已保存", 2);
 }
-/* 类型菜单 */
-function lstTypeMenu(id){
-  const st = loadLstState();
-  const t = st.types.find(function(x){ return x.id === id; }); if(!t) return;
-  const idx = st.types.indexOf(t);
-  lstSheet("<h4>类型「" + escapeHtml(t.name) + "」</h4>"
-    + '<div class="lst-sheet-row"><span class="lk">名称</span><input type="text" id="lstTypeName" value="' + escapeHtml(t.name) + '"></div>'
-    + '<button class="lst-sheet-btn pri" onclick="lstTypeRename(\'' + id + '\')">保存名称</button>'
-    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstRowsEditor(\'' + id + '\')">编辑这一类的行</button>'
-    + (idx > 0 ? '<button class="lst-sheet-btn" onclick="lstTypeMove(\'' + id + '\',-1)">上移</button>' : "")
-    + (idx < st.types.length - 1 ? '<button class="lst-sheet-btn" onclick="lstTypeMove(\'' + id + '\',1)">下移</button>' : "")
-    + '<button class="lst-sheet-btn danger" onclick="lstTypeDel(\'' + id + '\')">删除这个类型（连同它的清单）</button>');
+/* 分类 */
+function lstSecToggle(lid, sid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  const sec = (l.sections || []).find(function(x){ return x.id === sid; }); if(!sec) return;
+  sec.collapsed = sec.collapsed ? 0 : 1;
+  saveLstState(st); lstRender();
 }
-function lstTypeRename(id){
-  const st = loadLstState();
-  const t = st.types.find(function(x){ return x.id === id; }); if(!t) return;
-  const v = (document.getElementById("lstTypeName").value || "").trim();
-  if(!v) return showToast("名称不能为空", 2);
-  t.name = v;
-  saveLstState(st); lstCloseSheet(); lstRender();
+function lstSecMenu(lid, sid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  const sec = (l.sections || []).find(function(x){ return x.id === sid; }); if(!sec) return;
+  const i = l.sections.indexOf(sec);
+  lstSheet("<h4>分类「" + escapeHtml(sec.name) + "」</h4>"
+    + '<button class="lst-sheet-btn pri" onclick="lstCloseSheet();lstAsk(\'分类名称\',\'' + escapeHtml(sec.name).replace(/'/g, "") + '\',function(v){lstSecRename(\'' + lid + '\',\'' + sid + '\',v)})">重命名</button>'
+    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstAsk(\'新增一行物品\',\'\',function(v){lstItemAdd(\'' + lid + '\',\'' + sid + '\',v)})">＋ 在这一类里加一行</button>'
+    + (i > 0 ? '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstSecMove(\'' + lid + '\',\'' + sid + '\',-1)">上移</button>' : "")
+    + (i < l.sections.length - 1 ? '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstSecMove(\'' + lid + '\',\'' + sid + '\',1)">下移</button>' : "")
+    + '<button class="lst-sheet-btn danger" onclick="lstCloseSheet();lstSecDel(\'' + lid + '\',\'' + sid + '\')">删除这个分类</button>');
 }
-function lstTypeMove(id, d){
-  const st = loadLstState();
-  const i = st.types.findIndex(function(x){ return x.id === id; });
+function lstSecRename(lid, sid, v){
+  if(!v) return;
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  const sec = l.sections.find(function(x){ return x.id === sid; }); if(!sec) return;
+  sec.name = v; saveLstState(st); lstRender();
+}
+function lstSecMove(lid, sid, d){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  const i = l.sections.findIndex(function(x){ return x.id === sid; });
   const j = i + d;
-  if(i < 0 || j < 0 || j >= st.types.length) return;
-  const tmp = st.types[i]; st.types[i] = st.types[j]; st.types[j] = tmp;
-  saveLstState(st); lstCloseSheet(); lstRender();
+  if(i < 0 || j < 0 || j >= l.sections.length) return;
+  const t = l.sections[i]; l.sections[i] = l.sections[j]; l.sections[j] = t;
+  saveLstState(st); lstRender();
 }
-function lstTypeDel(id){
-  const st = loadLstState();
-  if(st.types.length <= 1) return showToast("至少保留一个类型", 2);
-  if(!confirm("删除这个类型和它的所有清单？")) return;
-  st.types = st.types.filter(function(x){ return x.id !== id; });
-  st.lists = st.lists.filter(function(l){ return l.typeId !== id; });
-  if(_lstTypeId === id) _lstTypeId = st.types[0].id;
-  saveLstState(st); lstCloseSheet(); lstRender();
+function lstSecDel(lid, sid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  if(!confirm("删除这个分类和里面的行？")) return;
+  l.sections = l.sections.filter(function(x){ return x.id !== sid; });
+  saveLstState(st); lstRender();
 }
-function lstRowsEditor(typeId){
-  const st = loadLstState();
-  const t = st.types.find(function(x){ return x.id === typeId; }); if(!t) return;
-  _lstEditTypeId = typeId;
-  lstSheet("<h4>「" + escapeHtml(t.name) + "」的行</h4>"
-    + '<div class="lst-rows-edit" id="lstTypeRows">'
-    + t.rows.map(function(r, i){
-        return '<div class="r" data-rid="' + r.id + '">'
-          + '<button class="b" onclick="lstRowMove(\'' + typeId + '\',\'' + r.id + '\',-1)">↑</button>'
-          + '<button class="b" onclick="lstRowMove(\'' + typeId + '\',\'' + r.id + '\',1)">↓</button>'
-          + '<input type="text" value="' + escapeHtml(r.name) + '">'
-          + '<button class="b" onclick="lstRowTplDel(\'' + typeId + '\',\'' + r.id + '\')">✕</button>'
-          + "</div>";
-      }).join("")
-    + "</div>"
-    + '<button class="lst-sheet-btn" onclick="lstRowTplAdd(\'' + typeId + '\')">＋ 添加一行</button>'
-    + '<button class="lst-sheet-btn pri" onclick="lstRowsEditorSave(\'' + typeId + '\')">保存</button>');
-}
-let _lstEditTypeId = "";
-function lstRowsEditorSave(typeId){
-  const st = loadLstState();
-  const t = st.types.find(function(x){ return x.id === typeId; }); if(!t) return;
-  Array.prototype.forEach.call(document.querySelectorAll("#lstTypeRows .r"), function(row){
-    const rid = row.getAttribute("data-rid");
-    const r = t.rows.find(function(x){ return x.id === rid; });
-    if(r){ const v = (row.querySelector("input").value || "").trim(); if(v) r.name = v; }
+function lstSecAdd(lid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  lstAsk("新增分类名称", "", function(v){
+    if(!v) return;
+    const st2 = loadLstState(); const l2 = lstFindList(st2, lid); if(!l2) return;
+    l2.sections.push({ id: uid(), name: v, collapsed: 0, items: [] });
+    saveLstState(st2); lstRender();
   });
+}
+/* 行 */
+function lstItemAdd(lid, sid, name){
+  if(!name) return;
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  const sec = l.sections.find(function(x){ return x.id === sid; }); if(!sec) return;
+  sec.items.push({ id: uid(), name: name, cells: {}, hidden: 0, done: 0 });
+  saveLstState(st); lstRender();
+}
+function lstToggleItem(lid, iid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  let hit = null;
+  (l.sections || []).forEach(function(s){ (s.items || []).forEach(function(it){ if(it.id === iid) hit = it; }); });
+  if(!hit) return;
+  hit.done = hit.done ? 0 : 1;
+  saveLstState(st); lstRender();
+}
+function lstItemMenu(lid, iid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  let sec = null, it = null, idx = -1;
+  (l.sections || []).forEach(function(s){
+    const k = (s.items || []).findIndex(function(x){ return x.id === iid; });
+    if(k >= 0){ sec = s; it = s.items[k]; idx = k; }
+  });
+  if(!it) return;
+  const next = sec.items[idx + 1];
+  lstSheet("<h4>「" + escapeHtml(it.name) + "」这一行</h4>"
+    + '<button class="lst-sheet-btn pri" onclick="lstCloseSheet();lstAsk(\'重命名这一行\',\'' + escapeHtml(it.name).replace(/'/g, "") + '\',function(v){lstItemRename(\'' + lid + '\',\'' + iid + '\',v)})">重命名</button>'
+    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstItemClear(\'' + lid + '\',\'' + iid + '\')">只清空这一行内容</button>'
+    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstItemHide(\'' + lid + '\',\'' + iid + '\')">从这张清单隐藏这一行</button>'
+    + (next ? '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstItemMerge(\'' + lid + '\',\'' + iid + '\')">与下一行「' + escapeHtml(next.name) + '」合并</button>' : "")
+    + '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstAsk(\'在下方插入一行\',\'\',function(v){lstItemInsert(\'' + lid + '\',\'' + iid + '\',v)})">在下方插入一行</button>'
+    + '<button class="lst-sheet-btn danger" onclick="lstCloseSheet();lstItemDel(\'' + lid + '\',\'' + iid + '\')">删除这一行</button>');
+}
+function lstItemRename(lid, iid, v){
+  if(!v) return;
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  (l.sections || []).forEach(function(s){ (s.items || []).forEach(function(it){ if(it.id === iid) it.name = v; }); });
+  saveLstState(st); lstRender();
+}
+function lstItemClear(lid, iid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  (l.sections || []).forEach(function(s){ (s.items || []).forEach(function(it){ if(it.id === iid){ it.cells = {}; it.done = 0; } }); });
+  saveLstState(st); lstRender(); showToast("已清空", 2);
+}
+function lstItemHide(lid, iid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  (l.sections || []).forEach(function(s){ (s.items || []).forEach(function(it){ if(it.id === iid) it.hidden = 1; }); });
+  saveLstState(st); lstRender(); showToast("这一行已隐藏", 2);
+}
+function lstItemMerge(lid, iid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  let sec = null, i = -1;
+  (l.sections || []).forEach(function(s){ const k = (s.items || []).findIndex(function(x){ return x.id === iid; }); if(k >= 0){ sec = s; i = k; } });
+  if(!sec || !sec.items[i + 1]) return;
+  const a = sec.items[i], b = sec.items[i + 1];
+  Object.keys(a.cells || {}).forEach(function(mid){
+    const av = (a.cells[mid] || {}).v || "", bv = (b.cells[mid] || {}).v || "";
+    b.cells[mid] = { v: [av, bv].filter(Boolean).join(" / ") };
+  });
+  b.name = b.name;
+  a.hidden = 1; a.cells = {};
+  saveLstState(st); lstRender(); showToast("已合并到下一行", 2);
+}
+function lstItemInsert(lid, iid, name){
+  if(!name) return;
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  let sec = null, i = -1;
+  (l.sections || []).forEach(function(s){ const k = (s.items || []).findIndex(function(x){ return x.id === iid; }); if(k >= 0){ sec = s; i = k; } });
+  if(!sec) return;
+  sec.items.splice(i + 1, 0, { id: uid(), name: name, cells: {}, hidden: 0, done: 0 });
+  saveLstState(st); lstRender();
+}
+function lstItemDel(lid, iid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  if(!confirm("删除这一行？")) return;
+  (l.sections || []).forEach(function(s){ s.items = (s.items || []).filter(function(x){ return x.id !== iid; }); });
+  saveLstState(st); lstRender();
+}
+/* 单元格 */
+function lstCellEdit(lid, iid, mid){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  const m = (st.members || []).find(function(x){ return x.id === mid; }) || { name: "" };
+  let it = null;
+  (l.sections || []).forEach(function(s){ (s.items || []).forEach(function(x){ if(x.id === iid) it = x; }); });
+  if(!it) return;
+  const cur = ((it.cells || {})[mid] || {}).v || "";
+  lstAsk(it.name + " · " + m.name, cur, function(v){ lstCellSave(lid, iid, mid, v); }, "内容");
+}
+function lstCellSave(lid, iid, mid, v){
+  const st = loadLstState(); const l = lstFindList(st, lid); if(!l) return;
+  (l.sections || []).forEach(function(s){
+    (s.items || []).forEach(function(it){
+      if(it.id !== iid) return;
+      it.cells = it.cells || {};
+      if(v) it.cells[mid] = { v: v };
+      else delete it.cells[mid];
+    });
+  });
+  saveLstState(st); lstRender();
+}
+/* 同行成员 */
+function lstMemberMenu(mid){
+  const st = loadLstState();
+  const m = (st.members || []).find(function(x){ return x.id === mid; }); if(!m) return;
+  const i = st.members.indexOf(m);
+  const pal = ["#ff9ab5", "#8fc6ff", "#ffd28f", "#b9a6ff", "#8fe0c0", "#ffb08f"].map(function(c){
+    return '<i style="background:' + c + '" onclick="lstMemberColor(\'' + mid + '\',\'' + c + '\')"></i>';
+  }).join("");
+  lstSheet("<h4>成员「" + escapeHtml(m.name) + "」</h4>"
+    + '<div class="lst-sheet-row"><span class="lk">名字</span><input type="text" id="lstMemName" value="' + escapeHtml(m.name) + '"></div>'
+    + '<div class="lst-sheet-row"><span class="lk">头像</span><input type="text" id="lstMemAv" value="' + escapeHtml(m.avatar || "") + '" placeholder="一个 emoji"></div>'
+    + '<div class="lst-pal">' + pal + "</div>"
+    + '<button class="lst-sheet-btn pri" onclick="lstMemberSave(\'' + mid + '\')">保存</button>'
+    + (i > 0 ? '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstMemberMove(\'' + mid + '\',-1)">左移一列</button>' : "")
+    + (i < st.members.length - 1 ? '<button class="lst-sheet-btn" onclick="lstCloseSheet();lstMemberMove(\'' + mid + '\',1)">右移一列</button>' : "")
+    + '<button class="lst-sheet-btn danger" onclick="lstCloseSheet();lstMemberDel(\'' + mid + '\')">删除这一列成员</button>');
+}
+function lstMemberSave(mid){
+  const st = loadLstState();
+  const m = (st.members || []).find(function(x){ return x.id === mid; }); if(!m) return;
+  const nm = ((document.getElementById("lstMemName") || {}).value || "").trim();
+  const av = ((document.getElementById("lstMemAv") || {}).value || "").trim();
+  if(nm) m.name = nm;
+  if(av) m.avatar = av;
   saveLstState(st); lstCloseSheet(); lstRender();
 }
-function lstRowTplAdd(typeId){
+function lstMemberColor(mid, c){
   const st = loadLstState();
-  const t = st.types.find(function(x){ return x.id === typeId; }); if(!t) return;
-  t.rows.push({ id: uid(), name: "新行" });
-  st.lists.forEach(function(l){ if(l.typeId === typeId){ l.rows = l.rows || {}; } });
-  saveLstState(st);
-  lstRowsEditor(typeId);
+  const m = (st.members || []).find(function(x){ return x.id === mid; }); if(!m) return;
+  m.color = c; saveLstState(st); lstRender();
 }
-function lstRowTplDel(typeId, rid){
+function lstMemberMove(mid, d){
   const st = loadLstState();
-  const t = st.types.find(function(x){ return x.id === typeId; }); if(!t) return;
-  if(t.rows.length <= 1) return showToast("至少保留一行", 2);
-  t.rows = t.rows.filter(function(r){ return r.id !== rid; });
-  st.lists.forEach(function(l){ if(l.rows) delete l.rows[rid]; });
-  saveLstState(st); lstRowsEditor(typeId); lstRender();
-}
-function lstRowMove(typeId, rid, d){
-  const st = loadLstState();
-  const t = st.types.find(function(x){ return x.id === typeId; }); if(!t) return;
-  const i = t.rows.findIndex(function(r){ return r.id === rid; });
+  const i = st.members.findIndex(function(x){ return x.id === mid; });
   const j = i + d;
-  if(i < 0 || j < 0 || j >= t.rows.length) return;
-  const tmp = t.rows[i]; t.rows[i] = t.rows[j]; t.rows[j] = tmp;
-  saveLstState(st); lstRowsEditor(typeId);
+  if(i < 0 || j < 0 || j >= st.members.length) return;
+  const t = st.members[i]; st.members[i] = st.members[j]; st.members[j] = t;
+  saveLstState(st); lstRender();
 }
-
+function lstMemberDel(mid){
+  const st = loadLstState();
+  if(st.members.length <= 1) return showToast("至少保留一个成员", 2);
+  if(!confirm("删除这一列成员？")) return;
+  st.members = st.members.filter(function(x){ return x.id !== mid; });
+  st.lists.forEach(function(l){
+    (l.sections || []).forEach(function(s){ (s.items || []).forEach(function(it){ if(it.cells) delete it.cells[mid]; }); });
+  });
+  saveLstState(st); lstRender();
+}
+function lstMemberAdd(){
+  const st = loadLstState();
+  const accts = (typeof loadAccounts === "function" ? loadAccounts() : []).filter(function(a){ return a.type !== "func"; });
+  lstSheet("<h4>添加同行成员</h4>"
+    + '<div class="lst-sheet-row"><span class="lk">名字</span><input type="text" id="lstMemNewName" placeholder="成员名字"></div>'
+    + '<div class="lst-sheet-row"><span class="lk">头像</span><input type="text" id="lstMemNewAv" placeholder="一个 emoji，可不填"></div>'
+    + (accts.length ? '<div class="lst-sheet-row"><span class="lk">用账户</span><select id="lstMemNewAcct">'
+        + '<option value="">不使用账户</option>'
+        + accts.map(function(a){ return '<option value="' + a.id + '">' + escapeHtml(a.name) + "</option>"; }).join("")
+        + "</select></div>" : "")
+    + '<button class="lst-sheet-btn pri" onclick="lstMemberCreate()">添加</button>');
+}
+function lstMemberCreate(){
+  const st = loadLstState();
+  const acctId = (document.getElementById("lstMemNewAcct") || {}).value || "";
+  let nm = ((document.getElementById("lstMemNewName") || {}).value || "").trim();
+  let av = ((document.getElementById("lstMemNewAv") || {}).value || "").trim();
+  let color = "#8fc6ff";
+  if(acctId){
+    const a = (typeof loadAccounts === "function" ? loadAccounts() : []).find(function(x){ return x.id === acctId; });
+    if(a){ if(!nm) nm = a.name; if(!av) av = a.avatar || "🙂"; color = a.color || color; }
+  }
+  if(!nm) return showToast("先填个名字", 2);
+  st.members.push({ id: uid(), name: nm, color: color, avatar: av || "🙂" });
+  saveLstState(st); lstCloseSheet(); lstRender();
+}
 function renderFun(){
   const items = loadFunItems();
   const list = document.getElementById("funList");
