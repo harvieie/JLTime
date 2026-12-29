@@ -827,13 +827,15 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-line.ls{left:calc(50% - 11.5px);border-radius:2px 0 0 2px;}
 .cal-line.le{right:calc(50% - 11.5px);border-radius:0 2px 2px 0;}
 .cal-line.lm{left:-1px;right:-1px;border-radius:0;}
+.cal-cardn{position:absolute;right:0;bottom:10px;font-size:8px;line-height:1;color:#9fb0c4;font-weight:600;}
 .cal-locs{position:absolute;right:0;bottom:21px;max-height:22px;width:12px;display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:none;z-index:2;}
 .cal-locs::-webkit-scrollbar{display:none;width:0;height:0;}
 .cal-locs span{font-size:7px;line-height:1.0;color:#8f9cb0;font-weight:700;letter-spacing:0;}
 .ev-loc-inp{flex:1;min-width:0;border:0;background:transparent;font-size:13px;text-align:right;color:#2c3444;outline:none;padding:0;}
-.ev-loc-his{display:flex;flex-wrap:wrap;gap:5px;padding:0 0 2px 0;}
+.ev-loc-his{display:flex;flex-wrap:nowrap;gap:5px;padding:0 0 2px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;}
+.ev-loc-his::-webkit-scrollbar{display:none;height:0;}
 .ev-loc-his:empty{display:none;}
-.ev-loc-chip{font-size:11px;padding:3px 8px;border-radius:9px;background:#f4f6fb;color:#6b7585;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+.ev-loc-chip{flex:none;font-size:11px;padding:3px 8px;border-radius:9px;background:#f4f6fb;color:#6b7585;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
 .ev-loc-chip.on{background:#ffe8ef;color:#ff5a72;}
 
 .cal-line.se{left:calc(50% - 11.5px);right:calc(50% - 11.5px);border-radius:2px;}
@@ -11026,14 +11028,14 @@ function itemsForDay(ds, vis, idx){
     const repTxt = (e.rep && e.rep !== "none") ? evRepLabel(e) : "";
     out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "", loc: e.loc || "", end: e.end || "",
       time: e.time || (e.allDay ? "00:01" : "99:99"),
-      sub: [e.allDay ? "全天" : e.time, acctById(e.account).name, repTxt].filter(Boolean).join(" · "), account: e.account });
+      sub: [e.allDay ? "全天" : e.time, acctById(e.account).name, e.loc ? "📍" + e.loc : "", repTxt].filter(Boolean).join(" · "), account: e.account, loc: e.loc || "" });
   });
   if(inVis(ACCT_TRACK)){
     (idx.cards[ds] || []).forEach(c => {
       out.push({ kind: "card", id: c.id, account: ACCT_TRACK, time: "23:58",
-        img: (c.imgs && c.imgs[0]) || "", end: c.end || "", locs: c.locs || [],
+        img: (c.imgs && c.imgs[0]) || "", end: c.end || "", date: c.date || "", locs: c.locs || [],
         title: c.title || (c.locs && c.locs[0]) || "轨迹",
-        sub: String(c.note || "").split("\n")[0] || (c.imgs && c.imgs.length ? c.imgs.length + " 张图" : "轨迹卡片") });
+        sub: [(c.locs && c.locs.length ? "📍" + c.locs.filter(Boolean).join(" / ") : ""), (String(c.note || "").split("\n")[0] || (c.imgs && c.imgs.length ? c.imgs.length + " 张图" : "轨迹卡片"))].filter(Boolean).join(" · ") });
     });
   }
   if(inVis(ACCT_ANNI)){
@@ -11239,6 +11241,14 @@ function renderCalendar(){
         locHtml = '<span class="cal-locs">' + letters.map(c => "<span>" + c + "</span>").join("") + "</span>";
       }
     }
+    // 轨迹卡片区间：最后一天在字母下方显示天数
+    let cardNDays = 0;
+    items.forEach(it => {
+      if(it.kind !== "card" || !it.end) return;
+      if(it.end !== ds) return;
+      const d0 = parseYmd(it.date), d1 = parseYmd(it.end);
+      if(d0 && d1){ const n = Math.round((d1 - d0) / 86400000) + 1; if(n > 1) cardNDays = Math.max(cardNDays, n); }
+    });
     const hd = holOf(ds);
     const holBadge = hd ? '<span class="cal-hol ' + (hd.off > 0 ? "off" : "work") + '">' + (hd.off > 0 ? "休" : "班") + "</span>" : "";
     const lunTxt = lunarLabel(ds);
@@ -11246,7 +11256,8 @@ function renderCalendar(){
       + holBadge
       + '<span class="cal-num">' + d.getDate() + "</span>"
       + (lunTxt ? '<span class="cal-lunar">' + lunTxt + "</span>" : "")
-      + '<span class="cal-marks' + miniCls + '">' + marks + "</span>" + locHtml + lines + "</div>";
+      + '<span class="cal-marks' + miniCls + '">' + marks + "</span>" + locHtml
+      + (cardNDays ? '<span class="cal-cardn">' + cardNDays + "</span>" : "") + lines + "</div>";
   }
   grid.innerHTML = html;
   try{ holEnsure(); }catch(e){}
