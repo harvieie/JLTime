@@ -837,7 +837,10 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-line.le{right:calc(50% - 12.5px);border-radius:0 2px 2px 0;}
 .cal-line.lm{left:-1px;right:-1px;border-radius:0;}
 .cal-cardn{position:absolute;right:0;bottom:10px;font-size:8px;line-height:1;color:#9fb0c4;font-weight:600;}
-.cal-locs{position:absolute;right:0;bottom:21px;max-height:22px;width:12px;display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:none;z-index:2;}
+.cal-locs{position:absolute;right:1px;bottom:20px;max-height:30px;width:9px;display:flex;flex-direction:column;align-items:center;overflow:hidden;pointer-events:none;z-index:3;}
+.cal-cell.has-loc .cal-marks{width:33px;margin-left:8px;margin-right:10px;}
+.cal-cell.has-loc .cal-lunar{max-width:33px;}
+.cal-cell.has-loc .cal-cardn{right:11px;}
 .cal-locs::-webkit-scrollbar{display:none;width:0;height:0;}
 .cal-locs span{font-size:7px;line-height:1.0;color:#8f9cb0;font-weight:700;letter-spacing:0;}
 body.dark .st-acct{background:#1e232e;}
@@ -901,7 +904,7 @@ body.dark .ev-inc-del{background:#16281f;color:#5fd39b;}
 .ev-loc-chip.on{background:#ffe8ef;color:#ff5a72;}
 
 .cal-line.se{left:calc(50% - 12.5px);right:calc(50% - 12.5px);border-radius:2px;}
-.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:-10px;top:-6px;font-size:8px;line-height:1;color:#9aa6b8;font-weight:600;}
+.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:1px;top:-6px;font-size:8px;line-height:1;color:#9aa6b8;font-weight:600;}
 .cal-line.alt[data-n]::after{top:-15px;right:-1px;}
 .cal-cell.other{opacity:.45;}
 .cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
@@ -1326,7 +1329,7 @@ body.dark .acct-li .ablock{background:#3a2a30;border-color:#5b3a46;color:#ff9fbb
 .lst-inner{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 0;box-sizing:border-box;}
 .lst-top{position:relative;display:flex;align-items:center;gap:8px;flex:none;padding:2px 12px 6px;min-height:40px;}
 .lst-back,.lst-ico{width:34px;height:34px;border:0;border-radius:12px;background:#fff;color:#5b6678;font-size:17px;line-height:1;box-shadow:0 2px 8px rgba(180,160,175,.14);flex:none;display:flex;align-items:center;justify-content:center;padding:0;}
-.lst-ico.sp{margin-left:auto;}
+.lst-ico.mlauto{margin-left:auto;}
 .lst-title{position:absolute;left:0;right:0;text-align:center;font-size:16px;font-weight:700;color:#2c3444;letter-spacing:2px;pointer-events:none;}
 .lst-deck{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;}
 .lst-deck::-webkit-scrollbar{display:none;}
@@ -1340,6 +1343,10 @@ body.dark .acct-li .ablock{background:#3a2a30;border-color:#5b3a46;color:#ff9fbb
 .lst-chip s{position:absolute;right:4px;top:4px;font-size:9px;color:color-mix(in srgb, var(--lc,#c9d2de) 50%, #b8c2d1);text-decoration:none;}
 .lst-chip.date{flex:1.62;}
 .lst-chip.title{flex:1.02;}
+.lst-chip.title b{overflow:hidden;}
+.lst-chip.title b .lst-mq{display:inline-block;white-space:nowrap;}
+.lst-chip.title b.mq-run .lst-mq{animation:lstMq 5.2s ease-in-out infinite alternate;}
+@keyframes lstMq{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--d,0px))}}
 .lst-chip.place{flex:0.9;}
 .lst-chip .lst-inline{font-size:11.5px;font-weight:700;}
 /* 表格 */
@@ -1434,6 +1441,8 @@ mark.lst-hit{background:#ffd76a;color:#7a4d00;border-radius:3px;padding:0 1px;fo
 .lst-uselk .urow{display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:11px;background:#f8fafd;font-size:12.5px;color:#3b4657;cursor:pointer;}
 .lst-uselk .urow.on{background:#ffe8ef;color:#ff5a72;font-weight:700;}
 .lst-uselk .urow .dot{width:14px;height:14px;border-radius:50%;flex:none;}
+.lst-uselk .urow .av{width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;overflow:hidden;}
+.lst-uselk .urow .av img{width:100%;height:100%;object-fit:cover;}
 .lst-uselk .urow .ck{margin-left:auto;width:16px;height:16px;border-radius:50%;border:1.5px solid #d6dde8;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;}
 .lst-uselk .urow.on .ck{background:#ff7aa2;border-color:transparent;color:#fff;}
 /* 搜索（居中浮层，不全屏） */
@@ -1838,9 +1847,9 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
   <div class="lst-inner">
     <div class="lst-top">
       <button class="lst-back" onclick="closeLstPage()" aria-label="返回">‹</button>
+      <button class="lst-ico" onclick="lstOpenSearch()" aria-label="搜索">🔍</button>
       <div class="lst-title">清单</div>
-      <button class="lst-ico sp" onclick="lstOpenSearch()" aria-label="搜索">🔍</button>
-      <button class="lst-ico" onclick="lstMoreCur()" aria-label="更多">⋯</button>
+      <button class="lst-ico mlauto" onclick="lstMoreCur()" aria-label="更多">⋯</button>
       <button class="lst-ico" onclick="lstNew()" aria-label="新建">＋</button>
     </div>
     <div class="lst-deck" id="lstDeck"></div>
@@ -8863,7 +8872,7 @@ function lstCardHtml(l, st){
     const secAll = vis.length > 0 && vis.every(it => ms.length > 0 && ms.every(m => ((it.cells || {})[m.id] || {}).deep));
     let h = '<div class="lst-sec' + (s.collapsed ? " collapsed" : "") + '"><div class="lst-sec-hd" style="--g:' + g + '">'
       + '<div class="lab" data-lp="sec" data-lid="' + l.id + '" data-si="' + si + '" onclick="lstSecToggle(\'' + l.id + '\',' + si + ')" oncontextmenu="return lstSecMenu(event,\'' + l.id + '\',' + si + ')"><span class="cv">▾</span><span class="nm' + (hit(s.name) ? " lst-marked" : "") + '">' + H(s.name) + "</span>"
-      + '<span class="lst-dots"><i style="background:' + lc + '"></i><i style="background:color-mix(in srgb,' + lc + ' 55%,#fff)"></i><i style="background:color-mix(in srgb,' + lc + ' 60%,#000)"></i></span></div>';
+      + '<span class="lst-dots">' + ms.map(m => '<i style="background:' + (m.color || lc) + '"></i>').join("") + "</span></div>";
     ms.forEach(m => {
       const on = vis.length > 0 && vis.every(it => { const c = (it.cells || {})[m.id]; return c && c.deep; });
       const mc = m.color || lc;
@@ -8917,6 +8926,20 @@ function lstRender(keepScroll){
   if(!_lstCur || !arr.some(l => l.id === _lstCur)) _lstCur = arr[0].id;
   const idx = Math.max(0, arr.findIndex(l => l.id === _lstCur));
   if(!keepScroll) requestAnimationFrame(() => { deck.scrollLeft = idx * deck.clientWidth; });
+  lstApplyMarquee();
+}
+function lstApplyMarquee(){
+  document.querySelectorAll(".lst-card .lst-chip.title b").forEach(b => {
+    if(!b || b.querySelector(".lst-inline")) return;
+    const t = b.textContent || "";
+    b.classList.remove("mq-run");
+    b.innerHTML = '<span class="lst-mq">' + escapeHtml(t) + "</span>";
+    const sp = b.firstChild;
+    if(sp && sp.scrollWidth > b.clientWidth + 2){
+      sp.style.setProperty("--d", (b.clientWidth - sp.scrollWidth - 2) + "px");
+      b.classList.add("mq-run");
+    }
+  });
 }
 
 /* ---------- 弹层体系：原位 pop / 居中 center / 底部 sheet ---------- */
@@ -8989,16 +9012,18 @@ function lstPick(lid, f, anchorEl){
   if(f === "date"){
     items = lstRecent(st).map(x => {
       const d = x.date ? lstFmtDate(x) : "未填日期";
-      return { label: d, sub: x.title || "清单", cur: !!x.date && x.date === l.date && (x.end || x.date) === (l.end || l.date), val: x.date || "", end: x.end || x.date || "" };
+      return { label: d, sub: x.title || "清单", k: x.date ? (x.date + "|" + (x.end || x.date)) : "", val: x.date || "", end: x.end || x.date || "" };
     });
   }else{
-    const seen = {};
     st.lists.forEach(x => {
       const v = String(x[f] || "").trim();
-      if(v && !seen[v]){ seen[v] = 1; items.push({ label: v, sub: (x.date || "").slice(0, 10), cur: v === l[f], val: v }); }
+      if(v) items.push({ label: v, sub: x.id === lid ? "当前 · " + (x.date || "").slice(0, 10) : (x.date || "").slice(0, 10), k: v, val: v });
     });
     items.sort((a, b) => a.label.localeCompare(b.label, "zh-Hans-CN"));
   }
+  const ck = f === "date" ? ((l.date || "") ? (l.date + "|" + (l.end || l.date)) : "") : String(l[f] || "").trim();
+  let curShown = false;
+  items.forEach(it => { it.cur = (!curShown && it.k && it.k === ck); if(it.cur) curShown = true; });
   let h = '<h5>' + title + '<span>' + (f === "date" ? "最近编辑 · 点一下套用" : "按拼音 A→Z · 点一下切换") + "</span></h5>";
   if(f === "date"){
     h += '<div class="lst-prow"><span>开始</span><input type="date" id="lstPopD1" value="' + (l.date || "") + '" onchange="lstPopDate(\'' + lid + '\',1,this.value)">'
@@ -9282,7 +9307,7 @@ function lstAddUser(lid, mid){
   h += '<div class="lst-sheet-row"><span class="lk">账户</span><select id="lstUAcct" onchange="lstUAcctPick()"><option value="">自定义</option>';
   groups.forEach(g => {
     if(!g.list.length) return;
-    h += '<optgroup label="' + g.t + '">' + g.list.map(a => '<option value="' + a.id + '"' + (cur && cur.name === a.name ? " selected" : "") + ">" + escapeHtml(a.name) + "</option>").join("") + "</optgroup>";
+    h += '<optgroup label="' + g.t + '">' + g.list.map(a => '<option value="' + a.id + '"' + (cur && cur.name === a.name ? " selected" : "") + ">" + escapeHtml((a.avatar && !/^(data:|https?:)/.test(a.avatar) ? a.avatar + " " : "") + a.name) + "</option>").join("") + "</optgroup>";
   });
   h += "</select></div>";
   h += '<div class="lst-sheet-row"><span class="lk">头像</span><input type="text" id="lstUAv" maxlength="4" value="' + escapeHtml(cur ? (cur.avatar || "") : "") + '" placeholder="emoji（可空，用颜色圆点）"></div>';
@@ -9298,7 +9323,7 @@ function lstUAcctPick(){
   const a = (typeof acctById === "function") ? acctById(sel.value) : null;
   if(!a) return;
   const av = document.getElementById("lstUAv"), nm = document.getElementById("lstUName");
-  if(av) av.value = "";
+  if(av) av.value = a.avatar || "";
   if(nm) nm.value = a.name || "";
   _lstDraftColor = a.color || _lstDraftColor;
   lstColorRow("lstUColors", _lstDraftColor, "lstUColorSet");
@@ -9351,7 +9376,7 @@ function lstUserPickHtml(sel){
     g.list.forEach(a => {
       const on = sel.indexOf(a.id) >= 0;
       h += '<div class="urow' + (on ? " on" : "") + '" data-uid="' + a.id + '" onclick="lstNToggle(this)">'
-        + '<span class="dot" style="background:' + (a.color || "#ff9ab5") + '"></span>'
+        + lstAvatarHtml(a)
         + '<span>' + escapeHtml(a.name) + "</span>"
         + '<span class="ck">✓</span></div>';
     });
@@ -9384,7 +9409,7 @@ function lstNew(fromId){
   h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNDate" value="' + today + '"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstNEnd" value="' + today + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstNPlace" value="' + escapeHtml(from ? from.place : "") + '" placeholder="可空"></div>';
   h += '<div class="lst-sheet-tip">列表颜色</div><div class="acct-colors" id="lstNColors"></div>';
-  h += '<div class="lst-sheet-tip">用户（可多选）</div>' + lstUserPickHtml(_lstNewSel);
+  h += '<div class="lst-sheet-tip">账户（可多选）</div>' + lstUserPickHtml(_lstNewSel);
   if(st.temps && st.temps.length){
     h += '<div class="lst-sheet-tip">模板（点选套用，✕ 删除）</div><div class="lst-chips">'
       + st.temps.map(t => '<span class="lst-chip2" onclick="lstTplPick(\'' + t.id + '\')">' + escapeHtml(t.name) + '<span class="x2" onclick="event.stopPropagation();lstTplDel(\'' + t.id + '\')">✕</span></span>').join("") + "</div>";
@@ -9404,7 +9429,7 @@ function lstCreate(){
   const members = [];
   _lstNewSel.forEach(id => {
     const a = (typeof acctById === "function") ? acctById(id) : null;
-    if(a) members.push({ id: lstUid(), name: a.name, avatar: "", color: a.color || "#ff9ab5" });
+    if(a) members.push({ id: lstUid(), name: a.name, avatar: a.avatar || "", color: a.color || "#ff9ab5" });
   });
   const l = {
     id: lstUid(), ts: Date.now(), title: title || "清单", date: date, end: end, place: place,
@@ -9491,7 +9516,7 @@ function lstTplPick(id){
   h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNDate" value="' + today + '"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstNEnd" value="' + today + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstNPlace" placeholder="可空"></div>';
   h += '<div class="lst-sheet-tip">列表颜色</div><div class="acct-colors" id="lstNColors"></div>';
-  h += '<div class="lst-sheet-tip">用户（可多选）</div>' + lstUserPickHtml(_lstNewSel);
+  h += '<div class="lst-sheet-tip">账户（可多选）</div>' + lstUserPickHtml(_lstNewSel);
   h += '<button class="lst-sheet-btn pri" onclick="lstCreate()">创建</button>';
   lstCenterOpen(h);
   lstColorRow("lstNColors", _lstDraftColor, "lstNColorSet");
@@ -12621,7 +12646,7 @@ function renderCalendar(){
         if(ends.indexOf(key) >= 0) addL(runL, it.loc);
         else if(!it.end || it.end === ds) addL(otherL, it.loc);
       });
-      const letters = runL.concat(otherL).slice(0, 6);
+      const letters = runL.concat(otherL).slice(0, 4);
       if(letters.length){
         locHtml = '<span class="cal-locs">' + letters.map(c => "<span>" + c + "</span>").join("") + "</span>";
       }
@@ -12634,6 +12659,7 @@ function renderCalendar(){
       const d0 = parseYmd(it.date), d1 = parseYmd(it.end);
       if(d0 && d1){ const n = Math.round((d1 - d0) / 86400000) + 1; if(n > 1) cardNDays = Math.max(cardNDays, n); }
     });
+    if(locHtml) cls.push("has-loc");
     const hd = holOf(ds);
     const holBadge = hd ? '<span class="cal-hol ' + (hd.off > 0 ? "off" : "work") + '">' + (hd.off > 0 ? "休" : "班") + "</span>" : "";
     const lunTxt = lunarLabel(ds);
