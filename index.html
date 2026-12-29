@@ -757,7 +757,7 @@ button{border-radius:12px;}
 .dr-btn .dirty-dot{position:absolute;top:9px;right:10px;}
 
 /* ==================== 账户切换（在日历表头中间） ==================== */
-.acct-pill{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 9px;border-radius:12px;background:#f5f8fc;border:1px solid #eef2f7;font-size:12.5px;font-weight:600;color:#3f4a5c;cursor:pointer;overflow:hidden;flex:none;max-width:44%;}
+.acct-pill{display:flex;align-items:center;justify-content:center;gap:4px;height:31px;padding:0 10px;border-radius:12px;background:#f5f8fc;border:1px solid #eef2f7;font-size:13.5px;font-weight:600;color:#3f4a5c;cursor:pointer;overflow:hidden;flex:none;max-width:44%;}
 .acct-pill-tx{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;}
 .acct-dot{width:8px;height:8px;border-radius:50%;background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);flex:none;}
 .acct-cb{width:14px;height:14px;border-radius:4px;border:1.6px solid #c3cede;background:#fff;flex:none;position:relative;transition:background .15s,border-color .15s;}
@@ -851,10 +851,12 @@ body.dark .ev-cost-del{background:#3a2430;color:#ff8fa8;}
 .st-cus input{flex:1;min-width:0;height:32px;border:0;border-radius:9px;background:#f4f6fb;padding:0 8px;font-size:12px;color:#2c3444;}
 .st-cus span{font-size:12px;color:#9aa6b8;}
 .st-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px;}
-.st-sum{display:flex;gap:8px;margin-bottom:8px;}
-.st-sum div{flex:1;background:linear-gradient(135deg,#fff1f5,#fff8fb);border-radius:14px;padding:9px 10px;}
+.st-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px;}
+.st-sum div{min-width:0;background:linear-gradient(135deg,#fff1f5,#fff8fb);border-radius:14px;padding:9px 10px;}
 .st-sum span{display:block;font-size:10.5px;color:#b18ca0;}
 .st-sum b{font-size:15px;color:#ff5a72;}
+.st-sum b.g{color:#22a06b;}
+body.dark .st-sum b.g{color:#5fd39b;}
 .st-sec{font-size:11.5px;color:#9aa6b8;margin:10px 2px 6px;}
 .st-acct{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:13px;background:#f8fafd;margin-bottom:6px;}
 .st-acct .av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;}
@@ -877,6 +879,11 @@ body.dark .ev-cost-del{background:#3a2430;color:#ff8fa8;}
 .cal-cost-total{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 0;padding:7px 10px;border-radius:12px;background:#fff5f8;font-size:12px;color:#ff5a72;}
 .cal-cost-total b{font-size:13px;}
 .cr-cost{display:block;font-size:11px;color:#ff7d9c;margin-top:2px;}
+.cr-inc{display:block;font-size:11px;color:#22a06b;margin-top:2px;}
+.ev-inc-sum{color:#22a06b;}
+.ev-inc-del{background:#eefaf3;color:#22a06b;}
+body.dark .cr-inc{color:#5fd39b;}
+body.dark .ev-inc-del{background:#16281f;color:#5fd39b;}
 .ev-loc-inp{flex:1;min-width:0;border:0;background:transparent;font-size:13px;text-align:right;color:#2c3444;outline:none;padding:0;}
 .ev-loc-his{display:flex;flex-wrap:nowrap;gap:5px;padding:0 0 2px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;}
 .ev-loc-his::-webkit-scrollbar{display:none;height:0;}
@@ -1162,7 +1169,7 @@ body.dark .ym-years b{color:#e6e6e6;}
 .ev-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:none;background:#eceef2;color:#98a1ad;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 @media(hover:hover){.ev-x:active{background:#e2e5ea;}}
 .ev-card{background:#fff;border-radius:16px;margin-top:10px;padding:2px 14px;}
-.ev-row{display:flex;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid #f2f4f7;}
+.ev-row{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px solid #f2f4f7;}
 .ev-row:last-child{border-bottom:none;}
 .ev-l{font-size:15px;color:#23272e;flex:none;min-width:60px;}
 .ev-v{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px;color:#8b94a1;}
@@ -1727,6 +1734,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
       </div>
       <div class="ev-loc-his" id="evLocHis"></div>
     </div>
+    <div id="evMoreOut"></div>
     <div class="ev-card">
       <div class="ev-row ev-nav" onclick="openEvNote()">
         <span class="ev-l">备注</span>
@@ -1738,8 +1746,27 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
         <span class="ev-v"><em id="evMoreArrow" class="ev-more-arrow">›</em></span>
       </div>
     </div>
-    <div id="evMoreOut"></div>
     <div id="evMoreWrap" style="display:none;">
+    <div class="ev-card" id="evCardCost">
+      <div class="ev-row">
+        <span class="ev-l">支出</span>
+        <span class="ev-v"><b id="evCostSum" class="ev-cost-sum">¥0</b></span>
+      </div>
+      <div id="evCostList"></div>
+      <div class="ev-row ev-nav" onclick="evCostAdd()">
+        <span class="ev-l" style="color:#ff5a72;">＋ 添加支出</span>
+      </div>
+    </div>
+    <div class="ev-card" id="evCardInc">
+      <div class="ev-row">
+        <span class="ev-l">收入</span>
+        <span class="ev-v"><b id="evIncSum" class="ev-inc-sum">¥0</b></span>
+      </div>
+      <div id="evIncList"></div>
+      <div class="ev-row ev-nav" onclick="evIncAdd()">
+        <span class="ev-l" style="color:#22a06b;">＋ 添加收入</span>
+      </div>
+    </div>
     <div class="ev-card" id="evCardLunar">
       <div class="ev-row">
         <span class="ev-l">农历</span>
@@ -1762,16 +1789,6 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
       <div class="ev-row" id="repEndCountRow" style="display:none;">
         <span class="ev-l">重复次数</span>
         <span class="rep-step"><button type="button" onclick="repCountStep(-1)">−</button><b id="repCountVal">10</b><button type="button" onclick="repCountStep(1)">＋</button><em>次</em></span>
-      </div>
-    </div>
-    <div class="ev-card" id="evCardCost">
-      <div class="ev-row">
-        <span class="ev-l">花费</span>
-        <span class="ev-v"><b id="evCostSum" class="ev-cost-sum">¥0</b></span>
-      </div>
-      <div id="evCostList"></div>
-      <div class="ev-row ev-nav" onclick="evCostAdd()">
-        <span class="ev-l" style="color:#ff5a72;">＋ 添加花费</span>
       </div>
     </div>
     </div>
@@ -1930,8 +1947,8 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     </div>
     <div class="ym-grid" id="ymGrid"></div>
     <div class="btn-row" style="margin-top:12px;">
-      <button class="btn-sec" onclick="closeYmModal();openStatModal()">统计</button>
-      <button class="btn-pri" onclick="closeYmModal()">关闭</button>
+      <button class="btn-sec" style="flex:1;min-width:0;height:38px;" onclick="closeYmModal();openStatModal()">统计</button>
+      <button class="btn-pri" style="flex:1;min-width:0;height:38px;" onclick="closeYmModal()">关闭</button>
     </div>
   </div>
 </div>
@@ -4676,10 +4693,17 @@ async function xzUploadCloud(){
 /* ============================================================
    导出 / 导入（含大标题 & JSON 文件）
    ============================================================ */
+/* 本地备份：与云端同一套字段，新增功能只要进 packCloudData 就自动包含 */
+function exportPayload(){
+  const data = packCloudData();
+  data.app = "JLTime";
+  data.version = 2;
+  data.exportedAt = new Date().toISOString();
+  return data;
+}
 function openExportModal(){
   if(viewMode === "view") return;
-  const data = { title: getPageTitle(), cards: loadCards(), fun: loadFunItems(), treehole: localStorage.getItem("jlt_treehole"), daynight: localStorage.getItem("jlt_daynight") };
-  document.getElementById("exportText").value = JSON.stringify(data, null, 2);
+  document.getElementById("exportText").value = JSON.stringify(exportPayload(), null, 2);
   document.getElementById("exportModal").style.display = "flex";
 }
 function closeExportModal(){ document.getElementById("exportModal").style.display = "none"; }
@@ -4688,15 +4712,14 @@ function copyExportData(){
 }
 
 function downloadExportFile(){
-  const data = { title: getPageTitle(), cards: loadCards(), fun: loadFunItems(), treehole: localStorage.getItem("jlt_treehole"), daynight: localStorage.getItem("jlt_daynight") };
-  const json = JSON.stringify(data, null, 2);
+  const json = JSON.stringify(exportPayload(), null, 2);
   const blob = new Blob([json], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   const d = new Date();
   const pad = n => String(n).padStart(2, "0");
   a.href = url;
-  a.download = `JLTime数据_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
+  a.download = `JLTime备份_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -4790,6 +4813,11 @@ function applyImportedData(imported){
   renderFun();
   renderAllCards();
   if(typeof seedCalendar === "function") seedCalendar();   // 恢复账户/事项/生理期
+  // 导入后整页刷新，保证账户 / 日历 / 生理期 / 收藏都按新数据重画
+  try{ renderAcctList && renderAcctList(); }catch(e){}
+  try{ updateAcctPill && updateAcctPill(); }catch(e){}
+  try{ renderCalendar && renderCalendar(); }catch(e){}
+  try{ renderPeriodPanel && renderPeriodPanel(); }catch(e){}
   // 载入/导入的数据作为当前基线：清除改动标记，上传按钮不再出现红点
   if(typeof clearDirty === "function") clearDirty();
   return cards.length;
@@ -11116,7 +11144,7 @@ function itemsForDay(ds, vis, idx){
     if(!inVis(e.account)) return;
     if(!evHits(e, ds)) return;
     const repTxt = (e.rep && e.rep !== "none") ? evRepLabel(e) : "";
-    out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "", loc: e.loc || "", end: e.end || "", costs: e.costs || [],
+    out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "", loc: e.loc || "", end: e.end || "", costs: e.costs || [], incomes: e.incomes || [],
       time: e.time || (e.allDay ? "00:01" : "99:99"),
       sub: [e.allDay ? "全天" : e.time, acctById(e.account).name, e.loc ? "📍" + e.loc : "", repTxt].filter(Boolean).join(" · "), account: e.account, loc: e.loc || "" });
   });
@@ -11503,12 +11531,15 @@ function renderCalDay(vis, idx){
       + av + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
       + '<span class="cr-sub">' + escapeHtml(r.sub || "") + "</span>"
       + noteHtml
-      + (evCostsTotal(r.costs) > 0 ? '<span class="cr-cost">花费 ¥' + (Math.round(evCostsTotal(r.costs) * 100) / 100) + (evCostsBrief(r.costs) ? " · " + escapeHtml(evCostsBrief(r.costs)) : "") + "</span>" : "")
+      + (evCostsTotal(r.costs) > 0 ? '<span class="cr-cost">支出 ¥' + (Math.round(evCostsTotal(r.costs) * 100) / 100) + (evCostsBrief(r.costs) ? " · " + escapeHtml(evCostsBrief(r.costs)) : "") + "</span>" : "")
+      + (evCostsTotal(r.incomes) > 0 ? '<span class="cr-inc">收入 ¥' + (Math.round(evCostsTotal(r.incomes) * 100) / 100) + (evCostsBrief(r.incomes) ? " · " + escapeHtml(evCostsBrief(r.incomes)) : "") + "</span>" : "")
       + "</span></div>";
   }).join("");
   const _dayCost = rows.reduce(function(a, r){ return a + evCostsTotal(r.costs); }, 0);
-  if(_dayCost > 0){
-    box.innerHTML += '<div class="cal-cost-total"><span>当天花费</span><b>¥' + (Math.round(_dayCost * 100) / 100) + "</b></div>";
+  const _dayInc = rows.reduce(function(a, r){ return a + evCostsTotal(r.incomes); }, 0);
+  if(_dayCost > 0 || _dayInc > 0){
+    box.innerHTML += '<div class="cal-cost-total"><span>当天</span><span>支出 <b>¥' + (Math.round(_dayCost * 100) / 100) + "</b>"
+      + (_dayInc > 0 ? '　收入 <b style="color:#22a06b;">¥' + (Math.round(_dayInc * 100) / 100) + "</b>" : "") + "</span></div>";
   }
 }
 /* 点当天列表里的条目 → 跳到对应模块 */
@@ -11586,8 +11617,10 @@ function openEventModal(id){
     repEnd: ev.repEnd || "never", repEndDate: ev.repEndDate || "", repCount: ev.repCount || 10
   } : { rep: "none", repUnit: "day", repEvery: 1, repEnd: "never", repEndDate: "", repCount: 10 };
   _evCosts = ev && Array.isArray(ev.costs) ? ev.costs.map(function(c){ return { n: c.n || "", v: c.v === undefined || c.v === null ? "" : c.v }; }) : [];
+  _evIncs = ev && Array.isArray(ev.incomes) ? ev.incomes.map(function(c){ return { n: c.n || "", v: c.v === undefined || c.v === null ? "" : c.v }; }) : [];
   _evMoreOpen = false;
   evCostRender();
+  evIncRender();
   _evLoc = ev ? (ev.loc || "") : "";
   const locEl = document.getElementById("evLoc");
   if(locEl) locEl.value = _evLoc;
@@ -11680,11 +11713,11 @@ function renderStat(){
   }
   const accts = {};
   const placeDays = {};
-  let totalCost = 0, totalEvents = 0, totalDays = {};
+  let totalCost = 0, totalInc = 0, totalEvents = 0, totalDays = {};
   const ensure = id => {
     if(!accts[id]){
       const a = acctById(id) || { name: "未知", color: "#9aa6b8", avatar: "" };
-      accts[id] = { id: id, name: a.name, color: a.color || "#9aa6b8", avatar: a.avatar || "", days: {}, count: 0, cost: 0 };
+      accts[id] = { id: id, name: a.name, color: a.color || "#9aa6b8", avatar: a.avatar || "", days: {}, count: 0, cost: 0, inc: 0 };
     }
     return accts[id];
   };
@@ -11707,6 +11740,8 @@ function renderStat(){
     Object.keys(dayMap).forEach(ds => { a.days[ds] = 1; totalDays[ds] = 1; });
     const cst = evCostsTotal(e.costs);
     a.cost += cst; totalCost += cst;
+    const inc = evCostsTotal(e.incomes);
+    a.inc += inc; totalInc += inc;
   });
   // 轨迹卡片
   loadCards().forEach(function(c){
@@ -11728,7 +11763,8 @@ function renderStat(){
   const list = Object.keys(accts).map(k => accts[k]).sort((x, y) => (y.days ? Object.keys(y.days).length : 0) - (x.days ? Object.keys(x.days).length : 0));
   const fmt = n => "¥" + (Math.round(n * 100) / 100);
   let html = '<div class="st-sum">'
-    + '<div><span>花费合计</span><b>' + fmt(totalCost) + "</b></div>"
+    + '<div><span>支出合计</span><b>' + fmt(totalCost) + "</b></div>"
+    + '<div><span>收入合计</span><b class="g">' + fmt(totalInc) + "</b></div>"
     + '<div><span>有事项天数</span><b>' + Object.keys(totalDays).length + "</b></div>"
     + '<div><span>事项数</span><b>' + totalEvents + "</b></div>"
     + "</div>";
@@ -11745,7 +11781,7 @@ function renderStat(){
     return '<div class="st-acct">' + av
       + '<span class="nm">' + escapeHtml(a.name) + "</span>"
       + '<span class="vv">' + Object.keys(a.days).length + " 天 · " + a.count + " 项</span>"
-      + '<span class="mm">' + (a.cost ? fmt(a.cost) : "") + "</span></div>";
+      + '<span class="mm">' + (a.cost ? fmt(a.cost) : "") + (a.inc ? ' <span class="mm" style="color:#22a06b;">+' + fmt(a.inc) + "</span>" : "") + "</span></div>";
   }).join("");
   const places = Object.keys(placeDays).map(k => ({ n: k, d: Object.keys(placeDays[k]).length }))
     .sort((x, y) => y.d - x.d);
@@ -11772,7 +11808,8 @@ function evMoreRefresh(force){
   const items = [
     ["evCardLunar", !!_evLunar, "农历"],
     ["evCardRep", (rep.rep && rep.rep !== "none"), "重复"],
-    ["evCardCost", (_evCosts || []).some(c => (c.v || c.n)), "花费"]
+    ["evCardCost", (_evCosts || []).some(c => (c.v || c.n)), "支出"],
+    ["evCardInc", (_evIncs || []).some(c => (c.v || c.n)), "收入"]
   ];
   items.forEach(function(it){
     const el = document.getElementById(it[0]);
@@ -11791,7 +11828,7 @@ function evMoreRefresh(force){
   const badge = document.getElementById("evMoreBadge");
   if(badge) badge.textContent = hasRest ? "" : "已展开";
 }
-/* ---- 花费 ---- */
+/* ---- 支出 / 收入 ---- */
 let _evCosts = [];
 function evCostRender(){
   const box = document.getElementById("evCostList");
@@ -11826,6 +11863,39 @@ function evCostSet(i, k, v){
 function evCostDel(i){
   _evCosts.splice(i, 1);
   evCostRender();
+}
+let _evIncs = [];
+function evIncRender(){
+  const box = document.getElementById("evIncList");
+  if(!box) return;
+  box.innerHTML = (_evIncs || []).map(function(c, i){
+    return '<div class="ev-cost-row">'
+      + '<input class="ev-cost-name" placeholder="名称（可不填）" value="' + escapeHtml(c.n || "") + '" oninput="evIncSet(' + i + ',\'n\',this.value)">'
+      + '<input class="ev-cost-num" type="number" inputmode="decimal" placeholder="0" value="' + (c.v ? c.v : "") + '" oninput="evIncSet(' + i + ',\'v\',this.value)">'
+      + '<button type="button" class="ev-cost-del ev-inc-del" onclick="evIncDel(' + i + ')">✕</button>'
+      + "</div>";
+  }).join("");
+  evIncSum();
+}
+function evIncSum(){
+  const sum = (_evIncs || []).reduce(function(a, c){ return a + (parseFloat(c.v) || 0); }, 0);
+  const el = document.getElementById("evIncSum");
+  if(el) el.textContent = "¥" + (Math.round(sum * 100) / 100);
+  evMoreRefresh();
+}
+function evIncAdd(){
+  _evIncs = _evIncs || [];
+  _evIncs.push({ n: "", v: "" });
+  evIncRender();
+}
+function evIncSet(i, k, v){
+  if(!_evIncs[i]) return;
+  _evIncs[i][k] = v;
+  evIncSum();
+}
+function evIncDel(i){
+  _evIncs.splice(i, 1);
+  evIncRender();
 }
 function evCostsTotal(arr){
   return (arr || []).reduce(function(a, c){ return a + (parseFloat(c.v) || 0); }, 0);
@@ -12342,6 +12412,8 @@ function saveEventModal(){
     title: title, date: date, end: end || "", time: time, etime: etime, allDay: allDay ? 1 : 0,
     note: note, account: account, loc: (_evLoc || "").trim(),
     costs: (_evCosts || []).filter(function(c){ return c && (c.n || parseFloat(c.v) > 0); })
+      .map(function(c){ return { n: String(c.n || "").trim(), v: Math.round((parseFloat(c.v) || 0) * 100) / 100 }; }),
+    incomes: (_evIncs || []).filter(function(c){ return c && (c.n || parseFloat(c.v) > 0); })
       .map(function(c){ return { n: String(c.n || "").trim(), v: Math.round((parseFloat(c.v) || 0) * 100) / 100 }; }),
     rep: rep.rep || "none", repUnit: rep.repUnit || "day", repEvery: rep.repEvery || 1,
     repEnd: rep.repEnd || "never", repEndDate: rep.repEndDate || "", repCount: rep.repCount || 10,
