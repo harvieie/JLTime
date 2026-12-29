@@ -904,8 +904,9 @@ body.dark .ev-inc-del{background:#16281f;color:#5fd39b;}
 .ev-loc-chip.on{background:#ffe8ef;color:#ff5a72;}
 
 .cal-line.se{left:calc(50% - 12.5px);right:calc(50% - 12.5px);border-radius:2px;}
-.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:2px;top:50%;transform:translateY(-50%);height:10px;line-height:10px;padding:0 2.5px;border-radius:5px;background:#fff;color:#5b6678;font-size:7.5px;font-weight:700;}
-.cal-line.alt[data-n]::after{top:50%;right:2px;}
+.cal-line[data-n]{right:11px;}
+.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:-12px;bottom:0;width:12px;text-align:center;font-size:7.5px;line-height:9px;height:9px;color:#8f9cb0;font-weight:700;font-style:normal;}
+.cal-line.alt[data-n]::after{bottom:9px;}
 .cal-cell.other{opacity:.45;}
 .cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
 .cal-num{font-size:14.5px;width:25px;height:25px;line-height:25px;border-radius:8px;text-align:center;color:#3b4657;font-weight:600;flex:none;}
@@ -1135,7 +1136,7 @@ body.dark .drawer{background:#1e2026;}
 body.dark .dr-btn{background:#262a31;border-color:#343943;color:#dfe3ea;}
 body.dark .dr-sep{background:#2f333b;}
 body.dark .cal-card,body.dark .cal-daycard,body.dark .pd-card,body.dark .pd-hist{background:#22252c;border-color:#33363f;}
-body.dark .cal-line[data-n]::after{background:#22252c;color:#cfd3da;}
+body.dark .cal-line[data-n]::after{color:#9aa6b8;}
 body.dark .cal-date-m,body.dark .cal-dayhead span{color:#e6e6e6;}
 body.dark .cal-num{color:#cfd3da;}
 body.dark .cal-nav{background:#2a2d34;color:#cfd3da;}
@@ -1428,6 +1429,7 @@ mark.lst-hit{background:#ffd76a;color:#7a4d00;border-radius:3px;padding:0 1px;fo
 .lst-pop .pnone{text-align:center;color:#b6c0cf;font-size:12px;padding:12px;}
 /* ===== 中间弹窗（表单/搜索） ===== */
 .lst-cmask{position:fixed;inset:0;z-index:8870;background:rgba(28,32,40,.34);display:none;}
+.modal-overlay,.drawer-mask,.acct-pop-mask,.lst-popmask,.lst-cmask,.lst-sheet-mask,.lightbox{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
 .lst-cmask.open{display:block;}
 .lst-center{position:fixed;inset:0;z-index:8871;display:none;align-items:center;justify-content:center;padding:20px 14px;box-sizing:border-box;pointer-events:none;}
 .lst-center.open{display:flex;}
@@ -9243,6 +9245,7 @@ function lstSecMenu(ev, lid, si){
     + '<div class="lst-sheet-row"><span class="lk">名称</span><input type="text" id="lstSecName" value="' + escapeHtml(s.name) + '"></div>'
     + '<button class="lst-sheet-btn pri" onclick="lstSecSave(\'' + lid + '\',' + si + ')">保存名称</button>'
     + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'addrow\')">在这一类加一行</button>'
+    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'addsec\')">这类下加一类</button>'
     + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'up\')">这一行上移</button>'
     + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'down\')">这一行下移</button>'
     + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'hide\')">隐藏这一行</button>'
@@ -9263,6 +9266,7 @@ function lstSecAct(lid, si, act){
   const s = l.sections[si]; if(!s) return;
   if(act === "addrow") s.items.push({ id: lstUid(), name: "新物品", cells: {} });
   if(act === "hide") s.hidden = true;
+  if(act === "addsec"){ const ns = { id: lstUid(), name: "新类别", collapsed: false, items: [{ id: lstUid(), name: "新物品", cells: {} }] }; l.sections.splice(si + 1, 0, ns); }
   if(act === "up" && si > 0) l.sections.splice(si - 1, 0, l.sections.splice(si, 1)[0]);
   if(act === "down" && si < l.sections.length - 1) l.sections.splice(si + 1, 0, l.sections.splice(si, 1)[0]);
   if(act === "clear") s.items.forEach(it => it.cells = {});
