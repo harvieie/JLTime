@@ -904,8 +904,8 @@ body.dark .ev-inc-del{background:#16281f;color:#5fd39b;}
 .ev-loc-chip.on{background:#ffe8ef;color:#ff5a72;}
 
 .cal-line.se{left:calc(50% - 12.5px);right:calc(50% - 12.5px);border-radius:2px;}
-.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:1px;top:-6px;font-size:8px;line-height:1;color:#9aa6b8;font-weight:600;}
-.cal-line.alt[data-n]::after{top:-15px;right:-1px;}
+.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:2px;top:50%;transform:translateY(-50%);height:10px;line-height:10px;padding:0 2.5px;border-radius:5px;background:#fff;color:#5b6678;font-size:7.5px;font-weight:700;}
+.cal-line.alt[data-n]::after{top:50%;right:2px;}
 .cal-cell.other{opacity:.45;}
 .cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
 .cal-num{font-size:14.5px;width:25px;height:25px;line-height:25px;border-radius:8px;text-align:center;color:#3b4657;font-weight:600;flex:none;}
@@ -1135,6 +1135,7 @@ body.dark .drawer{background:#1e2026;}
 body.dark .dr-btn{background:#262a31;border-color:#343943;color:#dfe3ea;}
 body.dark .dr-sep{background:#2f333b;}
 body.dark .cal-card,body.dark .cal-daycard,body.dark .pd-card,body.dark .pd-hist{background:#22252c;border-color:#33363f;}
+body.dark .cal-line[data-n]::after{background:#22252c;color:#cfd3da;}
 body.dark .cal-date-m,body.dark .cal-dayhead span{color:#e6e6e6;}
 body.dark .cal-num{color:#cfd3da;}
 body.dark .cal-nav{background:#2a2d34;color:#cfd3da;}
@@ -1345,8 +1346,10 @@ body.dark .acct-li .ablock{background:#3a2a30;border-color:#5b3a46;color:#ff9fbb
 .lst-chip.title{flex:1.02;}
 .lst-chip.title b{overflow:hidden;}
 .lst-chip.title b .lst-mq{display:inline-block;white-space:nowrap;}
-.lst-chip.title b.mq-run .lst-mq{animation:lstMq 5.2s ease-in-out infinite alternate;}
-@keyframes lstMq{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--d,0px))}}
+.lst-chip.title b .lst-mq{display:inline-flex;white-space:nowrap;}
+.lst-chip.title b .lst-mq span{padding-right:26px;}
+.lst-chip.title b .lst-mq.run{animation:lstMq 6s linear infinite;}
+@keyframes lstMq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .lst-chip.place{flex:0.9;}
 .lst-chip .lst-inline{font-size:11.5px;font-weight:700;}
 /* 表格 */
@@ -8932,12 +8935,15 @@ function lstApplyMarquee(){
   document.querySelectorAll(".lst-card .lst-chip.title b").forEach(b => {
     if(!b || b.querySelector(".lst-inline")) return;
     const t = b.textContent || "";
-    b.classList.remove("mq-run");
-    b.innerHTML = '<span class="lst-mq">' + escapeHtml(t) + "</span>";
+    b.innerHTML = '<span class="lst-mq"><span>' + escapeHtml(t) + '</span><span>' + escapeHtml(t) + "</span></span>";
     const sp = b.firstChild;
-    if(sp && sp.scrollWidth > b.clientWidth + 2){
-      sp.style.setProperty("--d", (b.clientWidth - sp.scrollWidth - 2) + "px");
-      b.classList.add("mq-run");
+    if(!sp) return;
+    const w = sp.firstChild ? sp.firstChild.getBoundingClientRect().width : sp.scrollWidth / 2;
+    if(w > b.clientWidth + 2){
+      sp.classList.add("run");
+      sp.style.animationDuration = Math.max(4.5, w / 22) + "s";
+    } else {
+      b.textContent = t;
     }
   });
 }
@@ -8951,12 +8957,7 @@ function lstCloseAll(){
 }
 function lstCloseSheet(){ lstCloseAll(); }
 function lstSheetOpen(html){
-  lstPopCloseOnly(); lstCenterCloseOnly();
-  const sm = document.getElementById("lstSheet"), mk = document.getElementById("lstMask");
-  if(!sm || !mk) return;
-  sm.innerHTML = html;
-  mk.classList.add("open");
-  requestAnimationFrame(() => sm.classList.add("open"));
+  lstCenterOpen(html);
 }
 function lstPopCloseOnly(){
   const p = document.getElementById("lstPop"), mk = document.getElementById("lstPopMask");
@@ -9290,6 +9291,25 @@ function lstDelUser(lid, mid){
   l.sections.forEach(s => (s.items || []).forEach(it => { if(it.cells) delete it.cells[mid]; }));
   l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
 }
+function lstColorEmoji(c){
+  const h = String(c || "").replace("#", "");
+  if(h.length < 6) return "⚪";
+  const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+  const max = Math.max(r,g,b), min = Math.min(r,g,b), l = (max+min)/2;
+  if(max - min < 26) return l > 200 ? "⚪" : (l < 70 ? "⚫" : "🟤");
+  let hue = 0;
+  if(max === r) hue = ((g-b)/(max-min)) % 6;
+  else if(max === g) hue = (b-r)/(max-min) + 2;
+  else hue = (r-g)/(max-min) + 4;
+  hue = (hue*60 + 360) % 360;
+  if(hue < 20 || hue >= 330) return "🔴";
+  if(hue < 45) return "🟠";
+  if(hue < 70) return "🟡";
+  if(hue < 165) return "🟢";
+  if(hue < 200) return "🔵";
+  if(hue < 255) return "🟣";
+  return "🟠";
+}
 function lstAccountGroups(){
   let arr = [];
   try{ arr = loadAccounts().filter(a => (typeof acctGroupOf === "function" ? acctGroupOf(a) : a.type) !== "func"); }catch(e){ arr = []; }
@@ -9307,7 +9327,7 @@ function lstAddUser(lid, mid){
   h += '<div class="lst-sheet-row"><span class="lk">账户</span><select id="lstUAcct" onchange="lstUAcctPick()"><option value="">自定义</option>';
   groups.forEach(g => {
     if(!g.list.length) return;
-    h += '<optgroup label="' + g.t + '">' + g.list.map(a => '<option value="' + a.id + '"' + (cur && cur.name === a.name ? " selected" : "") + ">" + escapeHtml((a.avatar && !/^(data:|https?:)/.test(a.avatar) ? a.avatar + " " : "") + a.name) + "</option>").join("") + "</optgroup>";
+    h += '<optgroup label="' + g.t + '">' + g.list.map(a => '<option value="' + a.id + '"' + (cur && cur.name === a.name ? " selected" : "") + ">" + escapeHtml(((a.avatar && !/^(data:|https?:)/.test(a.avatar)) ? a.avatar : lstColorEmoji(a.color)) + " " + a.name) + "</option>").join("") + "</optgroup>";
   });
   h += "</select></div>";
   h += '<div class="lst-sheet-row"><span class="lk">头像</span><input type="text" id="lstUAv" maxlength="4" value="' + escapeHtml(cur ? (cur.avatar || "") : "") + '" placeholder="emoji（可空，用颜色圆点）"></div>';
