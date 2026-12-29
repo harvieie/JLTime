@@ -818,19 +818,65 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-date-d{font-size:10.5px;color:#98a4b6;line-height:1.1;}
 .cal-navs{display:flex;gap:4px;flex:none;margin-left:auto;}
 .cal-nav{width:29px;height:29px;border-radius:10px;border:none;background:#f3f6fb;color:#5b6b82;font-size:15px;line-height:1;cursor:pointer;padding:0;}
-.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11px;color:#9aa6b8;text-align:center;padding:2px 0 4px;}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;color:#9aa6b8;text-align:center;padding:2px 0 4px;}
 .cal-week .sun,.cal-week .sat{color:#e8839c;}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;touch-action:pan-y;}
-.cal-cell{min-width:0;min-height:52px;border-radius:11px;padding:3px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;overflow:visible;background:transparent;}
+.cal-cell{min-width:0;min-height:56px;border-radius:11px;padding:3px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;overflow:visible;background:transparent;}
 .cal-line{position:absolute;height:3px;border-radius:2px;left:-1px;right:-1px;bottom:3px;pointer-events:none;opacity:.92;}
 /* 起止都对齐「日期数字」的左右边界（数字 23px 居中） */
-.cal-line.ls{left:calc(50% - 11.5px);border-radius:2px 0 0 2px;}
-.cal-line.le{right:calc(50% - 11.5px);border-radius:0 2px 2px 0;}
+.cal-line.ls{left:calc(50% - 12.5px);border-radius:2px 0 0 2px;}
+.cal-line.le{right:calc(50% - 12.5px);border-radius:0 2px 2px 0;}
 .cal-line.lm{left:-1px;right:-1px;border-radius:0;}
 .cal-cardn{position:absolute;right:0;bottom:10px;font-size:8px;line-height:1;color:#9fb0c4;font-weight:600;}
 .cal-locs{position:absolute;right:0;bottom:21px;max-height:22px;width:12px;display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:none;z-index:2;}
 .cal-locs::-webkit-scrollbar{display:none;width:0;height:0;}
 .cal-locs span{font-size:7px;line-height:1.0;color:#8f9cb0;font-weight:700;letter-spacing:0;}
+body.dark .st-acct{background:#1e232e;}
+body.dark .st-kinds button{background:#232936;color:#98a2b3;}
+body.dark .st-kinds button.on{background:#3a2430;color:#ff8fa8;}
+body.dark .st-place{background:#232936;color:#a9b4c6;}
+body.dark .st-cus input,body.dark .ev-cost-row input{background:#232936;color:#dfe4ec;}
+body.dark .st-sum div{background:linear-gradient(135deg,#2a1f26,#221c24);}
+body.dark .st-nav button{background:#232936;color:#9aa6b8;}
+body.dark .cal-cost-total{background:#2a1f26;color:#ff8fa8;}
+body.dark .cr-cost{color:#ff9db4;}
+body.dark .ev-cost-del{background:#3a2430;color:#ff8fa8;}
+.st-sheet{max-height:86vh;display:flex;flex-direction:column;}
+.st-kinds{display:flex;gap:6px;padding:2px 2px 8px;}
+.st-kinds button{flex:1;height:32px;border:0;border-radius:10px;background:#f4f6fb;color:#6b7585;font-size:12.5px;font-weight:600;}
+.st-kinds button.on{background:#ffe8ef;color:#ff5a72;}
+.st-nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0 8px;font-size:13px;color:#3b4657;}
+.st-nav button{width:28px;height:28px;border:0;border-radius:9px;background:#f4f6fb;color:#7b8697;font-size:14px;}
+.st-cus{display:none;align-items:center;gap:6px;padding:0 0 8px;}
+.st-cus input{flex:1;min-width:0;height:32px;border:0;border-radius:9px;background:#f4f6fb;padding:0 8px;font-size:12px;color:#2c3444;}
+.st-cus span{font-size:12px;color:#9aa6b8;}
+.st-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px;}
+.st-sum{display:flex;gap:8px;margin-bottom:8px;}
+.st-sum div{flex:1;background:linear-gradient(135deg,#fff1f5,#fff8fb);border-radius:14px;padding:9px 10px;}
+.st-sum span{display:block;font-size:10.5px;color:#b18ca0;}
+.st-sum b{font-size:15px;color:#ff5a72;}
+.st-sec{font-size:11.5px;color:#9aa6b8;margin:10px 2px 6px;}
+.st-acct{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:13px;background:#f8fafd;margin-bottom:6px;}
+.st-acct .av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;}
+.st-acct .nm{flex:1;min-width:0;font-size:12.5px;color:#2c3444;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.st-acct .vv{font-size:11px;color:#8894a6;flex:none;}
+.st-acct .mm{font-size:12px;color:#ff5a72;font-weight:600;flex:none;min-width:52px;text-align:right;}
+.st-places{display:flex;flex-wrap:wrap;gap:6px;}
+.st-place{font-size:11.5px;color:#5d6b7e;background:#f4f6fb;border-radius:10px;padding:5px 9px;}
+.st-place b{color:#ff5a72;margin-left:3px;}
+.st-empty{text-align:center;color:#b6c0cf;font-size:12px;padding:24px 0;}
+.ev-more-badge{font-size:10px;color:#ff5a72;margin-left:4px;}
+.ev-more-arrow{display:inline-block;transition:transform .18s;font-style:normal;color:#b8c2d0;}
+.ev-more-arrow.open{transform:rotate(90deg);}
+.ev-cost-row{display:flex;align-items:center;gap:6px;padding:2px 0;}
+.ev-cost-row input{flex:1;min-width:0;border:0;background:#f6f8fb;border-radius:9px;height:32px;padding:0 10px;font-size:12.5px;color:#2c3444;outline:none;}
+.ev-cost-row input.ev-cost-name{flex:1.15;}
+.ev-cost-row input.ev-cost-num{flex:.85;text-align:right;}
+.ev-cost-del{width:26px;height:26px;flex:none;border-radius:8px;background:#fff1f4;color:#ff5a72;border:0;font-size:12px;line-height:1;}
+.ev-cost-sum{color:#ff5a72;}
+.cal-cost-total{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 0;padding:7px 10px;border-radius:12px;background:#fff5f8;font-size:12px;color:#ff5a72;}
+.cal-cost-total b{font-size:13px;}
+.cr-cost{display:block;font-size:11px;color:#ff7d9c;margin-top:2px;}
 .ev-loc-inp{flex:1;min-width:0;border:0;background:transparent;font-size:13px;text-align:right;color:#2c3444;outline:none;padding:0;}
 .ev-loc-his{display:flex;flex-wrap:nowrap;gap:5px;padding:0 0 2px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;}
 .ev-loc-his::-webkit-scrollbar{display:none;height:0;}
@@ -838,12 +884,12 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .ev-loc-chip{flex:none;font-size:11px;padding:3px 8px;border-radius:9px;background:#f4f6fb;color:#6b7585;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
 .ev-loc-chip.on{background:#ffe8ef;color:#ff5a72;}
 
-.cal-line.se{left:calc(50% - 11.5px);right:calc(50% - 11.5px);border-radius:2px;}
+.cal-line.se{left:calc(50% - 12.5px);right:calc(50% - 12.5px);border-radius:2px;}
 .cal-line[data-n]::after{content:attr(data-n);position:absolute;right:-10px;top:-6px;font-size:8px;line-height:1;color:#9aa6b8;font-weight:600;}
 .cal-line.alt[data-n]::after{top:-15px;right:-1px;}
 .cal-cell.other{opacity:.45;}
 .cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
-.cal-num{font-size:13px;width:23px;height:23px;line-height:23px;border-radius:8px;text-align:center;color:#3b4657;font-weight:600;flex:none;}
+.cal-num{font-size:14.5px;width:25px;height:25px;line-height:25px;border-radius:8px;text-align:center;color:#3b4657;font-weight:600;flex:none;}
 .cal-cell.today .cal-num{background:var(--primary);color:#fff;}
 /* 生理期配色（照参考图） */
 .cal-cell.pd-rec .cal-num{background:#ff5a72;color:#fff;}
@@ -853,21 +899,21 @@ body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-tod
 .cal-cell.pd-safe .cal-num{color:#8b6bd9;}
 .cal-cell.pd-ovu::after{content:"★";position:absolute;left:calc(50% + 9px);top:4px;font-size:8px;line-height:1;color:#ff9a2e;}
 .cal-marks{display:flex;align-items:center;justify-content:center;align-content:center;flex-wrap:wrap;gap:1.5px;width:46px;max-width:100%;margin:0 auto;max-height:28px;overflow:hidden;}
-.cal-mk{width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;overflow:hidden;flex:none;background:#f2f5fa;color:#fff;letter-spacing:0;}
+.cal-mk{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;overflow:hidden;flex:none;background:#f2f5fa;color:#fff;letter-spacing:0;}
 .cal-mk img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
 .cal-mk.cal-mk-img{width:13px;height:13px;}
 .cal-mk.dot{width:6px;height:6px;border-radius:50%;background:#4fc3f7;}
 .cal-mk.more{width:auto;font-size:8px;color:#9aa6b8;background:transparent;}
 .cal-mk.star{background:#fff3e0;color:#ff9a2e;font-size:10px;font-weight:700;}
 .cal-mk.pd-start{box-shadow:inset 0 0 0 1px rgba(255,91,138,.35);}
-.cal-hol{position:absolute;top:0;right:0;font-size:9.5px;line-height:1;padding:1px 3.5px;border-radius:5px;font-weight:700;letter-spacing:0;pointer-events:none;white-space:nowrap;z-index:3;}
+.cal-hol{position:absolute;top:0;right:0;font-size:10px;line-height:1;padding:1px 3.5px;border-radius:5px;font-weight:700;letter-spacing:0;pointer-events:none;white-space:nowrap;z-index:3;}
 .cal-hol.off{background:#ffe1e8;color:#e0405e;}
 .cal-hol.work{background:#e2ecfb;color:#3f6fb5;}
 body.dark .cal-hol.off{background:#4a2b36;color:#ff9fbb;}
 body.dark .cal-hol.work{background:#28344a;color:#9bb8e6;}
-.cal-lunar{font-size:8.5px;line-height:1;color:#a5b1c2;margin-top:-4px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0;}
+.cal-lunar{font-size:9.5px;line-height:1;color:#a5b1c2;margin-top:-1px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0;}
 body.dark .cal-lunar{color:#8b93a1;}
-.cal-cell{min-height:52px;}
+.cal-cell{min-height:56px;}
 .cal-grid{align-items:stretch;}
 .cr-note.md{white-space:normal;text-overflow:clip;max-height:54px;overflow:hidden;font-size:11.5px;color:#8b98ab;line-height:1.55;word-break:break-word;}
 .cr-note.md.open{max-height:none;}
@@ -1648,6 +1694,13 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
       <input id="evTitle" class="ev-title" placeholder="输入..." maxlength="40">
     </div>
     <div class="ev-card">
+      <input type="hidden" id="evAccount">
+      <div class="ev-row ev-nav" onclick="openEvAcct()">
+        <span class="ev-l">账户</span>
+        <span class="ev-v ev-acct-v"><span class="ev-acct-av" id="evAcctAv"></span><b id="evAcctName">选择账户</b><em>›</em></span>
+      </div>
+    </div>
+    <div class="ev-card">
       <div class="ev-row">
         <span class="ev-l">全天事件</span>
         <label class="ev-switch"><input type="checkbox" id="evAllDay" onchange="evToggleAllDay()"><i></i></label>
@@ -1669,11 +1722,31 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     </div>
     <div class="ev-card">
       <div class="ev-row">
+        <span class="ev-l">地点</span>
+        <input id="evLoc" class="ev-loc-inp" placeholder="可不填" autocomplete="off" oninput="_evLoc=this.value;">
+      </div>
+      <div class="ev-loc-his" id="evLocHis"></div>
+    </div>
+    <div class="ev-card">
+      <div class="ev-row ev-nav" onclick="openEvNote()">
+        <span class="ev-l">备注</span>
+        <span class="ev-v"><b id="evNotePrev" class="ev-note-prev">添加备注、图片</b><em>›</em></span>
+      </div>
+      <textarea id="evNote" style="display:none;"></textarea>
+      <div class="ev-row ev-nav" id="evMoreRow" onclick="evMoreToggle()">
+        <span class="ev-l" style="color:#8b93a1;">更多设置<span id="evMoreBadge" class="ev-more-badge"></span></span>
+        <span class="ev-v"><em id="evMoreArrow" class="ev-more-arrow">›</em></span>
+      </div>
+    </div>
+    <div id="evMoreOut"></div>
+    <div id="evMoreWrap" style="display:none;">
+    <div class="ev-card" id="evCardLunar">
+      <div class="ev-row">
         <span class="ev-l">农历</span>
         <label class="ev-switch"><input type="checkbox" id="evLunar" onchange="evToggleLunar()"><i></i></label>
       </div>
     </div>
-    <div class="ev-card">
+    <div class="ev-card" id="evCardRep">
       <div class="ev-row ev-nav" onclick="openRepPicker()">
         <span class="ev-l">重复</span>
         <span class="ev-v"><b id="evRepText">永不</b><em>›</em></span>
@@ -1691,24 +1764,16 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
         <span class="rep-step"><button type="button" onclick="repCountStep(-1)">−</button><b id="repCountVal">10</b><button type="button" onclick="repCountStep(1)">＋</button><em>次</em></span>
       </div>
     </div>
-    <div class="ev-card">
+    <div class="ev-card" id="evCardCost">
       <div class="ev-row">
-        <span class="ev-l">地点</span>
-        <input id="evLoc" class="ev-loc-inp" placeholder="可不填" autocomplete="off" oninput="_evLoc=this.value;">
+        <span class="ev-l">花费</span>
+        <span class="ev-v"><b id="evCostSum" class="ev-cost-sum">¥0</b></span>
       </div>
-      <div class="ev-loc-his" id="evLocHis"></div>
+      <div id="evCostList"></div>
+      <div class="ev-row ev-nav" onclick="evCostAdd()">
+        <span class="ev-l" style="color:#ff5a72;">＋ 添加花费</span>
+      </div>
     </div>
-    <div class="ev-card">
-      <input type="hidden" id="evAccount">
-      <div class="ev-row ev-nav" onclick="openEvAcct()">
-        <span class="ev-l">账户</span>
-        <span class="ev-v ev-acct-v"><span class="ev-acct-av" id="evAcctAv"></span><b id="evAcctName">选择账户</b><em>›</em></span>
-      </div>
-      <div class="ev-row ev-nav" onclick="openEvNote()">
-        <span class="ev-l">备注</span>
-        <span class="ev-v"><b id="evNotePrev" class="ev-note-prev">添加备注、图片</b><em>›</em></span>
-      </div>
-      <textarea id="evNote" style="display:none;"></textarea>
     </div>
     <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:12px;">
       <button class="btn-pri" onclick="saveEventModal()" style="padding:8px 14px;font-size:13px;white-space:nowrap;">保存</button>
@@ -1865,8 +1930,33 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     </div>
     <div class="ym-grid" id="ymGrid"></div>
     <div class="btn-row" style="margin-top:12px;">
+      <button class="btn-sec" onclick="closeYmModal();openStatModal()">统计</button>
       <button class="btn-pri" onclick="closeYmModal()">关闭</button>
     </div>
+  </div>
+</div>
+
+<!-- 统计 -->
+<div class="modal-overlay" id="statModal">
+  <div class="modal-box st-sheet" style="max-width:420px;">
+    <div class="rep-head"><button type="button" onclick="closeStatModal()">‹</button><b>统计</b><span></span></div>
+    <div class="st-kinds">
+      <button type="button" data-k="week" onclick="stSetKind('week')">周</button>
+      <button type="button" data-k="month" onclick="stSetKind('month')">月</button>
+      <button type="button" data-k="year" onclick="stSetKind('year')">年</button>
+      <button type="button" data-k="custom" onclick="stSetKind('custom')">自定义</button>
+    </div>
+    <div class="st-nav" id="stNav">
+      <button type="button" onclick="stShift(-1)">‹</button>
+      <b id="stLabel">2026年12月</b>
+      <button type="button" onclick="stShift(1)">›</button>
+    </div>
+    <div class="st-cus" id="stCus">
+      <input type="date" id="stCusA" onchange="stCusChange()">
+      <span>至</span>
+      <input type="date" id="stCusB" onchange="stCusChange()">
+    </div>
+    <div class="st-body" id="stBody"></div>
   </div>
 </div>
 
@@ -8871,7 +8961,7 @@ function bindTapClean(){
     pdModal: "closePdModal", thModal: "closeThModal", thdModal: "thdClose",
     musicModal: "closeMusicModal", gsModal: "closeGlobalSearch", favModal: "closeFavModal",
     anniModal: "closeAnniModal", xzModal: "closeXzModal", xzUserModal: "closeXzUserModal",
-    footIconModal: "closeFootIconModal", loginLogModal: "closeLoginLogModal"
+    footIconModal: "closeFootIconModal", loginLogModal: "closeLoginLogModal", statModal: "closeStatModal"
   };
   document.addEventListener("click", function(e){
     const ov = e.target;
@@ -11026,7 +11116,7 @@ function itemsForDay(ds, vis, idx){
     if(!inVis(e.account)) return;
     if(!evHits(e, ds)) return;
     const repTxt = (e.rep && e.rep !== "none") ? evRepLabel(e) : "";
-    out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "", loc: e.loc || "", end: e.end || "",
+    out.push({ kind: "event", id: e.id, title: e.title, note: e.note || "", loc: e.loc || "", end: e.end || "", costs: e.costs || [],
       time: e.time || (e.allDay ? "00:01" : "99:99"),
       sub: [e.allDay ? "全天" : e.time, acctById(e.account).name, e.loc ? "📍" + e.loc : "", repTxt].filter(Boolean).join(" · "), account: e.account, loc: e.loc || "" });
   });
@@ -11412,8 +11502,14 @@ function renderCalDay(vis, idx){
     return '<div class="cal-row" onclick="calOpenItem(\'' + r.kind + '\',\'' + r.id + '\')">'
       + av + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
       + '<span class="cr-sub">' + escapeHtml(r.sub || "") + "</span>"
-      + noteHtml + "</span></div>";
+      + noteHtml
+      + (evCostsTotal(r.costs) > 0 ? '<span class="cr-cost">花费 ¥' + (Math.round(evCostsTotal(r.costs) * 100) / 100) + (evCostsBrief(r.costs) ? " · " + escapeHtml(evCostsBrief(r.costs)) : "") + "</span>" : "")
+      + "</span></div>";
   }).join("");
+  const _dayCost = rows.reduce(function(a, r){ return a + evCostsTotal(r.costs); }, 0);
+  if(_dayCost > 0){
+    box.innerHTML += '<div class="cal-cost-total"><span>当天花费</span><b>¥' + (Math.round(_dayCost * 100) / 100) + "</b></div>";
+  }
 }
 /* 点当天列表里的条目 → 跳到对应模块 */
 function calOpenItem(kind, id){
@@ -11457,6 +11553,7 @@ function evToggleLunar(){
   const el = document.getElementById("evLunar");
   _evLunar = (el && el.checked) ? 1 : 0;
   evRepRefresh();
+  evMoreRefresh();
   if(_evLunar) showToast("已切到农历：重复按农历日期走", 2);
 }
 function openEventModal(id){
@@ -11488,6 +11585,9 @@ function openEventModal(id){
     rep: ev.rep || "none", repUnit: ev.repUnit || "day", repEvery: ev.repEvery || 1,
     repEnd: ev.repEnd || "never", repEndDate: ev.repEndDate || "", repCount: ev.repCount || 10
   } : { rep: "none", repUnit: "day", repEvery: 1, repEnd: "never", repEndDate: "", repCount: 10 };
+  _evCosts = ev && Array.isArray(ev.costs) ? ev.costs.map(function(c){ return { n: c.n || "", v: c.v === undefined || c.v === null ? "" : c.v }; }) : [];
+  _evMoreOpen = false;
+  evCostRender();
   _evLoc = ev ? (ev.loc || "") : "";
   const locEl = document.getElementById("evLoc");
   if(locEl) locEl.value = _evLoc;
@@ -11496,6 +11596,7 @@ function openEventModal(id){
   const lunEl = document.getElementById("evLunar");
   if(lunEl) lunEl.checked = !!_evLunar;
   evRepRefresh();
+  evMoreRefresh();
   document.getElementById("evDelBtn").style.display = ev ? "" : "none";
   document.getElementById("evModal").style.display = "flex";
   if(!ev){
@@ -11506,6 +11607,234 @@ function openEventModal(id){
     }, 120);
   }
 }
+
+
+/* ---- 统计 ---- */
+let _stKind = "month", _stRefDs = "", _stCusA = "", _stCusB = "";
+function openStatModal(){
+  _stRefDs = calSel || todayYmd();
+  if(!_stCusA){ _stCusA = _stRefDs; _stCusB = _stRefDs; }
+  const a = document.getElementById("stCusA"), b = document.getElementById("stCusB");
+  if(a) a.value = _stCusA;
+  if(b) b.value = _stCusB;
+  const m = document.getElementById("statModal");
+  if(m) m.style.display = "flex";
+  renderStat();
+}
+function closeStatModal(){
+  const m = document.getElementById("statModal");
+  if(m) m.style.display = "none";
+}
+function stSetKind(k){
+  _stKind = k;
+  renderStat();
+}
+function stCusChange(){
+  const a = document.getElementById("stCusA"), b = document.getElementById("stCusB");
+  _stCusA = a ? a.value : _stCusA;
+  _stCusB = b ? b.value : _stCusB;
+  renderStat();
+}
+function stShift(n){
+  const d = parseYmd(_stRefDs) || new Date();
+  if(_stKind === "week") d.setDate(d.getDate() + n * 7);
+  else if(_stKind === "month") d.setMonth(d.getMonth() + n);
+  else if(_stKind === "year") d.setFullYear(d.getFullYear() + n);
+  _stRefDs = ymdOf(d);
+  renderStat();
+}
+function stRange(){
+  const d = parseYmd(_stRefDs) || new Date();
+  if(_stKind === "week"){
+    const dow = (d.getDay() + 6) % 7;
+    const s0 = new Date(d); s0.setDate(d.getDate() - dow);
+    const e0 = new Date(s0); e0.setDate(s0.getDate() + 6);
+    return [ymdOf(s0), ymdOf(e0)];
+  }
+  if(_stKind === "year"){
+    return [ymdOf(new Date(d.getFullYear(), 0, 1)), ymdOf(new Date(d.getFullYear(), 11, 31))];
+  }
+  if(_stKind === "custom"){
+    let a = _stCusA || todayYmd(), b = _stCusB || todayYmd();
+    if(a > b){ const t = a; a = b; b = t; }
+    return [a, b];
+  }
+  return [ymdOf(new Date(d.getFullYear(), d.getMonth(), 1)), ymdOf(new Date(d.getFullYear(), d.getMonth() + 1, 0))];
+}
+function stFmt(ds){ return String(ds || "").replace(/-/g, "/"); }
+function renderStat(){
+  const body = document.getElementById("stBody");
+  if(!body) return;
+  const r = stRange(), s0 = r[0], e0 = r[1];
+  // 类型按钮状态
+  Array.prototype.forEach.call(document.querySelectorAll(".st-kinds button"), b => b.classList.toggle("on", b.getAttribute("data-k") === _stKind));
+  const nav = document.getElementById("stNav"), cus = document.getElementById("stCus");
+  if(nav) nav.style.display = _stKind === "custom" ? "none" : "";
+  if(cus) cus.style.display = _stKind === "custom" ? "flex" : "none";
+  const lb = document.getElementById("stLabel");
+  if(lb){
+    if(_stKind === "year") lb.textContent = s0.slice(0, 4) + "年";
+    else if(_stKind === "month") lb.textContent = s0.slice(0, 4) + "年" + Number(s0.slice(5, 7)) + "月";
+    else if(_stKind === "week") lb.textContent = stFmt(s0).slice(5) + " – " + stFmt(e0).slice(5);
+    else lb.textContent = stFmt(s0) + " – " + stFmt(e0);
+  }
+  const accts = {};
+  const placeDays = {};
+  let totalCost = 0, totalEvents = 0, totalDays = {};
+  const ensure = id => {
+    if(!accts[id]){
+      const a = acctById(id) || { name: "未知", color: "#9aa6b8", avatar: "" };
+      accts[id] = { id: id, name: a.name, color: a.color || "#9aa6b8", avatar: a.avatar || "", days: {}, count: 0, cost: 0 };
+    }
+    return accts[id];
+  };
+  // 事项
+  loadEvents().forEach(function(e){
+    let hit = 0, d0 = parseYmd(e.date), d1 = parseYmd(e.end || e.date);
+    if(!d0) return;
+    if(!d1 || d1 < d0) d1 = d0;
+    const dayMap = {};
+    for(let d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)){
+      const ds = ymdOf(d);
+      if(ds < s0 || ds > e0) continue;
+      hit++; dayMap[ds] = 1;
+      if(e.loc) (placeDays[e.loc] = placeDays[e.loc] || {})[ds] = 1;
+    }
+    if(!hit) return;
+    totalEvents++;
+    const a = ensure(e.account);
+    a.count++;
+    Object.keys(dayMap).forEach(ds => { a.days[ds] = 1; totalDays[ds] = 1; });
+    const cst = evCostsTotal(e.costs);
+    a.cost += cst; totalCost += cst;
+  });
+  // 轨迹卡片
+  loadCards().forEach(function(c){
+    const d0 = parseYmd(c.date); if(!d0) return;
+    const d1 = parseYmd(c.end || c.date) || d0;
+    const dayMap = {};
+    let hit = 0;
+    for(let d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)){
+      const ds = ymdOf(d);
+      if(ds < s0 || ds > e0) continue;
+      hit++; dayMap[ds] = 1;
+      (c.locs || []).forEach(v => { if(v) (placeDays[v] = placeDays[v] || {})[ds] = 1; });
+    }
+    if(!hit) return;
+    const a = ensure(ACCT_TRACK);
+    a.count++;
+    Object.keys(dayMap).forEach(ds => { a.days[ds] = 1; totalDays[ds] = 1; });
+  });
+  const list = Object.keys(accts).map(k => accts[k]).sort((x, y) => (y.days ? Object.keys(y.days).length : 0) - (x.days ? Object.keys(x.days).length : 0));
+  const fmt = n => "¥" + (Math.round(n * 100) / 100);
+  let html = '<div class="st-sum">'
+    + '<div><span>花费合计</span><b>' + fmt(totalCost) + "</b></div>"
+    + '<div><span>有事项天数</span><b>' + Object.keys(totalDays).length + "</b></div>"
+    + '<div><span>事项数</span><b>' + totalEvents + "</b></div>"
+    + "</div>";
+  if(!list.length){
+    html += '<div class="st-empty">这段时间没有记录</div>';
+    body.innerHTML = html;
+    return;
+  }
+  html += '<div class="st-sec">账户</div>';
+  html += list.map(function(a){
+    const av = a.avatar
+      ? '<span class="av" style="background:' + a.color + '26">' + escapeHtml(a.avatar) + "</span>"
+      : '<span class="av" style="background:' + a.color + '"></span>';
+    return '<div class="st-acct">' + av
+      + '<span class="nm">' + escapeHtml(a.name) + "</span>"
+      + '<span class="vv">' + Object.keys(a.days).length + " 天 · " + a.count + " 项</span>"
+      + '<span class="mm">' + (a.cost ? fmt(a.cost) : "") + "</span></div>";
+  }).join("");
+  const places = Object.keys(placeDays).map(k => ({ n: k, d: Object.keys(placeDays[k]).length }))
+    .sort((x, y) => y.d - x.d);
+  if(places.length){
+    html += '<div class="st-sec">地点天数</div><div class="st-places">'
+      + places.map(p => '<span class="st-place">' + escapeHtml(p.n) + "<b>" + p.d + "</b></span>").join("")
+      + "</div>";
+  }
+  body.innerHTML = html;
+}
+
+/* ---- 更多设置折叠：选过的项目自动移出折叠栏 ---- */
+let _evMoreOpen = false;
+function evMoreToggle(){
+  _evMoreOpen = !_evMoreOpen;
+  evMoreRefresh(true);
+}
+function evMoreRefresh(force){
+  const wrap = document.getElementById("evMoreWrap");
+  const out = document.getElementById("evMoreOut");
+  const arrow = document.getElementById("evMoreArrow");
+  if(!wrap || !out) return;
+  const rep = _evRep || { rep: "none" };
+  const items = [
+    ["evCardLunar", !!_evLunar, "农历"],
+    ["evCardRep", (rep.rep && rep.rep !== "none"), "重复"],
+    ["evCardCost", (_evCosts || []).some(c => (c.v || c.n)), "花费"]
+  ];
+  items.forEach(function(it){
+    const el = document.getElementById(it[0]);
+    if(!el) return;
+    const host = it[1] ? out : wrap;
+    if(el.parentElement !== host) host.appendChild(el);
+  });
+  // 折叠栏空了就不显示折叠开关
+  const rest = Array.prototype.filter.call(wrap.children, el => el.nodeType === 1);
+  const hasRest = rest.length > 0;
+  const row = document.getElementById("evMoreRow");
+  if(row) row.style.display = hasRest ? "" : "none";
+  if(!hasRest) _evMoreOpen = false;
+  wrap.style.display = (_evMoreOpen && hasRest) ? "" : "none";
+  if(arrow) arrow.classList.toggle("open", !!_evMoreOpen && hasRest);
+  const badge = document.getElementById("evMoreBadge");
+  if(badge) badge.textContent = hasRest ? "" : "已展开";
+}
+/* ---- 花费 ---- */
+let _evCosts = [];
+function evCostRender(){
+  const box = document.getElementById("evCostList");
+  if(!box) return;
+  box.innerHTML = (_evCosts || []).map(function(c, i){
+    return '<div class="ev-cost-row">'
+      + '<input class="ev-cost-name" placeholder="名称（可不填）" value="' + escapeHtml(c.n || "") + '" oninput="evCostSet(' + i + ',\'n\',this.value)">'
+      + '<input class="ev-cost-num" type="number" inputmode="decimal" placeholder="0" value="' + (c.v ? c.v : "") + '" oninput="evCostSet(' + i + ',\'v\',this.value)">'
+      + '<button type="button" class="ev-cost-del" onclick="evCostDel(' + i + ')">✕</button>'
+      + "</div>";
+  }).join("");
+  evCostSum();
+}
+function evCostSum(){
+  const sum = (_evCosts || []).reduce(function(a, c){ return a + (parseFloat(c.v) || 0); }, 0);
+  const el = document.getElementById("evCostSum");
+  if(el) el.textContent = "¥" + (Math.round(sum * 100) / 100);
+  const out = document.getElementById("evMoreOut");
+  if(out) { /* 由 evMoreRefresh 处理显示 */ }
+  evMoreRefresh();
+}
+function evCostAdd(){
+  _evCosts = _evCosts || [];
+  _evCosts.push({ n: "", v: "" });
+  evCostRender();
+}
+function evCostSet(i, k, v){
+  if(!_evCosts[i]) return;
+  _evCosts[i][k] = v;
+  evCostSum();
+}
+function evCostDel(i){
+  _evCosts.splice(i, 1);
+  evCostRender();
+}
+function evCostsTotal(arr){
+  return (arr || []).reduce(function(a, c){ return a + (parseFloat(c.v) || 0); }, 0);
+}
+function evCostsBrief(arr){
+  return (arr || []).filter(function(c){ return c && (c.n || parseFloat(c.v) > 0); })
+    .map(function(c){ return (c.n ? c.n + " " : "") + "¥" + (parseFloat(c.v) || 0); }).join(" · ");
+}
+
 /* ---- 地点：历史输入，点选填入，长按删除 ---- */
 const EV_LOC_KEY = "jlt_ev_locs";
 let _evLoc = "";
@@ -12012,6 +12341,8 @@ function saveEventModal(){
   const payload = {
     title: title, date: date, end: end || "", time: time, etime: etime, allDay: allDay ? 1 : 0,
     note: note, account: account, loc: (_evLoc || "").trim(),
+    costs: (_evCosts || []).filter(function(c){ return c && (c.n || parseFloat(c.v) > 0); })
+      .map(function(c){ return { n: String(c.n || "").trim(), v: Math.round((parseFloat(c.v) || 0) * 100) / 100 }; }),
     rep: rep.rep || "none", repUnit: rep.repUnit || "day", repEvery: rep.repEvery || 1,
     repEnd: rep.repEnd || "never", repEndDate: rep.repEndDate || "", repCount: rep.repCount || 10,
     lunar: _evLunar ? 1 : 0
