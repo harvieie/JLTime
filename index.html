@@ -1507,17 +1507,19 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-cell-inp{width:100%;height:100%;min-height:28px;border:0;outline:none;background:transparent;text-align:center;font-size:11.5px;font-family:inherit;color:#2c3444;resize:none;padding:2px;line-height:1.25;box-sizing:border-box;}
 /* 最右侧的行选择小按钮 */
 .lst-rowck{margin:auto 4px;width:18px;height:18px;border-radius:6px;border:1.5px solid color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;padding:0;flex:none;}
-.lst-rowck.on{background:color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);border-color:color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);color:#fff;text-shadow:0 0 1px rgba(130,95,110,.35);}
+.lst-rowck.on{background:color-mix(in srgb, var(--lc,#ff7aa2) 74%, #fff);border-color:transparent;color:#fff;}
 .lst-colck{justify-self:center;align-self:center;width:18px;height:18px;border-radius:6px;border:1.5px solid color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;padding:0;touch-action:pan-x pan-y;cursor:pointer;position:relative;z-index:2;}
-.lst-colck.on{background:color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);border-color:color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);color:#fff;text-shadow:0 0 1px rgba(130,95,110,.35);}
+.lst-colck.on{background:color-mix(in srgb, var(--lc,#ff7aa2) 74%, #fff);border-color:transparent;color:#fff;}
 .lst-colck.lst-cblocked{background:#f2f4f7!important;border-color:#e6ebf1!important;color:transparent!important;}
+.lst-ck-gray,.lst-rowck.lst-ck-gray,.lst-colck.lst-ck-gray{background:#f2f4f7!important;border-color:#e6ebf1!important;color:transparent!important;pointer-events:none;opacity:1!important;}
+.lst-naline.na-vhead{grid-row:1;justify-self:center;align-self:stretch;width:1px;height:100%;margin:0;z-index:4;}
 .lst-xck{margin:auto 4px;width:18px;height:18px;}
 .lst-rowline{align-self:end;height:1px;background:color-mix(in srgb, var(--lc,#ff9ab5) 8%, #f5f6fa);pointer-events:none;z-index:1;}
 .lst-cell.editing{z-index:6;}
 .lst-blkline{align-self:center;height:2px;border-radius:2px;background:#9aa6b5;margin:0 6px;pointer-events:none;z-index:4;opacity:.9;}
 .lst-tr.blocked .lst-cell{background:#f2f4f7;color:#9aa6b5;border-color:#e6ebf1;font-weight:400;}
 .lst-tr.blocked .lst-cell.empty{color:#aab4c1;}
-.lst-tr.blocked .lst-rowck{opacity:.35;pointer-events:none;}
+.lst-tr.blocked .lst-rowck{background:#f2f4f7;border-color:#e6ebf1;color:transparent;opacity:1;pointer-events:none;}
 .lst-tr.blocked::after{display:none;}
 .lst-tr .nm{padding:7px 4px 7px 10px;font-size:12px;color:#3b4657;line-height:1.3;display:flex;align-items:center;min-width:0;word-break:break-word;cursor:pointer;}
 .lst-tr.done .nm{color:#38a97a;text-decoration:line-through;}
@@ -1647,10 +1649,12 @@ body.dark .lst-cell.allbtn{background:transparent;border-color:color-mix(in srgb
 body.dark .lst-cell.editing{background:#151a22;border-color:var(--lc,#ff9ab5);}
 body.dark .lst-cell-inp{color:#f2f5fa;}
 body.dark .lst-rowck{background:#232935;border-color:color-mix(in srgb,var(--lc,#ff9ab5) 36%,#2b323d);}
-body.dark .lst-rowck.on{background:color-mix(in srgb,var(--lc,#ff9ab5) 36%,#2b323d);border-color:color-mix(in srgb,var(--lc,#ff9ab5) 36%,#2b323d);color:#fff;text-shadow:none;}
+body.dark .lst-rowck.on{background:color-mix(in srgb, var(--lc,#ff9ab5) 76%, #232935);border-color:transparent;color:#fff;}
 body.dark .lst-colck{background:#232935;border-color:color-mix(in srgb,var(--lc,#ff9ab5) 36%,#2b323d);}
-body.dark .lst-colck.on{background:color-mix(in srgb,var(--lc,#ff9ab5) 36%,#2b323d);border-color:color-mix(in srgb,var(--lc,#ff9ab5) 36%,#2b323d);color:#fff;text-shadow:none;}
+body.dark .lst-colck.on{background:color-mix(in srgb, var(--lc,#ff9ab5) 76%, #232935);border-color:transparent;color:#fff;}
 body.dark .lst-colck.lst-cblocked{background:#272d38!important;border-color:#303744!important;}
+body.dark .lst-ck-gray,body.dark .lst-rowck.lst-ck-gray,body.dark .lst-colck.lst-ck-gray{background:#272d38!important;border-color:#303744!important;color:transparent!important;}
+body.dark .lst-tr.blocked .lst-rowck{background:#272d38;border-color:#303744;color:transparent;}
 body.dark .lst-sheet,body.dark .lst-pop,body.dark .lst-cbox{background:#1d222b;}
 body.dark .lst-sheet h4,body.dark .lst-cbox h4,body.dark .lst-pop h5{color:#e6eaf1;}
 body.dark .lst-sheet-btn{background:#28303c;color:#c3ccd9;}
@@ -9561,15 +9565,15 @@ function lstCardHtml(l, st){
     const visActive = vis.filter(it => !it.blocked);
     const secAll = visActive.length > 0 && ms.length > 0 && visActive.every(it => ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; }));
     let h = '<div class="lst-sec' + (s.collapsed ? " collapsed" : "") + '"><div class="lst-sec-hd" style="--g:' + g + '">'
-      + '<div class="lab" data-lp="sec" data-lid="' + l.id + '" data-si="' + si + '" onclick="lstSecToggle(\'' + l.id + '\',' + si + ')" oncontextmenu="return lstSecMenu(event,\'' + l.id + '\',' + si + ')"><span class="cv">▾</span><span class="nm' + (hit(s.name) ? " lst-marked" : "") + '">' + H(s.name) + "</span>"
+      + '<div class="lab" style="grid-column:1;grid-row:1;" data-lp="sec" data-lid="' + l.id + '" data-si="' + si + '" onclick="lstSecToggle(\'' + l.id + '\',' + si + ')" oncontextmenu="return lstSecMenu(event,\'' + l.id + '\',' + si + ')"><span class="cv">▾</span><span class="nm' + (hit(s.name) ? " lst-marked" : "") + '">' + H(s.name) + "</span>"
       + '<span class="lst-dots">' + ms.map(m => '<i style="background:' + (m.color || lc) + '"></i>').join("") + "</span></div>";
-    ms.forEach(m => {
+    ms.forEach((m, _mi) => {
       const on = visActive.length > 0 && visActive.every(it => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || !!c.deep; });
       const mc = m.color || lc;
       const _cbhd = lstColBlocked(s, m);
-      h += '<div class="lst-colck' + (on ? " on" : "") + (_cbhd ? " lst-cblocked" : "") + '" style="--lc:' + mc + '" data-lp="colcel" data-lid="' + l.id + '" data-si="' + si + '" data-mid="' + m.id + '" onclick="lstColTap(\'' + l.id + '\',' + si + ',\'' + m.id + '\')" title="整列点亮/熄灭">' + (on ? "✓" : "") + "</div>";
+      h += '<div class="lst-colck' + (on ? "__LCKON" + _mi + "__" : "") + (_cbhd ? " lst-cblocked" : "") + '__LCKCLS' + _mi + '__" style="--lc:' + mc + ';grid-column:' + (_mi + 2) + ';grid-row:1;" data-lp="colcel" data-lid="' + l.id + '" data-si="' + si + '" data-mid="' + m.id + '" onclick="lstColTap(\'' + l.id + '\',' + si + ',\'' + m.id + '\')" title="整列点亮/熄灭">' + (on ? "✓" : "") + '</div>__LCKHL' + _mi + "__";
     });
-    h += '<button class="lst-rowck' + (secAll ? " on" : "") + '" onclick="lstSecAll(\'' + l.id + '\',' + si + ')" title="整行全选">✓</button>';
+    h += '<button class="lst-rowck' + (secAll ? " on" : "") + '" style="grid-column:' + (ms.length + 2) + ';grid-row:1;" onclick="lstSecAll(\'' + l.id + '\',' + si + ')" title="整行全选">✓</button>';
     h += "</div>";
     if(!s.collapsed){
       const placed = [];
@@ -9673,18 +9677,21 @@ function lstCardHtml(l, st){
             + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + '<span class="lst-midzone"></span></div>';
           mi++;
         }
-        h += '<button class="lst-rowck' + (rowAll ? " on" : "") + '" style="grid-column:' + rckCol + ';grid-row:' + r + ';" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button>';
+        let rowNAFull = ms.length >= 2;
+        if(rowNAFull){ for(let _cc = 2; _cc <= ms.length + 1; _cc++){ const _inf = naCover[r + "|" + _cc]; if(!(_inf && _inf.na)){ rowNAFull = false; break; } } }
+        h += '<button class="lst-rowck' + (rowNAFull ? " lst-ck-gray" : (rowAll ? " on" : "")) + '" style="grid-column:' + rckCol + ';grid-row:' + r + ';" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button>';
         if(it.blocked) h += '<div class="lst-blkline" style="grid-column:1/-1;grid-row:' + r + ';"></div>';
         if(pr < placed.length - 1) h += '<div class="lst-rowline" style="grid-column:1/-1;grid-row:' + r + ';"></div>';
         h += "</div>";
       });
-      // 连续两个以上屏蔽符号（/、x、×、✕ 等）自动在中间连线；整行全屏蔽时连到左侧物品文字
+      // 连续两个以上屏蔽符号（/、x、×、✕ 等）自动在中间连线；整行全屏蔽时连到左侧物品文字和右侧小框；整列全屏蔽连到表头小框
       const _naL = [];
       const _ncnt = ms.length;
       if(_ncnt > 0){
         const pushH = (rr, sC, eC, cnt) => {
-          if(cnt < 2) return;
-          if(sC === 2 && eC === _ncnt + 1) _naL.push('<div class="lst-naline na-hline na-toleft" style="grid-column:1 / span ' + (_ncnt + 1) + ';grid-row:' + rr + ';"></div>');
+          const _full = sC === 2 && eC === _ncnt + 1 && _ncnt >= 2;
+          if(cnt < 2 && !_full) return;
+          if(_full) _naL.push('<div class="lst-naline na-hline na-toleft" style="grid-column:1 / span ' + (_ncnt + 2) + ';grid-row:' + rr + ';"></div>');
           else _naL.push('<div class="lst-naline na-hline" style="grid-column:' + sC + ' / span ' + (eC - sC + 1) + ';grid-row:' + rr + ';"></div>');
         };
         for(let rr = 1; rr <= placed.length; rr++){
@@ -9702,6 +9709,11 @@ function lstCardHtml(l, st){
           }
           if(stC >= 0) pushH(rr, stC, _ncnt + 1, cells.length);
         }
+        const _pushV = (cc, stR, endR, cnt) => {
+          const _full = stR === 1 && endR === placed.length && placed.length >= 2;
+          if(cnt < 2 && !_full) return;
+          _naL.push('<div class="lst-naline na-vline" style="grid-column:' + cc + ';grid-row:' + stR + ' / span ' + (endR - stR + 1) + ';"></div>');
+        };
         for(let cc = 2; cc <= _ncnt + 1; cc++){
           let stR = -1, cells = [], prev = null;
           for(let rr = 1; rr <= placed.length; rr++){
@@ -9711,15 +9723,38 @@ function lstCardHtml(l, st){
               if(inf !== prev && cells.indexOf(inf) < 0) cells.push(inf);
               prev = inf;
             }else{
-              if(cells.length >= 2) _naL.push('<div class="lst-naline na-vline" style="grid-column:' + cc + ';grid-row:' + stR + ' / span ' + (rr - stR) + ';"></div>');
+              if(stR >= 0) _pushV(cc, stR, rr - 1, cells.length);
               stR = -1; cells = []; prev = null;
             }
           }
-          if(cells.length >= 2) _naL.push('<div class="lst-naline na-vline" style="grid-column:' + cc + ';grid-row:' + stR + ' / span ' + (placed.length + 1 - stR) + ';"></div>');
+          if(stR >= 0) _pushV(cc, stR, placed.length, cells.length);
+        }
+        // 整列全屏蔽：表头小框变灰并让竖线连到小框上
+        for(let _mi = 0; _mi < ms.length; _mi++){
+          const _cc = _mi + 2;
+          let _all = placed.length >= 2;
+          if(_all){
+            for(let rr = 1; rr <= placed.length; rr++){
+              const inf = naCover[rr + "|" + _cc];
+              if(!(inf && inf.na)){ _all = false; break; }
+            }
+          }
+          if(_all && lstColBlocked(s, ms[_mi])) _all = false;
+          h = h.replace("__LCKON" + _mi + "__", _all ? "" : " on")
+               .replace("__LCKCLS" + _mi + "__", _all ? " lst-ck-gray" : "")
+               .replace("__LCKHL" + _mi + "__", _all ? '<div class="lst-naline na-vline na-vhead" style="grid-column:' + _cc + ';grid-row:1;"></div>' : "");
+        }
+      } else {
+        for(let _mi = 0; _mi < ms.length; _mi++){
+          h = h.replace("__LCKON" + _mi + "__", " on").replace("__LCKCLS" + _mi + "__", "").replace("__LCKHL" + _mi + "__", "");
         }
       }
       if(_naL.length) h += _naL.join("");
       h += "</div>";
+    } else {
+      for(let _mi = 0; _mi < ms.length; _mi++){
+        h = h.replace("__LCKON" + _mi + "__", " on").replace("__LCKCLS" + _mi + "__", "").replace("__LCKHL" + _mi + "__", "");
+      }
     }
     h += '<div class="lst-addrow" style="--g:' + g + '" onclick="lstAddRow(\'' + l.id + '\',' + si + ')"><span class="lst-addplus">＋</span></div></div>';
     secs += h;
