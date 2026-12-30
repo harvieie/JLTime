@@ -1481,6 +1481,16 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-cell.empty{color:color-mix(in srgb, var(--lc,#ff9ab5) 45%, #b4bfcd);}
 .lst-cell.deep.empty{color:#fff;}
 .lst-cell.lst-na{background:#f2f4f7;color:#9aa6b5;border-color:#e6ebf1;}
+.lst-cell.lst-cblocked{background:#f2f4f7!important;color:#9aa6b5!important;border-color:#e6ebf1!important;font-weight:400;}
+.lst-naline{pointer-events:none;z-index:3;background:#9aa6b5;border-radius:2px;opacity:.9;}
+.lst-naline.na-hline{align-self:center;height:2px;margin:0 3px;}
+.lst-naline.na-vline{justify-self:center;width:2px;margin:4px 0;}
+.lst-hcols{display:flex;align-items:center;gap:5px;padding:5px 8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:color-mix(in srgb, var(--lc,#ff9ab5) 5%, #fbfcff);border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 14%, #eef1f6);}
+.lst-hcols::-webkit-scrollbar{display:none;}
+.lst-hcols-lab{font-size:10px;color:#a9b4c4;flex:none;}
+.lst-hcol{flex:none;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border-radius:9px;background:#fff;border:1px dashed color-mix(in srgb, var(--lc,#ff9ab5) 40%, #d9e0ea);font-size:10.5px;color:#7d8898;cursor:pointer;}
+.lst-hcol .av{width:14px;height:14px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;line-height:1;overflow:hidden;}
+.lst-hcol .av img{width:100%;height:100%;object-fit:cover;}
 /* 分类行顶部的“整列开关”格 */
 .lst-cell.allbtn{background:transparent;border:1px dashed color-mix(in srgb, var(--lc,#ff9ab5) 48%, #d9e0ea);color:color-mix(in srgb, var(--lc,#ff9ab5) 55%, #93a0b2);font-size:10px;min-height:26px;}
 .lst-cell.allbtn.deep{background:color-mix(in srgb, var(--lc,#ff7aa2) 74%, #fff);border:1px solid transparent;color:#fff;}
@@ -1500,7 +1510,8 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-tr .nm{padding:7px 4px 7px 10px;font-size:12px;color:#3b4657;line-height:1.3;display:flex;align-items:center;min-width:0;word-break:break-word;cursor:pointer;}
 .lst-tr.done .nm{color:#38a97a;text-decoration:line-through;}
 .lst-tr.done .nm::after{content:"✓";margin-left:3px;font-size:10px;text-decoration:none;display:inline-block;}
-.lst-addrow{display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:11.5px;color:color-mix(in srgb, var(--lc,#ff7aa2) 50%, #a9b4c4);cursor:pointer;background:color-mix(in srgb, var(--lc,#ff9ab5) 4%, #fcfcfe);}
+.lst-addrow{display:grid;grid-template-columns:var(--g);align-items:stretch;min-height:34px;padding:0;font-size:11.5px;color:color-mix(in srgb, var(--lc,#ff7aa2) 50%, #a9b4c4);cursor:pointer;background:transparent;}
+.lst-addrow .lst-addplus{grid-column:1;display:flex;align-items:center;justify-content:flex-start;padding:0 0 0 12px;font-size:16px;font-weight:700;line-height:1;}
 .lst-addsec{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:40px;margin-top:10px;border:1.5px dashed color-mix(in srgb, var(--lc,#ff7aa2) 55%, #f0c9d6);border-radius:14px;background:color-mix(in srgb, var(--lc,#ff9ab5) 8%, #fff);color:color-mix(in srgb, var(--lc,#ff7aa2) 82%, #ff5a72);font-size:12.5px;font-weight:700;}
 /* 搜索命中的高亮 */
 .lst-marked{background:#fff6da;}
@@ -1603,10 +1614,14 @@ body.dark .lst-sec-hd .nm{color:#e6ecf5;}
 body.dark .lst-rowline{background:#262c37;}
 body.dark .lst-blkline{background:#7d8898;}
 body.dark .lst-tr .nm{color:#e2e8f1;}
-body.dark .lst-addrow{background:color-mix(in srgb,var(--lc,#ff9ab5) 8%,#1b202a);color:#9aa7b8;}
+body.dark .lst-addrow{background:transparent;color:#9aa7b8;}
 body.dark .lst-addsec{background:color-mix(in srgb,var(--lc,#ff9ab5) 12%,#1f242e);border-color:color-mix(in srgb,var(--lc,#ff9ab5) 55%,#2b323d);color:color-mix(in srgb,var(--lc,#ff9ab5) 70%,#fff);}
 body.dark .lst-cell{background:color-mix(in srgb, var(--lc,#ff9ab5) 22%, #232935);color:#dde3ec;}
 body.dark .lst-cell.lst-na{background:#272d38;color:#8d99aa;border-color:#303744;}
+body.dark .lst-cell.lst-cblocked{background:#272d38!important;color:#7d8898!important;border-color:#303744!important;}
+body.dark .lst-naline{background:#8d99aa;}
+body.dark .lst-hcols{background:#20252f;border-color:#2c3340;}
+body.dark .lst-hcol{background:#262c37;border-color:#3a4352;color:#9aa6b5;}
 body.dark .lst-tr.blocked .lst-cell{background:#272d38;color:#8d99aa;border-color:#303744;}
 body.dark .lst-tr.blocked .lst-cell.empty{color:#7d8898;}
 body.dark .lst-tr.blocked::after{background:#7d8898;}
@@ -9299,9 +9314,19 @@ function lstFmtDate(l){
   return e ? (l.date + " → " + e) : l.date;
 }
 function lstMembersOf(l, st){
-  const src = (l.members && l.members.length) ? l.members : (st.members || []);
-  return src.map(m => ({ id: m.id, name: m.name, avatar: m.avatar || "", color: m.color || "#ff9ab5" }));
+  const src = (l.members && l.members.length) ? l.members : ((st && st.members) || []);
+  return src.map(m => ({ id: m.id, name: m.name, avatar: m.avatar || "", color: m.color || "#ff9ab5", blocked: !!m.blocked, hidden: !!m.hidden }));
 }
+function lstOwnMembers(l, st){
+  if(!l) return [];
+  if(!Array.isArray(l.members)) l.members = [];
+  if(!l.members.length && st && Array.isArray(st.members) && st.members.length){
+    l.members = st.members.map(m => ({ id: m.id, name: m.name || "", avatar: m.avatar || "", color: m.color || "#ff9ab5", blocked: !!m.blocked, hidden: !!m.hidden }));
+  }
+  return l.members;
+}
+function lstSecColBlocked(s, mid){ return !!(s && Array.isArray(s.blockedCols) && s.blockedCols.indexOf(mid) >= 0); }
+function lstColBlocked(s, m){ return !!(m && (m.blocked || lstSecColBlocked(s, m.id))); }
 function lstFg(hex){
   const h = String(hex || "#ff9ab5").replace("#", "");
   const r = parseInt(h.slice(0, 2), 16) || 255, g = parseInt(h.slice(2, 4), 16) || 255, b = parseInt(h.slice(4, 6), 16) || 255;
@@ -9469,7 +9494,9 @@ function lstVMergeOf(sec, mid, itemId){
 }
 function lstCardHtml(l, st){
   st = st || loadLstState();
-  const ms = lstMembersOf(l, st);
+  const _msAll = lstMembersOf(l, st);
+  const ms = _msAll.filter(m => !m.hidden);
+  const hiddenMs = _msAll.filter(m => m.hidden);
   const days = lstDays(l);
   const H = t => lstHl(t, _lstHLQ);
   const q = _lstHLQ ? _lstHLQ.toLowerCase() : "";
@@ -9490,6 +9517,12 @@ function lstCardHtml(l, st){
   ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + "</span></div>"; });
   if(!ms.length) usr += '<div class="lst-u" onclick="lstAddUserDrop(event,\'' + l.id + '\')"><span class="nm" style="color:#c3ccd8;">＋ 添加用户</span></div>';
   usr += '<div class="lst-u add" onclick="lstAddUserDrop(event,\'' + l.id + '\')" title="添加用户">＋</div></div>';
+  let hcols = "";
+  if(hiddenMs.length){
+    hcols = '<div class="lst-hcols"><span class="lst-hcols-lab">隐藏列</span>'
+      + hiddenMs.map(m => '<span class="lst-hcol" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span>' + escapeHtml(m.name || "") + "</span></span>").join("")
+      + "</div>";
+  }
 
   let secs = "";
   l.sections.forEach((s, si) => {
@@ -9503,7 +9536,8 @@ function lstCardHtml(l, st){
     ms.forEach(m => {
       const on = visActive.length > 0 && visActive.every(it => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || !!c.deep; });
       const mc = m.color || lc;
-      h += '<div class="lst-cell allbtn' + (on ? " deep" : "") + '" style="--lc:' + mc + ';' + (on ? "color:" + lstFg(mc) : "") + '" data-lp="colcel" onclick="lstColTap(\'' + l.id + '\',' + si + ',\'' + m.id + '\')" title="整列点亮/熄灭">' + (on ? "✓" : "全选") + "</div>";
+      const _cbhd = lstColBlocked(s, m);
+      h += '<div class="lst-cell allbtn' + (on ? " deep" : "") + (_cbhd ? " lst-cblocked" : "") + '" style="--lc:' + mc + ';' + (on ? "color:" + lstFg(mc) : "") + '" data-lp="colcel" data-lid="' + l.id + '" data-si="' + si + '" data-mid="' + m.id + '" onclick="lstColTap(\'' + l.id + '\',' + si + ',\'' + m.id + '\')" title="整列点亮/熄灭">' + (on ? "✓" : "全选") + "</div>";
     });
     h += '<button class="lst-rowck' + (secAll ? " on" : "") + '" onclick="lstSecAll(\'' + l.id + '\',' + si + ')" title="整行全选">✓</button>';
     h += "</div>";
@@ -9532,10 +9566,12 @@ function lstCardHtml(l, st){
         });
       });
       const NCOL = Math.max(1, ms.length), rckCol = NCOL + 2;
+      const naCover = {};
       h += '<div class="lst-rows" style="--g:' + g + '">';
       placed.forEach((px, pr) => {
         const it = px.it, ii = px.ii, r = pr + 1;
-        const rowAll = !it.blocked && ms.length > 0 && ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; });
+        const _rowMs = ms.filter(m => !lstColBlocked(s, m));
+        const rowAll = !it.blocked && _rowMs.length > 0 && _rowMs.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; });
         h += '<div class="lst-tr' + (it.blocked ? " blocked" : (it.done ? " done" : "")) + (hit(it.name) ? " lst-marked" : "") + '" style="--g:' + g + '">'
           + '<div class="nm" style="grid-column:1;grid-row:' + r + ';" data-lp="row" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" onclick="lstNameTap(\'' + l.id + '\',' + si + "," + ii + ',event)" oncontextmenu="return lstRowMenu(event,\'' + l.id + '\',' + si + "," + ii + ')">' + H(it.name) + "</div>";
         const layout = lstMergeLayout(it, ms);
@@ -9555,7 +9591,9 @@ function lstCardHtml(l, st){
               const dk = !!(allDeepG && !isNA);
               const mh = hit(txt);
               const mc = m.color || lc;
-              h += '<div class="lst-cell lst-merged lst-vmerged' + (dk ? " deep" : "") + ((!txt) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ';grid-row:' + vc.row0 + ' / span ' + vc.len + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
+              const colB = lstColBlocked(s, m);
+              if(isNA && !colB){ const _nc = { na: true }; for(let rr = vc.row0; rr < vc.row0 + vc.len; rr++) naCover[rr + "|" + (mi + 2)] = _nc; }
+              h += '<div class="lst-cell lst-merged lst-vmerged' + (dk ? " deep" : "") + ((!txt) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + (colB ? " lst-cblocked" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ';grid-row:' + vc.row0 + ' / span ' + vc.len + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
                 + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '" data-vmerge="' + vc.g.id + '" data-vmid="' + m.id + '"'
                 + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
                 + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
@@ -9578,7 +9616,9 @@ function lstCardHtml(l, st){
             const dk = !!(allDeepG && !isNA && !bk);
             const mh = hit(txt);
             const mc = firstM.color || lc;
-            h += '<div class="lst-cell lst-merged' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ' / span ' + lg.len + ';grid-row:' + r + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
+            const colB = lg.idxs.some(k => lstColBlocked(s, ms[k]));
+            if(isNA && !bk && !colB){ const _nc = { na: true }; for(let kk = 0; kk < lg.len; kk++) naCover[r + "|" + (mi + 2 + kk)] = _nc; }
+            h += '<div class="lst-cell lst-merged' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + (colB ? " lst-cblocked" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ' / span ' + lg.len + ';grid-row:' + r + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
               + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + firstM.id + '" data-cell="' + si + "-" + ii + "-" + firstM.id + '" data-merge="' + lg.g.id + '"'
               + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\',event)"'
               + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\')">'
@@ -9592,8 +9632,10 @@ function lstCardHtml(l, st){
           const mc = m.color || lc;
           const isNA = lstCellNA(txt);
           const bk = !!it.blocked;
-          const dk = !!(c.deep && !isNA && !bk);
-          h += '<div class="lst-cell' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ';grid-row:' + r + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
+          const colB = lstColBlocked(s, m);
+          const dk = !!(c.deep && !isNA && !bk && !colB);
+          if(isNA && !bk && !colB) naCover[r + "|" + (mi + 2)] = { na: true };
+          h += '<div class="lst-cell' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + (colB ? " lst-cblocked" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ';grid-row:' + r + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
             + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '"'
             + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
             + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
@@ -9605,16 +9647,52 @@ function lstCardHtml(l, st){
         if(pr < placed.length - 1) h += '<div class="lst-rowline" style="grid-column:1/-1;grid-row:' + r + ';"></div>';
         h += "</div>";
       });
+      // 连续两个以上屏蔽符号（/、x、×、✕ 等）自动在中间连线
+      const _naL = [];
+      const _ncnt = ms.length;
+      if(_ncnt > 0){
+        for(let rr = 1; rr <= placed.length; rr++){
+          let stC = -1, cells = [], prev = null;
+          for(let cc = 2; cc <= _ncnt + 1; cc++){
+            const inf = naCover[rr + "|" + cc];
+            if(inf && inf.na){
+              if(stC < 0) stC = cc;
+              if(inf !== prev && cells.indexOf(inf) < 0) cells.push(inf);
+              prev = inf;
+            }else{
+              if(cells.length >= 2) _naL.push('<div class="lst-naline na-hline" style="grid-column:' + stC + ' / span ' + (cc - stC) + ';grid-row:' + rr + ';"></div>');
+              stC = -1; cells = []; prev = null;
+            }
+          }
+          if(cells.length >= 2) _naL.push('<div class="lst-naline na-hline" style="grid-column:' + stC + ' / span ' + (_ncnt + 2 - stC) + ';grid-row:' + rr + ';"></div>');
+        }
+        for(let cc = 2; cc <= _ncnt + 1; cc++){
+          let stR = -1, cells = [], prev = null;
+          for(let rr = 1; rr <= placed.length; rr++){
+            const inf = naCover[rr + "|" + cc];
+            if(inf && inf.na){
+              if(stR < 0) stR = rr;
+              if(inf !== prev && cells.indexOf(inf) < 0) cells.push(inf);
+              prev = inf;
+            }else{
+              if(cells.length >= 2) _naL.push('<div class="lst-naline na-vline" style="grid-column:' + cc + ';grid-row:' + stR + ' / span ' + (rr - stR) + ';"></div>');
+              stR = -1; cells = []; prev = null;
+            }
+          }
+          if(cells.length >= 2) _naL.push('<div class="lst-naline na-vline" style="grid-column:' + cc + ';grid-row:' + stR + ' / span ' + (placed.length + 1 - stR) + ';"></div>');
+        }
+      }
+      if(_naL.length) h += _naL.join("");
       h += "</div>";
     }
-    h += '<div class="lst-addrow" onclick="lstAddRow(\'' + l.id + '\',' + si + ')">＋ 添加物品</div></div>';
+    h += '<div class="lst-addrow" style="--g:' + g + '" onclick="lstAddRow(\'' + l.id + '\',' + si + ')"><span class="lst-addplus">＋</span></div></div>';
     secs += h;
   });
 
   return '<div class="lst-card" data-card="' + l.id + '" style="--lc:' + lc + '">'
     + '<div style="height:2px;"></div>'
     + bar
-    + '<div class="lst-sheet2">' + usr + secs + "</div>"
+    + '<div class="lst-sheet2">' + usr + hcols + secs + "</div>"
     + '<button class="lst-addsec" onclick="lstAddSec(\'' + l.id + '\')">＋ 添加分类</button>'
     + '<div style="text-align:center;font-size:10.5px;color:#c3ccd8;padding:10px 0 0;">点格子亮/暗 · 长按格子直接打字 · 长按行名设置行 · 长按分类名设置分类</div>'
     + "</div>";
@@ -9854,6 +9932,7 @@ function lstCellTap(lid, si, ii, mid, ev){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
   const sec = l.sections[si];
+  if(lstColBlocked(sec, lstMembersOf(l, st).find(x => x.id === mid) || { id: mid })) return;
   const vg = lstVMergeOf(sec, mid, it.id);
   if(vg){
     const its = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(x => x && !x.blocked);
@@ -9887,6 +9966,7 @@ function lstCellStartEdit(lid, si, ii, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
   const sec = l.sections[si];
+  if(lstColBlocked(sec, lstMembersOf(l, st).find(x => x.id === mid) || { id: mid })) return;
   const vg = lstVMergeOf(sec, mid, it.id);
   const vtargets = vg ? vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(x => x && !x.blocked) : null;
   const c = it.cells[mid] || (it.cells[mid] = { v: "", deep: false });
@@ -9942,6 +10022,9 @@ function lstCellStartEdit(lid, si, ii, mid){
 function lstColTap(lid, si, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; if(!s) return;
+  const mm = lstMembersOf(l, st).find(x => x.id === mid);
+  if(mm && mm.hidden) return;
+  if(lstColBlocked(s, mm || { id: mid })) return;
   const vis = (s.items || []).filter(it => !it.hidden && !it.blocked);
   const eligible = vis.filter(it => !lstCellNA(((it.cells || {})[mid] || {}).v));
   if(!eligible.length) return;
@@ -9953,7 +10036,7 @@ function lstColTap(lid, si, mid){
 function lstRowTog(lid, si, ii){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
-  const ms = lstMembersOf(l, st);
+  const ms = lstMembersOf(l, st).filter(m => !m.hidden && !lstColBlocked(l.sections[si], m));
   const ms2 = ms.filter(m => !lstCellNA(((it.cells || {})[m.id] || {}).v));
   if(!ms2.length) return;
   const all = ms2.every(m => ((it.cells || {})[m.id] || {}).deep);
@@ -9964,7 +10047,7 @@ function lstRowTog(lid, si, ii){
 function lstSecAll(lid, si){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; if(!s) return;
-  const ms = lstMembersOf(l, st);
+  const ms = lstMembersOf(l, st).filter(m => !m.hidden && !lstColBlocked(s, m));
   const vis = (s.items || []).filter(it => !it.hidden && !it.blocked);
   if(!vis.length || !ms.length) return;
   const pairs = [];
@@ -10127,11 +10210,112 @@ function lstSecAct(lid, si, act){
 /* ---------- 用户列 ---------- */
 function lstMemberMenu(lid, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
-  const m = lstMembersOf(l, st).find(x => x.id === mid); if(!m) return;
+  const own = lstOwnMembers(l, st);
+  const m = own.find(x => x.id === mid) || lstMembersOf(l, st).find(x => x.id === mid); if(!m) return;
+  const merged = lstHasMergedCol(l, mid);
   lstSheetOpen("<h4>用户 · " + escapeHtml(m.name) + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
     + '<button class="lst-sheet-btn" onclick="lstAddUser(\'' + lid + '\',\'' + mid + '\')">编辑这个用户</button>'
+    + '<button class="lst-sheet-btn" onclick="lstMemberMoveLeft(\'' + lid + '\',\'' + mid + '\')">左移一列</button>'
+    + '<button class="lst-sheet-btn" onclick="lstMemberAddLeft(\'' + lid + '\',\'' + mid + '\')">左加一列</button>'
+    + '<button class="lst-sheet-btn" onclick="lstMemberBlockToggle(\'' + lid + '\',\'' + mid + '\')">' + (m.blocked ? "取消屏蔽该列" : "屏蔽该列") + "</button>"
+    + '<button class="lst-sheet-btn" onclick="lstMemberHideToggle(\'' + lid + '\',\'' + mid + '\')">' + (m.hidden ? "显示该列" : "隐藏该列") + "</button>"
+    + '<button class="lst-sheet-btn" onclick="lstMergeCol(\'' + lid + '\',\'' + mid + '\')">合并该列</button>'
+    + (merged ? '<button class="lst-sheet-btn" onclick="lstSplitCol(\'' + lid + '\',\'' + mid + '\')">拆分该列</button>' : "")
     + '<button class="lst-sheet-btn" onclick="lstClearCol(\'' + lid + '\',\'' + mid + '\')">清空这一列</button>'
     + '<button class="lst-sheet-btn danger" onclick="lstDelUser(\'' + lid + '\',\'' + mid + '\')">删除这一列</button>');
+}
+function lstMemberMoveLeft(lid, mid){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const own = lstOwnMembers(l, st);
+  const i = own.findIndex(x => x.id === mid); if(i <= 0) return;
+  const tmp = own[i - 1]; own[i - 1] = own[i]; own[i] = tmp;
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstMemberAddLeft(lid, mid){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const own = lstOwnMembers(l, st);
+  let i = own.findIndex(x => x.id === mid); if(i < 0) i = own.length;
+  const pal = (typeof ACCT_PALETTE !== "undefined" && ACCT_PALETTE.length) ? ACCT_PALETTE : ["#ff9ab5", "#6fb1ff", "#8fd18f", "#ffb74d", "#b39ddb"];
+  const nm = { id: "u_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: "新用户", avatar: "", color: pal[own.length % pal.length] };
+  own.splice(i, 0, nm);
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstMemberBlockToggle(lid, mid){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const own = lstOwnMembers(l, st); const m = own.find(x => x.id === mid); if(!m) return;
+  m.blocked = !m.blocked;
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstMemberHideToggle(lid, mid){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const own = lstOwnMembers(l, st); const m = own.find(x => x.id === mid); if(!m) return;
+  m.hidden = !m.hidden;
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstUnhideCols(lid){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  lstOwnMembers(l, st).forEach(m => { m.hidden = false; });
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstMergeColRuns(sec){
+  const placed = (sec.items || []).filter(it => !it.hidden);
+  const runs = []; let cur = [];
+  placed.forEach(it => {
+    if(it.blocked){ if(cur.length > 1) runs.push(cur); cur = []; }
+    else cur.push(it);
+  });
+  if(cur.length > 1) runs.push(cur);
+  return runs;
+}
+function lstMergeCol(lid, mid, si){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const secs = (typeof si === "number" && si >= 0) ? [l.sections[si]] : (l.sections || []);
+  secs.forEach(s => {
+    if(!s) return;
+    s.vmerges = (s.vmerges || []).filter(g => g.mid !== mid);
+    lstMergeColRuns(s).forEach(run => {
+      s.vmerges.push({ id: "vmg_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mid: mid, iids: run.map(it => it.id) });
+    });
+  });
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstSplitCol(lid, mid, si){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const secs = (typeof si === "number" && si >= 0) ? [l.sections[si]] : (l.sections || []);
+  secs.forEach(s => { if(s) s.vmerges = (s.vmerges || []).filter(g => g.mid !== mid); });
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstHasMergedCol(l, mid, si){
+  const secs = (typeof si === "number" && si >= 0) ? [l.sections[si]] : (l.sections || []);
+  return secs.some(s => s && lstSecVMerges(s).some(g => g.mid === mid));
+}
+function lstClearColSec(lid, si, mid){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const s = l.sections[si]; if(!s) return;
+  (s.items || []).forEach(it => { if(it.cells) delete it.cells[mid]; });
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstColBlockToggle(lid, si, mid){
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const s = l.sections[si]; if(!s) return;
+  if(!Array.isArray(s.blockedCols)) s.blockedCols = [];
+  const i = s.blockedCols.indexOf(mid);
+  if(i >= 0) s.blockedCols.splice(i, 1); else s.blockedCols.push(mid);
+  l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+}
+function lstColMenu(ev, lid, si, mid){
+  if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const s = l.sections[si]; if(!s) return;
+  const m = lstMembersOf(l, st).find(x => x.id === mid); if(!m) return;
+  const blocked = lstSecColBlocked(s, mid);
+  const merged = lstHasMergedCol(l, mid, si);
+  lstSheetOpen("<h4>" + escapeHtml(s.name || "类型") + " · " + escapeHtml(m.name || "用户") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
+    + '<button class="lst-sheet-btn" onclick="lstColBlockToggle(\'' + lid + '\',' + si + ',\'' + mid + '\')">' + (blocked ? "取消屏蔽该列" : "屏蔽该列") + "</button>"
+    + '<button class="lst-sheet-btn" onclick="lstClearColSec(\'' + lid + '\',' + si + ',\'' + mid + '\')">清空该列</button>'
+    + '<button class="lst-sheet-btn" onclick="lstMergeCol(\'' + lid + '\',\'' + mid + '\',' + si + ')">合并该列</button>'
+    + (merged ? '<button class="lst-sheet-btn" onclick="lstSplitCol(\'' + lid + '\',\'' + mid + '\',' + si + ')">拆分该列</button>' : ""));
+  return false;
 }
 function lstClearCol(lid, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
@@ -10140,8 +10324,12 @@ function lstClearCol(lid, mid){
 }
 function lstDelUser(lid, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
-  l.members = (l.members || []).filter(m => m.id !== mid);
-  l.sections.forEach(s => (s.items || []).forEach(it => { if(it.cells) delete it.cells[mid]; }));
+  l.members = lstOwnMembers(l, st).filter(m => m.id !== mid);
+  l.sections.forEach(s => {
+    (s.items || []).forEach(it => { if(it.cells) delete it.cells[mid]; });
+    if(Array.isArray(s.vmerges)) s.vmerges = s.vmerges.filter(g => g.mid !== mid);
+    if(Array.isArray(s.blockedCols)) s.blockedCols = s.blockedCols.filter(id => id !== mid);
+  });
   l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
 }
 function lstColorEmoji(c){
@@ -10319,12 +10507,12 @@ function lstUserSave(lid, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const nm = ((document.getElementById("lstUName") || {}).value || "").trim() || "用户";
   const av = ((document.getElementById("lstUAv") || {}).value || "").trim();
-  l.members = l.members || [];
+  const _own = lstOwnMembers(l, st);
   if(mid){
-    const m = l.members.find(x => x.id === mid);
+    const m = _own.find(x => x.id === mid);
     if(m){ m.name = nm; m.avatar = av; m.color = _lstDraftColor; }
   }else{
-    l.members.push({ id: lstUid(), name: nm, avatar: av, color: _lstDraftColor });
+    _own.push({ id: lstUid(), name: nm, avatar: av, color: _lstDraftColor });
   }
   l.ts = Date.now();
   const wasDrop = !!_lstUDrop;
@@ -10491,12 +10679,14 @@ function lstMoreCur(){
 function lstMore(lid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const hidden = l.sections.some(s => s.hidden) || l.sections.some(s => (s.items || []).some(it => it.hidden));
+  const hiddenCols = lstMembersOf(l, st).some(m => m.hidden);
   lstSheetOpen("<h4>" + escapeHtml(l.title || "清单") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
     + '<button class="lst-sheet-btn" onclick="lstEditMeta(\'' + lid + '\')">编辑信息</button>'
     + '<button class="lst-sheet-btn" onclick="lstDup(\'' + lid + '\')">复制一份</button>'
     + '<button class="lst-sheet-btn" onclick="lstCloseAll();lstNew(\'' + lid + '\')">套用新建</button>'
     + '<button class="lst-sheet-btn" onclick="lstSaveTpl(\'' + lid + '\')">保存为模板</button>'
     + (hidden ? '<button class="lst-sheet-btn" onclick="lstUnhide(\'' + lid + '\')">显示已隐藏的行</button>' : "")
+    + (hiddenCols ? '<button class="lst-sheet-btn" onclick="lstUnhideCols(\'' + lid + '\')">显示已隐藏的列</button>' : "")
     + '<button class="lst-sheet-btn danger" onclick="lstDel(\'' + lid + '\')">删除这份清单</button>');
 }
 function lstUnhide(lid){
@@ -10703,6 +10893,7 @@ function lstLpStart(ev){
     else if(act === "sec") lstSecMenu(null, lid, +el.getAttribute("data-si"));
     else if(act === "member") lstMemberMenu(lid, el.getAttribute("data-mid"));
     else if(act === "cell") lstCellStartEdit(lid, +el.getAttribute("data-si"), +el.getAttribute("data-ii"), el.getAttribute("data-mid"));
+    else if(act === "colcel") lstColMenu(null, lid, +el.getAttribute("data-si"), el.getAttribute("data-mid"));
     else if(act === "pick") lstInlineById(lid, el.getAttribute("data-f"), el);
   }, 430);
 }
@@ -10727,7 +10918,7 @@ function _lstCellDescFromEl(el, lid0){
   if(!el) return null;
   const cell = el.closest ? el.closest(".lst-cell[data-cell]") : null;
   if(!cell) return null;
-  if(cell.classList.contains("allbtn") || cell.classList.contains("editing")) return null;
+  if(cell.classList.contains("allbtn") || cell.classList.contains("editing") || cell.classList.contains("lst-cblocked")) return null;
   if(cell.querySelector("input,textarea")) return null;
   const tr = cell.closest(".lst-tr");
   if(tr && tr.classList.contains("blocked")) return null;
@@ -10901,6 +11092,8 @@ function lstPaintStart(ev){
   const it = ((l.sections[desc.si] || {}).items || [])[desc.ii];
   if(!it || it.blocked) return;
   const sec = l.sections[desc.si] || {};
+  const _pm = lstMembersOf(l, st).find(x => x.id === desc.mid);
+  if(lstColBlocked(sec, _pm || { id: desc.mid })) return;
   const c = (it.cells || {})[desc.mid] || {};
   if(lstCellNA(c.v)) return;
   const vg = lstVMergeOf(sec, desc.mid, it.id);
@@ -14323,7 +14516,7 @@ function renderCalDay(vis, idx){
         const _lstSt = loadLstState();
         const _ls = (typeof lstFindList === "function") ? lstFindList(_lstSt, r.lstId) : null;
         if(_ls){
-          const _mems = (typeof lstMembersOf === "function") ? lstMembersOf(_ls, _lstSt) : (_ls.members || []);
+          const _mems = ((typeof lstMembersOf === "function") ? lstMembersOf(_ls, _lstSt) : (_ls.members || [])).filter(m => !m.hidden);
           if(_mems.length){
             lmems = _mems.map(m => {
               const _mc = m.color || "#ffb74d";
