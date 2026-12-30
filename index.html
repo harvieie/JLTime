@@ -813,6 +813,13 @@ button{border-radius:12px;}
 .tp-hero.on + .cal-card{border-radius:0 0 20px 20px;border-top:none;margin-top:0;}
 .cal-head{position:relative;display:flex;align-items:center;gap:6px;padding:0 2px 8px;}
 .cal-head .acct-pill{position:absolute;left:50%;transform:translateX(-50%);max-width:46%;}
+.cal-up-btn{margin-left:6px!important;padding:0 9px!important;font-size:14px;}
+.lst-up-banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:99960;display:flex;align-items:center;gap:8px;background:rgba(34,38,48,.94);color:#fff;font-size:12.5px;padding:8px 10px 8px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(20,20,30,.28);transition:transform .28s ease,opacity .28s ease;opacity:0;pointer-events:none;max-width:calc(100vw - 24px);box-sizing:border-box;}
+.lst-up-banner.show{transform:translate(-50%,0);opacity:1;pointer-events:auto;}
+.lst-up-banner span{white-space:nowrap;}
+.lst-up-banner button{border:0;border-radius:9px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;}
+.lst-up-banner button.yes{background:#ff7da9;color:#fff;}
+.lst-up-banner button.no{background:rgba(255,255,255,.16);color:#e6eaf1;}
 .cal-today-btn{margin-left:auto;flex:none;height:28px;padding:0 12px;border-radius:11px;border:1px solid #eef2f7;background:#f5f8fc;color:#5b6b82;font-size:12.5px;font-weight:600;cursor:pointer;
   -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;outline:none;transition:none;}
 /* 「今天 / 上传」：任何状态（hover / 焦点 / 按下 / 选中）都保持原色，不出现蓝底 */
@@ -1017,7 +1024,7 @@ body.dark .pd-temp em{color:#8b93a1;}
 .pd-mood-input{flex:1;min-width:0;height:34px;border-radius:10px;border:1px solid #eef2f7;background:#f7f9fc;padding:0 10px;font-size:12.5px;color:#3f4a5c;outline:none;}
 .pd-mood-input:focus{border-color:#ffb3c4;background:#fff;}
 .pd-mood-input::placeholder{color:#b6c0cf;}
-.pd-actions{display:flex;gap:9px;}
+.pd-actions{display:flex;gap:9px;margin:0 2px 10px;}
 .pd-actions button{flex:1;padding:12px 0;border-radius:14px;border:1px solid #f0e6f7;background:#fff;color:#8a5cd8;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(140,110,190,.08);}
 .pd-hist{background:#fff;border-radius:18px;border:1px solid #f0f3f8;padding:10px 14px;}
 .pd-hist-t{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#9aa6b8;margin-bottom:2px;}
@@ -1783,6 +1790,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
             <span class="acct-caret">▾</span>
           </div>
           <button type="button" class="cal-today-btn" onclick="calBackToday()">今天</button>
+          <button type="button" class="cal-today-btn cal-up-btn" aria-label="长按上传" onmousedown="calUpDown(event)" onmouseup="calUpUp()" onmouseleave="calUpUp()" ontouchstart="calUpDown(event)" ontouchend="calUpUp()" ontouchcancel="calUpUp()" oncontextmenu="return false">⬆</button>
         </div>
         <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span><span class="sun">日</span></div>
         <div class="cal-grid" id="calGrid"></div>
@@ -8835,6 +8843,46 @@ function closeLstPage(){
   if(p) p.classList.remove("open");
   document.body.style.overflow = "";
   lstCloseAll();
+  if(typeof lstAskUpload === "function") lstAskUpload();
+}
+/* 退出清单后的顶部「是否上传」轻提示：不遮浏览、几秒后自动消失 */
+let _lstUpT = null;
+function lstAskUpload(){
+  let b = document.getElementById("lstUpBanner");
+  if(!b){
+    b = document.createElement("div");
+    b.id = "lstUpBanner";
+    b.className = "lst-up-banner";
+    b.innerHTML = '<span>是否上传到云端？</span><button class="yes" onclick="lstUpYes()">是</button><button class="no" onclick="lstUpNo()">否</button>';
+    document.body.appendChild(b);
+  }
+  b.classList.add("show");
+  if(_lstUpT) clearTimeout(_lstUpT);
+  _lstUpT = setTimeout(() => { lstUpHide(); }, 6000);
+}
+function lstUpHide(){
+  const b = document.getElementById("lstUpBanner");
+  if(b) b.classList.remove("show");
+  if(_lstUpT){ clearTimeout(_lstUpT); _lstUpT = null; }
+}
+function lstUpYes(){
+  lstUpHide();
+  try{ if(typeof wdUpload === "function") wdUpload("", true); }catch(e){}
+}
+function lstUpNo(){ lstUpHide(); }
+/* 日历右上角上传箭头：长按触发 */
+let _calUpTimer = null;
+function calUpDown(ev){
+  if(ev && ev.cancelable) ev.preventDefault();
+  calUpUp();
+  _calUpTimer = setTimeout(() => {
+    _calUpTimer = null;
+    try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
+    try{ if(typeof wdUpload === "function") wdUpload(); }catch(e){}
+  }, 600);
+}
+function calUpUp(){
+  if(_calUpTimer){ clearTimeout(_calUpTimer); _calUpTimer = null; }
 }
 function lstColor(l){ return l && l.color ? l.color : "#ff9ab5"; }
 function lstOpenById(id){
@@ -8876,7 +8924,7 @@ function lstCardHtml(l, st){
 
   const dTxt = lstFmtDate(l);
   const bar = '<div class="lst-bar">'
-    + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date" onclick="lstInlineById(\'' + l.id + '\',\'date\',this)"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
+    + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
     + '<span class="lst-chip title' + (l.title ? "" : " empt") + (hit(l.title) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="title" onclick="lstInlineById(\'' + l.id + '\',\'title\',this)"><i>标题</i><b>' + H(l.title || "未填") + '</b><s>▾</s></span>'
     + '<span class="lst-chip place' + (l.place ? "" : " empt") + (hit(l.place) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="place" onclick="lstInlineById(\'' + l.id + '\',\'place\',this)"><i>地点</i><b>' + H(l.place || "未填") + '</b><s>▾</s></span>'
     + "</div>";
@@ -9039,22 +9087,20 @@ function lstPick(lid, f, anchorEl){
   if(f === "date"){
     items = lstRecent(st).map(x => {
       const d = x.date ? lstFmtDate(x) : "未填日期";
-      return { label: d, sub: x.title || "清单", k: x.date ? (x.date + "|" + (x.end || x.date)) : "", val: x.date || "", end: x.end || x.date || "" };
+      return { id: x.id, label: d, sub: x.title || "清单", val: x.date || "", end: x.end || x.date || "" };
     });
   }else{
     st.lists.forEach(x => {
       const v = String(x[f] || "").trim();
-      if(v) items.push({ label: v, sub: x.id === lid ? "当前 · " + (x.date || "").slice(0, 10) : (x.date || "").slice(0, 10), k: v, val: v });
+      if(v) items.push({ id: x.id, label: v, sub: x.id === lid ? "当前 · " + (x.date || "").slice(0, 10) : (x.date || "").slice(0, 10), val: v });
     });
     items.sort((a, b) => a.label.localeCompare(b.label, "zh-Hans-CN"));
   }
-  const ck = f === "date" ? ((l.date || "") ? (l.date + "|" + (l.end || l.date)) : "") : String(l[f] || "").trim();
-  let curShown = false;
-  items.forEach(it => { it.cur = (!curShown && it.k && it.k === ck); if(it.cur) curShown = true; });
+  items.forEach(it => { it.cur = (it.id === lid); });
   if(!window._lstPickSort) window._lstPickSort = {};
   if(f === "date" && window._lstPickSort.date) items.reverse();
   if(f !== "date" && window._lstPickSort[f]) items.reverse();
-  let h = '<h5>' + title + '<button class="lst-sortbtn" onclick="event.stopPropagation();lstPickSortToggle(\'' + lid + '\',\'' + f + '\')">' + (f === "date" ? "⇅" : (window._lstPickSort[f] ? "Z→A ⇅" : "A→Z ⇅")) + "</button></h5>";
+  let h = '<h5>' + title + '<span style="font-size:10.5px;color:#a6b1c1;margin-left:6px;">点一项切换清单</span>' + '<button class="lst-sortbtn" onclick="event.stopPropagation();lstPickSortToggle(\'' + lid + '\',\'' + f + '\')">' + (f === "date" ? "⇅" : (window._lstPickSort[f] ? "Z→A ⇅" : "A→Z ⇅")) + "</button></h5>";
   if(f === "date"){
     h += '<div class="lst-prow"><span>开始</span><input type="date" id="lstPopD1" value="' + (l.date || "") + '" onchange="lstPopDate(\'' + lid + '\',1,this.value)">'
       + '<i>→</i><span>结束</span><input type="date" id="lstPopD2" value="' + (l.end || l.date || "") + '" onchange="lstPopDate(\'' + lid + '\',2,this.value)"></div>';
@@ -9062,7 +9108,7 @@ function lstPick(lid, f, anchorEl){
   h += '<div class="lst-pop-list">';
   if(!items.length) h += '<div class="pnone">还没有可选项</div>';
   items.forEach(it => {
-    h += '<div class="pit' + (it.cur ? " cur" : "") + '" data-cur="' + (it.cur ? 1 : 0) + '" data-lid="' + lid + '" data-f="' + f + '" data-val="' + escapeHtml(it.val) + '" data-end="' + escapeHtml(it.end || "") + '" onclick="lstPickApply(this)"><span class="plab">' + escapeHtml(it.label) + '</span><span class="sub">' + escapeHtml(it.sub) + "</span>" + (it.cur ? '<span class="tick">✓</span>' : "") + "</div>";
+    h += '<div class="pit' + (it.cur ? " cur" : "") + '" data-cur="' + (it.cur ? 1 : 0) + '" data-tid="' + it.id + '" data-lid="' + lid + '" data-f="' + f + '" data-val="' + escapeHtml(it.val) + '" data-end="' + escapeHtml(it.end || "") + '" onclick="lstPickApply(this)"><span class="plab">' + escapeHtml(it.label) + '</span><span class="sub">' + escapeHtml(it.sub) + "</span>" + (it.cur ? '<span class="tick">✓</span>' : "") + "</div>";
   });
   h += "</div>";
   if(f !== "date") h += '<div style="text-align:center;font-size:11px;color:#b6c0cf;padding:4px 0 0;" onclick="lstPopCloseOnly();lstInlineById(\'' + lid + '\',\'' + f + '\')">✎ 在原位置手动输入</div>';
@@ -9098,13 +9144,15 @@ function lstPopDate(lid, which, v){
   _lstCur = lid;
 }
 function lstPickApply(el){
-  const lid = el.getAttribute("data-lid"), f = el.getAttribute("data-f"), val = el.getAttribute("data-val") || "", endv = el.getAttribute("data-end") || "";
-  const st = loadLstState(), l = lstFindList(st, lid); if(!l){ lstCloseAll(); return; }
-  if(f === "date"){
-    if(val){ l.date = val; l.end = (endv && endv >= val) ? endv : val; l.ts = Date.now(); saveLstState(st); }
-  } else { l[f] = val; l.ts = Date.now(); saveLstState(st); }
-  _lstCur = lid;
-  lstCloseAll(); lstRender();
+  const tid = el.getAttribute("data-tid");
+  const st = loadLstState();
+  if(tid && lstFindList(st, tid)){
+    _lstCur = tid;
+    lstCloseAll();
+    lstRender();
+    return;
+  }
+  lstCloseAll();
 }
 function lstSetDate(lid, v){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
@@ -14119,7 +14167,9 @@ function renderPeriodPanel(){
   const rowLabel = endMode ? "姨妈走了" : "姨妈来了";
   const rowOn = endMode ? !!(endLog && endLog.end === ds) : startedToday;
   const tempVal = day.temp ? String(day.temp) : "";
-  let html = '<div class="pd-card">'
+  let html = '<div class="pd-actions">' + (isFunEditMode() ? '<button onclick="openPdManage()">经期管理</button>' : "")
+      + '<button onclick="openPdStats()">统计</button><button onclick="pdUpload()">上传</button></div>'
+    + '<div class="pd-card">'
     + '<div class="pd-q"><span class="pd-q-ic">' + (endMode ? "✅" : "🩸") + '</span><span class="pd-q-t">' + rowLabel + "</span>"
     + '<span class="pd-seg"><b class="' + (rowOn ? "on" : "") + '" onclick="pdArriveYes(\'' + ds + '\')">是</b>'
     + '<b class="' + (!rowOn ? "on" : "") + '" onclick="pdArriveNo(\'' + ds + '\')">否</b></span></div>'
@@ -14136,9 +14186,7 @@ function renderPeriodPanel(){
     + '<span class="pd-temp"><input class="pd-temp-inp" id="pdTempInput" type="text" inputmode="decimal" maxlength="4" placeholder="—" value="' + escapeHtml(tempVal) + '" onchange="pdSetTemp(this.value)" enterkeyhint="done"><em>℃</em></span></div>'
     + '<div class="pd-q pd-q-mood">'
     + '<input class="pd-mood-input" id="pdMoodInput" maxlength="40" placeholder="写一句今天的心情…" value="' + escapeHtml(day.mood || "") + '" onchange="pdSetMoodText(this.value)"></div>'
-    + "</div>"
-    + '<div class="pd-actions">' + (isFunEditMode() ? '<button onclick="openPdManage()">经期管理</button>' : "")
-      + '<button onclick="openPdStats()">统计</button><button onclick="pdUpload()">上传</button></div>';
+    + "</div>";
   // 历史记录
   html += '<div class="pd-hist"><div class="pd-hist-t"><span>最近记录</span><b onclick="openPdSegList()">全部 ›</b></div>';
   const segs = pdRecentSegs(3);
