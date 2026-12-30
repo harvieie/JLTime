@@ -1451,7 +1451,9 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-chip .lst-inline{font-size:11.5px;font-weight:700;}
 /* 表格 */
 .lst-sheet2{background:#fff;border:1px solid color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(180,160,175,.09);}
-.lst-usrs,.lst-sec-hd,.lst-tr{display:grid;grid-template-columns:var(--g);align-items:stretch;}
+.lst-usrs,.lst-sec-hd{display:grid;grid-template-columns:var(--g);align-items:stretch;}
+.lst-rows{display:grid;grid-template-columns:var(--g);align-items:stretch;}
+.lst-tr{display:contents;}
 .lst-usrs{background:color-mix(in srgb, var(--lc,#ff9ab5) 14%, #fff);border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 26%, #fff);}
 .lst-u-lab{display:flex;align-items:center;gap:2px;padding:0 4px 0 4px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .lst-u-lab .cv{width:16px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:color-mix(in srgb,var(--lc,#ff7aa2) 45%,#b8c2d1);flex:none;transition:transform .15s;}
@@ -1471,7 +1473,7 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-sec-hd .nm{font-size:12px;color:#3b4657;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px;}
 .lst-dots{display:flex;gap:2px;align-items:center;flex:none;margin-left:2px;}
 .lst-dots i{width:5px;height:5px;border-radius:50%;display:block;}
-.lst-cell{margin:4px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.25;min-height:30px;padding:2px 4px;text-align:center;word-break:break-all;overflow:hidden;touch-action:none;
+.lst-cell{margin:4px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.25;min-height:30px;padding:2px 4px;text-align:center;word-break:break-all;overflow:hidden;touch-action:none;position:relative;z-index:2;
   background:color-mix(in srgb, var(--lc,#ff9ab5) 14%, #fff);color:#3b4657;border:1px solid transparent;}
 .lst-cell.allbtn{touch-action:pan-x pan-y;}
 .lst-cell.editing,.lst-cell-inp{touch-action:auto;}
@@ -1488,12 +1490,13 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-rowck{margin:auto 4px;width:18px;height:18px;border-radius:6px;border:1.5px solid color-mix(in srgb, var(--lc,#ff9ab5) 45%, #ccd5e0);background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;padding:0;flex:none;}
 .lst-rowck.on{background:var(--lc,#ff7aa2);border-color:transparent;color:#fff;}
 .lst-xck{margin:auto 4px;width:18px;height:18px;}
-.lst-tr{border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 8%, #f5f6fa);position:relative;}
-.lst-tr:last-of-type{border-bottom:none;}
+.lst-rowline{align-self:end;height:1px;background:color-mix(in srgb, var(--lc,#ff9ab5) 8%, #f5f6fa);pointer-events:none;z-index:1;}
+.lst-cell.editing{z-index:6;}
+.lst-blkline{align-self:center;height:2px;border-radius:2px;background:#9aa6b5;margin:0 6px;pointer-events:none;z-index:4;opacity:.9;}
 .lst-tr.blocked .lst-cell{background:#f2f4f7;color:#9aa6b5;border-color:#e6ebf1;font-weight:400;}
 .lst-tr.blocked .lst-cell.empty{color:#aab4c1;}
 .lst-tr.blocked .lst-rowck{opacity:.35;pointer-events:none;}
-.lst-tr.blocked::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;border-radius:2px;background:#9aa6b5;transform:translateY(-50%);pointer-events:none;z-index:4;opacity:.9;}
+.lst-tr.blocked::after{display:none;}
 .lst-tr .nm{padding:7px 4px 7px 10px;font-size:12px;color:#3b4657;line-height:1.3;display:flex;align-items:center;min-width:0;word-break:break-word;cursor:pointer;}
 .lst-tr.done .nm{color:#38a97a;text-decoration:line-through;}
 .lst-tr.done .nm::after{content:"✓";margin-left:3px;font-size:10px;text-decoration:none;display:inline-block;}
@@ -1597,7 +1600,8 @@ body.dark .lst-u-lab b{color:color-mix(in srgb,var(--lc,#ff9ab5) 60%,#fff);}
 body.dark .lst-sec + .lst-sec{border-color:#232935;}
 body.dark .lst-sec-hd{background:color-mix(in srgb,var(--lc,#ff9ab5) 20%,#232935);border-color:color-mix(in srgb,var(--lc,#ff9ab5) 26%,#2b323d);}
 body.dark .lst-sec-hd .nm{color:#e6ecf5;}
-body.dark .lst-tr{border-color:#262c37;}
+body.dark .lst-rowline{background:#262c37;}
+body.dark .lst-blkline{background:#7d8898;}
 body.dark .lst-tr .nm{color:#e2e8f1;}
 body.dark .lst-addrow{background:color-mix(in srgb,var(--lc,#ff9ab5) 8%,#1b202a);color:#9aa7b8;}
 body.dark .lst-addsec{background:color-mix(in srgb,var(--lc,#ff9ab5) 12%,#1f242e);border-color:color-mix(in srgb,var(--lc,#ff9ab5) 55%,#2b323d);color:color-mix(in srgb,var(--lc,#ff9ab5) 70%,#fff);}
@@ -9456,6 +9460,13 @@ function lstMergeLayout(it, ms){
   });
   return out;
 }
+function lstSecVMerges(sec){
+  if(!sec || !Array.isArray(sec.vmerges)) return [];
+  return sec.vmerges.filter(g => g && g.id && g.mid && Array.isArray(g.iids) && g.iids.length >= 2);
+}
+function lstVMergeOf(sec, mid, itemId){
+  return lstSecVMerges(sec).find(g => g.mid === mid && g.iids.indexOf(itemId) >= 0) || null;
+}
 function lstCardHtml(l, st){
   st = st || loadLstState();
   const ms = lstMembersOf(l, st);
@@ -9497,15 +9508,64 @@ function lstCardHtml(l, st){
     h += '<button class="lst-rowck' + (secAll ? " on" : "") + '" onclick="lstSecAll(\'' + l.id + '\',' + si + ')" title="整行全选">✓</button>';
     h += "</div>";
     if(!s.collapsed){
-      (s.items || []).forEach((it, ii) => {
-        if(it.hidden) return;
+      const placed = [];
+      (s.items || []).forEach((it, ii) => { if(!it.hidden) placed.push({ it: it, ii: ii }); });
+      const vmap = {};
+      lstSecVMerges(s).forEach(vg => {
+        const pos = [];
+        let ok = true;
+        vg.iids.forEach(id => {
+          const k = placed.findIndex(x => x.it.id === id);
+          if(k < 0 || placed[k].it.blocked) ok = false; else pos.push(k);
+        });
+        if(!ok || pos.length !== vg.iids.length || pos.length < 2) return;
+        pos.sort((a, b) => a - b);
+        if(!pos.every((p, k) => k === 0 || p === pos[k - 1] + 1)) return;
+        for(const p of pos){
+          const x = placed[p];
+          if(vmap[x.ii + "|" + vg.mid] || lstMergeOf(x.it, vg.mid)){ ok = false; break; }
+        }
+        if(!ok) return;
+        pos.forEach((p, k) => {
+          const x = placed[p];
+          vmap[x.ii + "|" + vg.mid] = { g: vg, row0: pos[0] + 1, len: pos.length, top: k === 0 };
+        });
+      });
+      const NCOL = Math.max(1, ms.length), rckCol = NCOL + 2;
+      h += '<div class="lst-rows" style="--g:' + g + '">';
+      placed.forEach((px, pr) => {
+        const it = px.it, ii = px.ii, r = pr + 1;
         const rowAll = !it.blocked && ms.length > 0 && ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; });
         h += '<div class="lst-tr' + (it.blocked ? " blocked" : (it.done ? " done" : "")) + (hit(it.name) ? " lst-marked" : "") + '" style="--g:' + g + '">'
-          + '<div class="nm" data-lp="row" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" onclick="lstNameTap(\'' + l.id + '\',' + si + "," + ii + ',event)" oncontextmenu="return lstRowMenu(event,\'' + l.id + '\',' + si + "," + ii + ')">' + H(it.name) + "</div>";
+          + '<div class="nm" style="grid-column:1;grid-row:' + r + ';" data-lp="row" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" onclick="lstNameTap(\'' + l.id + '\',' + si + "," + ii + ',event)" oncontextmenu="return lstRowMenu(event,\'' + l.id + '\',' + si + "," + ii + ')">' + H(it.name) + "</div>";
         const layout = lstMergeLayout(it, ms);
         for(let mi = 0; mi < ms.length; ){
+          const m = ms[mi];
+          const vk = ii + "|" + m.id;
+          const vc = vmap[vk];
+          if(vc){
+            if(vc.top && !it.blocked){
+              const vgIts = vc.g.iids.map(id => (s.items || []).find(z => z.id === id)).filter(Boolean);
+              const gcells = vgIts.map(itx => (itx.cells || {})[m.id] || {});
+              const vals = [];
+              gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+              const txt = vals.join(" ");
+              const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
+              const allDeepG = gcells.length > 0 && gcells.every(cc => cc.deep);
+              const dk = !!(allDeepG && !isNA);
+              const mh = hit(txt);
+              const mc = m.color || lc;
+              h += '<div class="lst-cell lst-merged lst-vmerged' + (dk ? " deep" : "") + ((!txt) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ';grid-row:' + vc.row0 + ' / span ' + vc.len + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
+                + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '" data-vmerge="' + vc.g.id + '" data-vmid="' + m.id + '"'
+                + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
+                + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
+                + (txt ? H(txt) : (dk ? "✓" : "＋")) + "</div>";
+            }
+            mi++;
+            continue;
+          }
           const lg = layout[mi];
-          if(lg){
+          if(lg && !lg.idxs.some(k => vmap[ii + "|" + ms[k].id])){
             const gmids = lg.idxs.map(k => ms[k].id);
             const firstM = ms[lg.idxs[0]];
             const gcells = gmids.map(id => (it.cells || {})[id] || {});
@@ -9518,7 +9578,7 @@ function lstCardHtml(l, st){
             const dk = !!(allDeepG && !isNA && !bk);
             const mh = hit(txt);
             const mc = firstM.color || lc;
-            h += '<div class="lst-cell lst-merged' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';grid-column:span ' + lg.len + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
+            h += '<div class="lst-cell lst-merged' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ' / span ' + lg.len + ';grid-row:' + r + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
               + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + firstM.id + '" data-cell="' + si + "-" + ii + "-" + firstM.id + '" data-merge="' + lg.g.id + '"'
               + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\',event)"'
               + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\')">'
@@ -9526,7 +9586,6 @@ function lstCardHtml(l, st){
             mi += lg.len;
             continue;
           }
-          const m = ms[mi];
           const c = (it.cells || {})[m.id] || {};
           const txt = String(c.v == null ? "" : c.v).trim();
           const mh = hit(txt);
@@ -9534,15 +9593,19 @@ function lstCardHtml(l, st){
           const isNA = lstCellNA(txt);
           const bk = !!it.blocked;
           const dk = !!(c.deep && !isNA && !bk);
-          h += '<div class="lst-cell' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
+          h += '<div class="lst-cell' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';grid-column:' + (mi + 2) + ';grid-row:' + r + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
             + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '"'
             + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
             + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
             + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + "</div>";
           mi++;
         }
-        h += '<button class="lst-rowck' + (rowAll ? " on" : "") + '" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button></div>';
+        h += '<button class="lst-rowck' + (rowAll ? " on" : "") + '" style="grid-column:' + rckCol + ';grid-row:' + r + ';" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button>';
+        if(it.blocked) h += '<div class="lst-blkline" style="grid-column:1/-1;grid-row:' + r + ';"></div>';
+        if(pr < placed.length - 1) h += '<div class="lst-rowline" style="grid-column:1/-1;grid-row:' + r + ';"></div>';
+        h += "</div>";
       });
+      h += "</div>";
     }
     h += '<div class="lst-addrow" onclick="lstAddRow(\'' + l.id + '\',' + si + ')">＋ 添加物品</div></div>';
     secs += h;
@@ -9790,6 +9853,17 @@ function lstCellTap(lid, si, ii, mid, ev){
   if(ev && ev.target && ev.target.closest && ev.target.closest(".lst-cell-inp,.lst-cell.editing")) return;
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
+  const sec = l.sections[si];
+  const vg = lstVMergeOf(sec, mid, it.id);
+  if(vg){
+    const its = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(x => x && !x.blocked);
+    if(!its.length) return;
+    const vcells = its.map(itx => { itx.cells = itx.cells || {}; return itx.cells[mid] = itx.cells[mid] || { v: "", deep: false }; });
+    const vlive = vcells.filter(c => !lstCellNA(c.v));
+    if(!vlive.length) vcells.forEach(c => { c.deep = false; });
+    else { const allDeepV = vlive.every(c => c.deep); vlive.forEach(c => { c.deep = !allDeepV; }); }
+    l.ts = Date.now(); saveLstState(st); lstRender(true); return;
+  }
   const mg = lstMergeOf(it, mid);
   const mids = mg ? mg.mids.slice() : [mid];
   const cells = mids.map(id => it.cells[id] || (it.cells[id] = { v: "", deep: false }));
@@ -9812,8 +9886,11 @@ function lstCellEdit(ev, lid, si, ii, mid){
 function lstCellStartEdit(lid, si, ii, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
+  const sec = l.sections[si];
+  const vg = lstVMergeOf(sec, mid, it.id);
+  const vtargets = vg ? vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(x => x && !x.blocked) : null;
   const c = it.cells[mid] || (it.cells[mid] = { v: "", deep: false });
-  const mg = lstMergeOf(it, mid);
+  const mg = vg ? null : lstMergeOf(it, mid);
   const mids = mg ? mg.mids.slice() : [mid];
   const node = document.querySelector('.lst-card[data-card="' + lid + '"] .lst-cell[data-cell="' + si + "-" + ii + "-" + mid + '"]');
   if(!node || node.classList.contains("editing")) return;
@@ -9822,7 +9899,11 @@ function lstCellStartEdit(lid, si, ii, mid){
   const inp = document.createElement("textarea");
   inp.className = "lst-cell-inp";
   inp.rows = 1;
-  if(mg){
+  if(vg && vtargets){
+    const vals = [];
+    vtargets.forEach(itx => { const vv = String((((itx.cells || {})[mid]) || {}).v || "").trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+    inp.value = vals.join(" ");
+  } else if(mg){
     const vals = [];
     mids.forEach(id => { const vv = String((it.cells[id] || {}).v || "").trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
     inp.value = vals.join(" ");
@@ -9833,12 +9914,22 @@ function lstCellStartEdit(lid, si, ii, mid){
   const save = () => {
     if(done) return; done = true;
     const nv = inp.value.trim();
-    mids.forEach(id => {
-      const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
-      cc.v = nv;
-      if(lstCellNA(nv)) cc.deep = false;
-      else if(nv) cc.deep = true;
-    });
+    if(vg && vtargets){
+      vtargets.forEach(itx => {
+        itx.cells = itx.cells || {};
+        const cc = itx.cells[mid] || (itx.cells[mid] = { v: "", deep: false });
+        cc.v = nv;
+        if(lstCellNA(nv)) cc.deep = false;
+        else if(nv) cc.deep = true;
+      });
+    } else {
+      mids.forEach(id => {
+        const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
+        cc.v = nv;
+        if(lstCellNA(nv)) cc.deep = false;
+        else if(nv) cc.deep = true;
+      });
+    }
     l.ts = Date.now();
     saveLstState(st);
     lstRender(true);
@@ -10371,7 +10462,12 @@ function lstCreate(){
     sections: from ? JSON.parse(JSON.stringify(from.sections || [])) : lstDefaultSections()
   };
   if(from && from.sections && from.sections.length){
-    l.sections.forEach(s => { s.id = lstUid(); (s.items || []).forEach(it => { it.id = lstUid(); it.cells = {}; it.hidden = false; it.done = false; }); });
+    l.sections.forEach(s => {
+      s.id = lstUid();
+      const map = {};
+      (s.items || []).forEach(it => { const nid = lstUid(); map[it.id] = nid; it.id = nid; it.cells = {}; it.hidden = false; it.done = false; });
+      if(Array.isArray(s.vmerges)) s.vmerges = s.vmerges.map(g => Object.assign({}, g, { iids: (g.iids || []).map(id => map[id]).filter(Boolean) })).filter(g => g.iids.length >= 2);
+    });
   }
   st.lists.push(l);
   saveLstState(st);
@@ -10412,7 +10508,12 @@ function lstDup(lid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const c = JSON.parse(JSON.stringify(l));
   c.id = lstUid(); c.ts = Date.now(); c.title = (l.title || "清单") + " 副本";
-  c.sections.forEach(s => { s.id = lstUid(); (s.items || []).forEach(it => it.id = lstUid()); });
+  c.sections.forEach(s => {
+    s.id = lstUid();
+    const map = {};
+    (s.items || []).forEach(it => { const nid = lstUid(); map[it.id] = nid; it.id = nid; });
+    if(Array.isArray(s.vmerges)) s.vmerges = s.vmerges.map(g => Object.assign({}, g, { iids: (g.iids || []).map(id => map[id]).filter(Boolean) })).filter(g => g.iids.length >= 2);
+  });
   st.lists.push(c); _lstCur = c.id;
   saveLstState(st); lstCloseAll(); lstRender();
 }
@@ -10637,17 +10738,43 @@ function _lstCellDescFromEl(el, lid0){
 }
 function _lstPaintDesc(g, el){
   const d = _lstCellDescFromEl(el, g.lid); if(!d) return null;
-  const it = ((g.l.sections[d.si] || {}).items || [])[d.ii];
+  const sec = g.l.sections[d.si];
+  const it = ((sec || {}).items || [])[d.ii];
   if(!it || it.blocked) return null;
-  const mg = lstMergeOf(it, d.mid);
-  const mids = mg ? mg.mids : [d.mid];
-  const cells = mids.map(id => (it.cells || {})[id] || { v: "", deep: false });
+  const vg = lstVMergeOf(sec, d.mid, it.id);
+  const mg = vg ? null : lstMergeOf(it, d.mid);
+  let cells;
+  if(vg){
+    const its = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(x => x && !x.blocked);
+    cells = its.map(itx => (itx.cells || {})[d.mid] || { v: "", deep: false });
+  } else {
+    const mids = mg ? mg.mids : [d.mid];
+    cells = mids.map(id => (it.cells || {})[id] || { v: "", deep: false });
+  }
   if(cells.length && cells.every(cc => lstCellNA(cc.v))) return null;
-  d.it = it; d.mg = mg;
+  d.it = it; d.mg = mg; d.vg = vg;
   return d;
 }
 function _lstApplyTargetToDesc(g, d){
-  const it = d.it, mg = d.mg || lstMergeOf(it, d.mid);
+  const it = d.it, sec = g.l.sections[d.si];
+  const vg = d.vg || lstVMergeOf(sec, d.mid, it.id);
+  if(vg){
+    const its = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(x => x && !x.blocked);
+    its.forEach(itx => {
+      itx.cells = itx.cells || {};
+      const cc = itx.cells[d.mid] || (itx.cells[d.mid] = { v: "", deep: false });
+      if(!lstCellNA(cc.v)) cc.deep = g.target;
+    });
+    const vals = [];
+    its.forEach(itx => { const vv = String(((itx.cells || {})[d.mid] || {}).v || "").trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+    const txt = vals.join(" ");
+    const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
+    const dk = !!(g.target && !isNA);
+    d.el.classList.toggle("deep", dk);
+    if(!txt) d.el.textContent = dk ? "✓" : "＋";
+    return;
+  }
+  const mg = d.mg || lstMergeOf(it, d.mid);
   const mids = mg ? mg.mids.slice() : [d.mid];
   mids.forEach(id => {
     const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
@@ -10676,20 +10803,51 @@ function _lstCollectPath(x0, y0, x1, y1, lid){
 }
 function _lstPaintMerge(g){
   if(!g || g.finished) return;
-  const it = ((g.l.sections[g.si] || {}).items || [])[g.ii];
-  if(!it || it.blocked) return;
-  if(!g.touched.length || g.touched.some(d => d.si !== g.si || d.ii !== g.ii)) return;
-  const ms = lstMembersOf(g.l, g.st);
-  const set = {};
-  g.touched.forEach(d => {
-    const mg = lstMergeOf(it, d.mid);
-    (mg ? mg.mids : [d.mid]).forEach(id => { set[id] = 1; });
-  });
-  const idxs = Object.keys(set).map(id => ms.findIndex(m => m.id === id)).filter(k => k >= 0).sort((a, b) => a - b);
-  if(idxs.length < 2) return;
-  if(!idxs.every((v, k) => k === 0 || v === idxs[k - 1] + 1)) return;
-  it.merges = (it.merges || []).filter(og => !og.mids.some(id => set[id]));
-  it.merges.push({ id: "mg_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mids: idxs.map(k => ms[k].id) });
+  const sec = g.l.sections[g.si] || {};
+  const touched = g.touched || [];
+  if(!touched.length) return;
+  // 横向合并：同一物品行内的相邻用户列
+  const sameRow = touched.length >= 2 && touched.every(d => d.si === g.si && d.ii === g.ii && !d.vg);
+  if(sameRow){
+    const it = (sec.items || [])[g.ii];
+    if(!it || it.blocked) return;
+    const ms = lstMembersOf(g.l, g.st);
+    const set = {};
+    touched.forEach(d => {
+      const mg = lstMergeOf(it, d.mid);
+      (mg ? mg.mids : [d.mid]).forEach(id => { set[id] = 1; });
+    });
+    const idxs = Object.keys(set).map(id => ms.findIndex(m => m.id === id)).filter(k => k >= 0).sort((a, b) => a - b);
+    if(idxs.length < 2) return;
+    if(!idxs.every((v, k) => k === 0 || v === idxs[k - 1] + 1)) return;
+    it.merges = (it.merges || []).filter(og => !og.mids.some(id => set[id]));
+    it.merges.push({ id: "mg_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mids: idxs.map(k => ms[k].id) });
+    g.l.ts = Date.now();
+    g.finished = true;
+    _lstGClearHold();
+    saveLstState(g.st);
+    _lstGClickUntil = Date.now() + 550;
+    try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+    lstRender(true);
+    return;
+  }
+  // 纵向合并：同一用户列内的相邻物品行
+  const sameCol = touched.length >= 2 && touched.every(d => d.si === g.si && d.mid === g.mid && !d.mg && !d.vg);
+  const rowSet = {};
+  touched.forEach(d => { rowSet[d.ii] = 1; });
+  if(!sameCol || Object.keys(rowSet).length < 2) return;
+  const allItems = sec.items || [];
+  const ids = [];
+  touched.forEach(d => { if(d.it && ids.indexOf(d.it.id) < 0) ids.push(d.it.id); });
+  if(ids.length < 2) return;
+  ids.sort((a, b) => allItems.findIndex(x => x.id === a) - allItems.findIndex(x => x.id === b));
+  // 必须是相邻的非隐藏/非屏蔽行
+  const placed = allItems.filter(x => !x.hidden);
+  const pos = ids.map(id => placed.findIndex(x => x.id === id));
+  if(pos.some(k => k < 0) || pos.some(k => placed[k].blocked)) return;
+  if(!pos.every((p, k) => k === 0 || p === pos[k - 1] + 1)) return;
+  sec.vmerges = (sec.vmerges || []).filter(og => !(og.mid === g.mid && og.iids.some(id => ids.indexOf(id) >= 0)));
+  sec.vmerges.push({ id: "vmg_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mid: g.mid, iids: ids });
   g.l.ts = Date.now();
   g.finished = true;
   _lstGClearHold();
@@ -10699,10 +10857,15 @@ function _lstPaintMerge(g){
   lstRender(true);
 }
 function _lstPaintSplit(g){
-  if(!g || g.finished || !g.mergeId) return;
-  const it = ((g.l.sections[g.si] || {}).items || [])[g.ii];
-  if(!it) return;
-  it.merges = (it.merges || []).filter(og => og.id !== g.mergeId);
+  if(!g || g.finished) return;
+  if(g.vmergeId){
+    const sec = g.l.sections[g.si] || {};
+    sec.vmerges = (sec.vmerges || []).filter(og => og.id !== g.vmergeId);
+  } else if(g.mergeId){
+    const it = ((g.l.sections[g.si] || {}).items || [])[g.ii];
+    if(!it) return;
+    it.merges = (it.merges || []).filter(og => og.id !== g.mergeId);
+  } else return;
   g.l.ts = Date.now();
   g.finished = true;
   _lstGClearHold();
@@ -10737,17 +10900,26 @@ function lstPaintStart(ev){
   const st = loadLstState(), l = lstFindList(st, desc.lid); if(!l) return;
   const it = ((l.sections[desc.si] || {}).items || [])[desc.ii];
   if(!it || it.blocked) return;
+  const sec = l.sections[desc.si] || {};
   const c = (it.cells || {})[desc.mid] || {};
   if(lstCellNA(c.v)) return;
-  const mg = lstMergeOf(it, desc.mid);
-  const mids = mg ? mg.mids : [desc.mid];
-  const gcells = mids.map(id => (it.cells || {})[id] || {});
+  const vg = lstVMergeOf(sec, desc.mid, it.id);
+  const mg = vg ? null : lstMergeOf(it, desc.mid);
+  let gcells;
+  if(vg){
+    const its = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(Boolean);
+    gcells = its.map(itx => (itx.cells || {})[desc.mid] || {});
+  } else {
+    const mids = mg ? mg.mids : [desc.mid];
+    gcells = mids.map(id => (it.cells || {})[id] || {});
+  }
   if(gcells.length && gcells.every(cc => lstCellNA(cc.v))) return;
   const startDeep = gcells.length > 0 && gcells.every(cc => cc.deep);
   const t = ev.touches ? ev.touches[0] : ev;
   _lstG = {
     st: st, l: l, lid: desc.lid, si: desc.si, ii: desc.ii, mid: desc.mid,
     startEl: desc.el, isMerged: !!mg, mergeId: mg ? mg.id : "",
+    isVMerged: !!vg, vmergeId: vg ? vg.id : "",
     target: !startDeep,
     sx: t.clientX, sy: t.clientY, lastX: t.clientX, lastY: t.clientY,
     horiz: false, cancelled: false, finished: false, painted: false, splitArmed: false,
@@ -10769,7 +10941,7 @@ function lstPaintMove(ev){
   if(ev.cancelable){ try{ ev.preventDefault(); }catch(e){} }
   const under = document.elementFromPoint(t.clientX, t.clientY);
   const cur = _lstPaintDesc(g, under);
-  if(g.isMerged && cur && cur.el === g.startEl){
+  if((g.isMerged || g.isVMerged) && cur && cur.el === g.startEl){
     g.splitArmed = true;
     g.lastX = t.clientX; g.lastY = t.clientY;
     g.mode = "split";
@@ -10807,8 +10979,10 @@ function lstPaintMove(ev){
   g.lastX = t.clientX; g.lastY = t.clientY;
   if(g.painted){
     _lstGClearHold();
-    const sameRow = g.touched.length >= 2 && g.touched.every(d => d.si === g.si && d.ii === g.ii);
-    if(sameRow){ g.mode = "merge"; _lstGArmHold(); }
+    const tt = g.touched, tc = tt.length;
+    const sameRow = tc >= 2 && tt.every(d => d.si === g.si && d.ii === g.ii && !d.vg);
+    const sameCol = tc >= 2 && tt.every(d => d.si === g.si && d.mid === g.mid && !d.mg && !d.vg) && new Set(tt.map(d => d.ii)).size >= 2;
+    if(sameRow || sameCol){ g.mode = "merge"; _lstGArmHold(); }
     else { g.mode = null; }
   }
 }
