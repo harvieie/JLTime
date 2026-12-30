@@ -359,6 +359,8 @@ body.dark .gs-ar{color:#9b8593;}
 body.dark .gs-ar:hover{background:#333844;color:#e0aec4;}
 .gs-more{font-size:11px;color:#c0a8b4;padding:6px 2px;text-align:center;}
 .gs-flash{animation:gsFlash 1.5s ease;border-radius:12px;}
+.gs-mark{background:#ffe27a;color:#7a4a00;border-radius:3px;padding:0 1px;font-weight:700;}
+body.dark .gs-mark{background:#7a5a00;color:#ffe9a6;}
 @keyframes gsFlash{0%,100%{box-shadow:none;}20%,70%{box-shadow:0 0 0 3px rgba(126,87,194,.55);}}
 body.dark #gsModal .modal-box{background:#23262d;}
 body.dark .gs-g{color:#e48fb2;border-bottom-color:#343842;}
@@ -1001,7 +1003,8 @@ body.dark .cr-unlit-none{color:#7d8898;}
 .cal-row .cr-av.dot{width:7px;height:7px;margin:7px 6px 0;border-radius:50%;}
 .cr-main{flex:1;min-width:0;}
 .cr-title{display:block;font-size:13.5px;color:#2f3a4b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.cr-sub{display:block;font-size:11px;color:#93a0b3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cr-sub{display:block;font-size:11px;color:#93a0b3;margin-top:2px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;text-overflow:clip;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;}
+.cr-sub::-webkit-scrollbar{display:none;}
 .cal-empty{font-size:12px;color:#b6c0cf;text-align:center;padding:14px 0;}
 
 /* ==================== 生理期：快捷记录 / 管理 / 统计 ==================== */
@@ -8470,7 +8473,7 @@ function closeGlobalSearch(){ const m = document.getElementById("gsModal"); if(m
 const GS_SOURCES = [];
 function registerGlobalSearchSource(src){ if(src && typeof src.collect === "function") GS_SOURCES.push(src); }
 window.registerGlobalSearchSource = registerGlobalSearchSource;
-const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_treehole","jlt_xinze","jlt_lists","jlt_fun","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed","jlt_fav_folders"];
+const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_pd_days","jlt_pd_set","jlt_pd_sym","jlt_treehole","jlt_xinze","jlt_lists","jlt_fun","jlt_fav","jlt_trash","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed","jlt_fav_folders","jlt_full_order","jlt_pending_full","jlt_img_src","jlt_nodes_cache","jlt_holidays","jlt_ev_locs","anniversaries","timeline_cards"];
 function gsScanUnknown(hit, out){
   for(let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i) || "";
@@ -8558,12 +8561,123 @@ registerGlobalSearchSource({ group: "心喜簿", icon: "❓", collect: (q, hit) 
   });
   return rows;
 } });
+registerGlobalSearchSource({ group: "清单", icon: "📋", collect: (q, hit) => {
+  const rows = [];
+  const st = loadLstState();
+  lstSorted(st).forEach(l => {
+    const ms = lstMembersOf(l, st);
+    const mnames = ms.map(m => m.name || "").filter(Boolean);
+    const d = lstFmtDate(l);
+    const parts = [l.title, l.place, l.date, l.end, d, l.color, (l.end && l.end !== l.date ? lstFmtDate(Object.assign({}, l, { date: l.end, end: l.end })) : "")].concat(mnames);
+    const lines = [];
+    (l.sections || []).forEach(sec => {
+      parts.push(sec.name);
+      const its = [];
+      (sec.items || []).forEach(it => {
+        const vs = Object.keys(it.cells || {}).map(k => (it.cells[k] && it.cells[k].v) || "").filter(Boolean);
+        parts.push(it.name, ...vs);
+        its.push((it.name || "未命名") + (vs.length ? "：" + vs.join(" / ") : ""));
+      });
+      lines.push("【" + (sec.name || "未命名分类") + "】" + (its.length ? its.join("、") : ""));
+    });
+    if(!hit(parts.join(" "))) return;
+    const dateStr = (l.date || "") + (l.end && l.end !== l.date ? " ~ " + l.end : "");
+    const full = "📋 " + (l.title || "未命名清单")
+      + (d ? "\n日期：" + d + (dateStr ? "（" + dateStr + "）" : "") : "")
+      + (l.place ? "\n地点：" + l.place : "")
+      + (mnames.length ? "\n用户：" + mnames.join("、") : "")
+      + (lines.length ? "\n" + lines.join("\n") : "");
+    rows.push({ title: l.title || "未命名清单", sub: [d, l.place, mnames.join(" / ")].filter(Boolean).join(" · "),
+      full: full.slice(0, 1200), kind: "lst", key: l.id });
+  });
+  return rows;
+} });
+registerGlobalSearchSource({ group: "日历事项", icon: "📅", collect: (q, hit) => {
+  const rows = [];
+  loadEvents().forEach(e => {
+    if(e.lstId) return;   // 清单自动生成的日历事项由「清单」分组统一搜
+    const acct = acctById(e.account);
+    const costs = (e.costs || []).map(c => (c.n || "支出") + " ¥" + c.v).join("、");
+    const incs = (e.incomes || []).map(c => (c.n || "收入") + " ¥" + c.v).join("、");
+    const timeTxt = e.allDay ? "全天" : (e.time || "");
+    const txt = [e.title, e.date, e.end, timeTxt, e.etime, e.loc, e.note, acct.name, costs, incs, e.lstId].join(" ");
+    if(!hit(txt)) return;
+    const full = "📅 " + (e.title || "(无标题事项)")
+      + "\n日期：" + (e.date || "") + (e.end && e.end !== e.date ? " ~ " + e.end : "") + (timeTxt ? " · " + timeTxt + (e.etime ? "-" + e.etime : "") : "")
+      + "\n账户：" + (acct.avatar ? acct.avatar + " " : "") + acct.name
+      + (e.loc ? "\n地点：" + e.loc : "")
+      + (costs ? "\n支出：" + costs : "") + (incs ? "\n收入：" + incs : "")
+      + (e.note ? "\n备注：" + (typeof evPlainNote === "function" ? evPlainNote(e.note) : String(e.note).replace(/[#*`>]/g, "")) : "");
+    rows.push({ icon: acct.avatar || "📅", title: e.title || "(无标题事项)",
+      sub: [e.date, timeTxt, e.loc, acct.name].filter(Boolean).join(" · "),
+      full, kind: "cal", key: e.date + "|" + e.id });
+  });
+  return rows;
+} });
+registerGlobalSearchSource({ group: "生理期", icon: "🌸", collect: (q, hit) => {
+  const rows = [];
+  const flowTxt = { 1: "少量", 2: "中量", 3: "大量" };
+  loadPeriod().forEach(l => {
+    const mood = l.mood || "", syms = (l.symptoms || []).join("、"), note = l.note || "";
+    const txt = [l.start, l.end, flowTxt[l.flow || 2], syms, mood, note].join(" ");
+    if(!hit(txt)) return;
+    rows.push({ icon: "🌸", title: (l.start || "") + (l.end ? " ~ " + l.end : ""),
+      sub: [flowTxt[l.flow || 2], syms, mood, note].filter(Boolean).join(" · ").slice(0, 60),
+      full: "🌸 经期记录\n开始：" + (l.start || "") + (l.end ? "\n结束：" + l.end : "") + "\n流量：" + (flowTxt[l.flow || 2] || "中量")
+        + (syms ? "\n症状：" + syms : "") + (mood ? "\n心情：" + mood : "") + (note ? "\n备注：" + note : ""),
+      kind: "pd", key: l.id });
+  });
+  const days = loadPdDays() || {};
+  Object.keys(days).sort().reverse().forEach(ds => {
+    const d = days[ds] || {};
+    const syms = (d.symptoms || []).join("、");
+    const parts = [ds, syms, d.mood, d.temp ? d.temp + "℃" : "", d.flow ? "流量" + (flowTxt[d.flow] || d.flow) : "", d.pain ? "痛感" + d.pain : "", d.love ? "爱爱" : ""].filter(Boolean);
+    if(!parts.length || !hit(parts.join(" "))) return;
+    rows.push({ icon: "🌸", title: ds + " 每日记录", sub: parts.slice(1).join(" · "),
+      full: "🌸 " + ds + " 每日记录\n" + parts.slice(1).join("\n"), kind: "pdday", key: ds });
+  });
+  return rows;
+} });
+registerGlobalSearchSource({ group: "账户", icon: "👤", collect: (q, hit) => {
+  const rows = [];
+  loadAccounts().forEach(a => {
+    const g = acctGroupOf(a) === "self" ? "自建" : acctGroupOf(a) === "user" ? "用户" : "功能";
+    const txt = [a.name, a.avatar, a.color, g, a.type].join(" ");
+    if(!hit(txt)) return;
+    rows.push({ icon: a.avatar || "👤", title: a.name || "(未命名账户)", sub: g + (a.color ? " · " + a.color : ""),
+      full: (a.avatar || "👤") + " " + (a.name || "") + "\n分类：" + g + (a.color ? "\n颜色：" + a.color : ""), kind: "acct", key: a.id });
+  });
+  return rows;
+} });
+registerGlobalSearchSource({ group: "收藏", icon: "🔖", collect: (q, hit) => {
+  const rows = [];
+  loadFav().forEach((f, i) => {
+    const fold = f.folder ? (favFoldById(f.folder) || {}).name : "";
+    const acct = f.account ? acctById(f.account).name : "";
+    const txt = [f.name, f.url, fold, acct].join(" ");
+    if(!hit(txt)) return;
+    rows.push({ icon: "🔖", title: f.name || f.url || "未命名收藏", sub: [fold, f.url].filter(Boolean).join(" · ").slice(0, 60),
+      full: "🔖 " + (f.name || "") + (f.url ? "\n网址：" + f.url : "") + (fold ? "\n文件夹：" + fold : "") + (acct ? "\n账户：" + acct : ""),
+      kind: "fav", key: String(i) });
+  });
+  return rows;
+} });
+function gsHl(text, q){
+  const t = String(text == null ? "" : text);
+  const qq = String(q || "").trim();
+  if(!qq) return escapeHtml(t);
+  const esc = qq.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let out = "", last = 0, m;
+  const re = new RegExp(esc, "gi");
+  while((m = re.exec(t))){ out += escapeHtml(t.slice(last, m.index)) + '<mark class="gs-mark">' + escapeHtml(m[0]) + "</mark>"; last = m.index + m[0].length; if(m.index === re.lastIndex) re.lastIndex++; }
+  return out + escapeHtml(t.slice(last));
+}
 function gsRender(){
   const box = document.getElementById("gsRes");
   if(!box) return;
   const q = document.getElementById("gsInput").value.trim();
   gsLastQuery = q;
-  if(!q){ box.innerHTML = ""; return; }
+  if(!q){ box.innerHTML = '<div style="font-size:12px;color:#b6c0cf;padding:14px 0;text-align:center;">输入关键词，搜索网页里的全部内容</div>'; return; }
   const rows = gsQuery(q);
   if(!rows.length){
     box.innerHTML = '<div style="font-size:12px;color:#999;padding:12px 0;text-align:center;">没有找到「' + escapeHtml(q) + '」</div>';
@@ -8575,15 +8689,14 @@ function gsRender(){
   Object.keys(groups).forEach(g => {
     const arr = groups[g];
     html += '<div class="gs-g">' + escapeHtml(g) + '<span>' + arr.length + '</span></div>';
-    arr.slice(0, 8).forEach(r => {
+    arr.forEach(r => {
       const act = r.kind + ":" + encodeURIComponent(r.key);
       const full = r.full || (String(r.title || "") + (r.sub ? "\n" + r.sub : ""));
       html += '<div class="gs-item" data-full="' + escapeHtml(encodeURIComponent(full)) + '" onclick="gsGo(\'' + act + '\')">'
         + '<span class="gs-ic">' + escapeHtml(r.icon) + '</span>'
-        + '<span class="gs-tx"><b>' + escapeHtml(r.title) + '</b>' + (r.sub ? '<i>' + escapeHtml(r.sub) + '</i>' : "") + '</span>'
+        + '<span class="gs-tx"><b>' + gsHl(r.title, q) + '</b>' + (r.sub ? '<i>' + gsHl(r.sub, q) + '</i>' : "") + '</span>'
         + '<span class="gs-ar" title="预览完整内容" onclick="gsPeek(event)">›</span></div>';
     });
-    if(arr.length > 8) html += '<div class="gs-more">还有 ' + (arr.length - 8) + ' 条，输入更具体的关键词试试</div>';
   });
   box.innerHTML = html;
 }
@@ -8598,7 +8711,7 @@ function gsPeek(e){
   const full = decodeURIComponent(it.dataset.full || "");
   const div = document.createElement("div");
   div.className = "gs-full";
-  div.textContent = full || "(无更多内容)";
+  div.innerHTML = gsHl(full || "(无更多内容)", gsLastQuery);
   if(it.parentNode) it.parentNode.insertBefore(div, it.nextSibling);
   it.classList.add("gs-open");
 }
@@ -8607,13 +8720,18 @@ function gsGo(act){
   const k = str.indexOf(":");
   if(k < 0) return;
   const kind = str.slice(0, k), key = decodeURIComponent(str.slice(k + 1));
+  const q = gsLastQuery || "";
   closeGlobalSearch();
   if(kind === "card"){
     switchTab("filter");
-    setTimeout(() => gsFlash(document.querySelector('.timeline-item[data-card-id="' + key + '"]')), 240);
+    setTimeout(() => {
+      const it = document.querySelector('.timeline-item[data-card-id="' + key + '"]');
+      gsFlash(it);
+      if(it) gsHlDom(it, q);
+    }, 240);
   }else if(kind === "anni"){
     openAnniModal();
-    setTimeout(() => gsFlash(document.querySelector('.anni-item[data-id="' + key + '"]')), 260);
+    setTimeout(() => { const el = document.querySelector('.anni-item[data-id="' + key + '"]'); gsFlash(el); if(el) gsHlDom(el, q); }, 260);
   }else if(kind === "fun"){
     switchTab("fun");
     setTimeout(() => {
@@ -8641,9 +8759,51 @@ function gsGo(act){
       if(l){ try{ calPickDay(l.start); }catch(e){} }
       setTimeout(() => { try{ openPdModal(key); }catch(e){} }, 220);
     }, 240);
+  }else if(kind === "pdday"){
+    switchTab("time");
+    setTimeout(() => { try{ calPickDay(key); renderCalendar(); }catch(e){} }, 160);
+  }else if(kind === "lst"){
+    setTimeout(() => { try{ lstJump(key, null, q); }catch(e){} }, 120);
+  }else if(kind === "acct"){
+    setTimeout(() => {
+      try{
+        openAcctModal();
+        setTimeout(() => { gsFlash(document.querySelector('.acct-li[data-aid="' + key + '"]')); }, 120);
+      }catch(e){}
+    }, 120);
+  }else if(kind === "fav"){
+    const idx = parseInt(key, 10);
+    setTimeout(() => {
+      try{
+        closeTopModalsForJump && closeTopModalsForJump();
+        favFolderCur = ""; favAcctCur = ""; favManage = false;
+        openFavPage();
+        setTimeout(() => { gsFlash(document.querySelector('.fav-item[data-i="' + idx + '"]')); }, 140);
+      }catch(e){}
+    }, 120);
   }else if(kind === "raw"){
     if(typeof showToast === "function") showToast("这条内容还在该模块内部，暂不支持直接跳转", 2);
   }
+}
+/* 跳转后把目标里命中的文字也标黄 */
+function gsHlDom(root, q){
+  q = String(q || "").trim();
+  if(!root || !q) return;
+  try{
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const txts = []; let n;
+    while((n = walker.nextNode())){ if(n.nodeValue && n.nodeValue.toLowerCase().indexOf(q.toLowerCase()) >= 0) txts.push(n); }
+    const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(esc, "gi");
+    txts.forEach(node => {
+      const span = document.createElement("span");
+      span.innerHTML = escapeHtml(node.nodeValue).replace(re, m => '<mark class="gs-mark">' + m + "</mark>");
+      if(node.parentNode) node.parentNode.replaceChild(span, node);
+    });
+  }catch(e){}
+}
+function closeTopModalsForJump(){
+  ["evModal","anniModal","acctModal","acctAddModal","pdModal","favModal"].forEach(id => { const e = document.getElementById(id); if(e && e.style.display !== "none") e.style.display = "none"; });
 }
 function gsFlash(el){
   if(!el) return;
@@ -8889,7 +9049,7 @@ function calUpDown(ev){
     _calUpTimer = null;
     _calTodayLp = true;
     try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
-    try{ if(typeof wdUpload === "function") wdUpload(); }catch(e){}
+    try{ if(typeof wdUpload === "function") wdUpload("", true); }catch(e){}
     setTimeout(() => { _calTodayLp = false; }, 900);
   }, 600);
 }
@@ -8942,7 +9102,7 @@ function lstCardHtml(l, st){
     + "</div>";
 
   let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab"><b>用户</b>' + (days > 1 ? "<em>" + days + "天</em>" : "") + "</div>";
-  ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span class="nm">' + escapeHtml(m.name) + "</span></div>"; });
+  ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + "</span></div>"; });
   if(!ms.length) usr += '<div class="lst-u" onclick="lstAddUser(\'' + l.id + '\')"><span class="nm" style="color:#c3ccd8;">＋ 添加用户</span></div>';
   usr += '<div class="lst-u add" onclick="lstAddUser(\'' + l.id + '\')" title="添加用户">＋</div></div>';
 
@@ -9760,8 +9920,8 @@ function lstSearchRun(){
       + '<div class="lst-si-b"><span onclick="event.stopPropagation();lstCloseAll();lstNew(\'' + l.id + '\')">＋</span><span class="ad" onclick="event.stopPropagation();lstDel(\'' + l.id + '\');lstSearchRun();">✕</span></div></div>';
   }).join("");
 }
-function lstJump(lid, secName){
-  const q = ((document.getElementById("lstSMInp") || {}).value || "").trim();
+function lstJump(lid, secName, qOpt){
+  const q = (qOpt != null) ? String(qOpt).trim() : (((document.getElementById("lstSMInp") || {}).value || "").trim());
   lstCloseAll();
   const p = document.getElementById("lstPage");
   if(p && !p.classList.contains("open")){
@@ -12341,7 +12501,7 @@ function renderAcctList(){
     items.forEach(a => {
       const i = arr.indexOf(a);
       const auto = isAutoAcct(a);
-      html += '<div class="acct-li' + (a.hidden ? " blocked" : "") + '">'
+      html += '<div class="acct-li' + (a.hidden ? " blocked" : "") + '" data-aid="' + escapeHtml(a.id) + '">'
         + '<span class="aav" onclick="acctAvatarEdit(\'' + a.id + '\')" title="点击换头像">' + (a.avatar ? avaInner(a) : "＋") + "</span>"
         + '<span class="aname">' + escapeHtml(a.name)
         + (a.type === "period" ? '<span class="afix">固定</span>' : ((a.type === "track" || a.type === "anni") ? '<span class="afix">自动</span>' : ""))
@@ -13009,7 +13169,7 @@ function renderCalDay(vis, idx){
       + (_dayInc > 0 ? '　收入 <b style="color:#22a06b;">¥' + (Math.round(_dayInc * 100) / 100) + "</b>" : "") + "</span></div>";
   }
 }
-/* 未点亮物品：短按全部点亮，长按原位弹窗选择用户点亮 */
+/* 未点亮物品：点按原位弹窗选择用户点亮，长按直接一行全点亮 */
 let _calUiT = null, _calUiFired = false, _calUiEl = null;
 function calUiDown(ev, el){
   if(ev && ev.button === 2) return;
@@ -13019,7 +13179,9 @@ function calUiDown(ev, el){
   _calUiT = setTimeout(() => {
     _calUiT = null; _calUiFired = true;
     try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
-    calUiChoose(el);
+    const lid = el.getAttribute("data-ulid"), sid = el.getAttribute("data-usid"), iid = el.getAttribute("data-uiid");
+    calLstLight(lid, sid, iid, el);
+    setTimeout(() => { _calUiFired = false; }, 800);
   }, 480);
 }
 function calUiUp(){
@@ -13027,7 +13189,7 @@ function calUiUp(){
 }
 function calUiTap(lid, sid, iid, el){
   if(_calUiFired){ _calUiFired = false; return; }
-  calLstLight(lid, sid, iid, el);
+  calUiChoose(el);
 }
 function calUiChoose(el){
   try{
@@ -14770,42 +14932,6 @@ function savePdModal(){
     if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) calShift(dx < 0 ? 1 : -1);
   }, { passive: true });
 })();
-
-/* ---------- 搜索接入：事项 / 生理期 ---------- */
-registerGlobalSearchSource({ group: "时光", icon: "📅", collect: (q, hit) => {
-  const rows = [];
-  loadEvents().forEach(e => {
-    const an = acctById(e.account).name;
-    if(hit(e.title) || hit(e.note) || hit(e.date) || hit(e.end) || hit(an)){
-      rows.push({
-        icon: "📅", title: e.title || "(事项)",
-        sub: e.date + (e.end && e.end !== e.date ? "→" + e.end : "") + " · " + an,
-        full: (e.title || "") + "\n日期：" + e.date + (e.end && e.end !== e.date ? "→" + e.end : "")
-          + (e.time ? "\n时间：" + e.time : "") + "\n账户：" + an + (e.note ? "\n备注：" + e.note : ""),
-        kind: "cal", key: e.date + "|" + e.id
-      });
-    }
-  });
-  return rows;
-} });
-registerGlobalSearchSource({ group: "生理期", icon: "🌸", collect: (q, hit) => {
-  const rows = [];
-  loadPeriod().forEach(l => {
-    const txt = [l.start, l.end, l.note, l.mood, (l.symptoms || []).join(" "), l.flow ? PD_FLOWS[Math.min(3, Math.max(0, l.flow - 1))] : ""].join(" ");
-    if(hit(txt)){
-      rows.push({
-        icon: "🌸", title: "经期 " + fmtMd(l.start) + (l.end ? " - " + fmtMd(l.end) : " · 进行中"),
-        sub: (l.flow ? "流量：" + PD_FLOWS[Math.min(3, Math.max(0, l.flow - 1))] + " · " : "") + ((l.symptoms || []).join("、") || ""),
-        full: "开始：" + l.start + (l.end ? "\n结束：" + l.end : "\n（未记录结束）")
-          + (l.flow ? "\n流量：" + PD_FLOWS[Math.min(3, Math.max(0, l.flow - 1))] : "")
-          + ((l.symptoms || []).length ? "\n症状：" + l.symptoms.join("、") : "")
-          + (l.mood ? "\n心情：" + l.mood : "") + (l.note ? "\n备注：" + l.note : ""),
-        kind: "pd", key: l.id
-      });
-    }
-  });
-  return rows;
-} });
 
 /* 首次进入：准备账户与日历 */
 function seedCalendar(){
