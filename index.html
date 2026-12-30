@@ -9518,9 +9518,9 @@ function lstCardHtml(l, st){
 
   const dTxt = lstFmtDate(l);
   const bar = '<div class="lst-bar">'
-    + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date" onclick="lstChipTap(event,\'' + l.id + '\',\'date\',this)"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
     + '<span class="lst-chip title' + (l.title ? "" : " empt") + (hit(l.title) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="title" onclick="lstChipTap(event,\'' + l.id + '\',\'title\',this)"><i>标题</i><b>' + H(l.title || "未填") + '</b><s>▾</s></span>'
     + '<span class="lst-chip place' + (l.place ? "" : " empt") + (hit(l.place) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="place" onclick="lstChipTap(event,\'' + l.id + '\',\'place\',this)"><i>地点</i><b>' + H(l.place || "未填") + '</b><s>▾</s></span>'
+    + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date" onclick="lstChipTap(event,\'' + l.id + '\',\'date\',this)"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
     + "</div>";
 
   let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab" onclick="lstAllSecToggle(event,\'' + l.id + '\')" title="折叠/展开所有分类"><span class="cv' + (allSecCollapsed ? " rot" : "") + '">▾</span><b>用户</b>' + (days > 1 ? "<em>" + days + "天</em>" : "") + "</div>";
@@ -9594,7 +9594,7 @@ function lstCardHtml(l, st){
               const vgIts = vc.g.iids.map(id => (s.items || []).find(z => z.id === id)).filter(Boolean);
               const gcells = vgIts.map(itx => (itx.cells || {})[m.id] || {});
               const vals = [];
-              gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv) vals.push(vv); });
+              gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
               const txt = vals.join(" ");
               const txtHtml = vals.map(v => H(v)).join("<br>");
               const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
@@ -9619,7 +9619,7 @@ function lstCardHtml(l, st){
             const firstM = ms[lg.idxs[0]];
             const gcells = gmids.map(id => (it.cells || {})[id] || {});
             const vals = [];
-            gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv) vals.push(vv); });
+            gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
             const txt = vals.join(" ");
             const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
             const bk = !!it.blocked;
@@ -10013,20 +10013,35 @@ function lstCellStartEdit(lid, si, ii, mid){
     if(done) return; done = true;
     const nv = inp.value.trim();
     if(vg && vtargets){
-      vtargets.forEach(itx => {
+      vtargets.forEach((itx, vi) => {
         itx.cells = itx.cells || {};
         const cc = itx.cells[mid] || (itx.cells[mid] = { v: "", deep: false });
-        cc.v = nv;
-        if(lstCellNA(nv)) cc.deep = false;
-        else if(nv) cc.deep = true;
+        if(vi === 0){
+          cc.v = nv;
+          if(lstCellNA(nv)) cc.deep = false;
+          else if(nv) cc.deep = true;
+        } else {
+          cc.v = "";
+          cc.deep = false;
+        }
+      });
+    } else if(mg){
+      mids.forEach((id, mi2) => {
+        const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
+        if(mi2 === 0){
+          cc.v = nv;
+          if(lstCellNA(nv)) cc.deep = false;
+          else if(nv) cc.deep = true;
+        } else {
+          cc.v = "";
+          cc.deep = false;
+        }
       });
     } else {
-      mids.forEach(id => {
-        const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
-        cc.v = nv;
-        if(lstCellNA(nv)) cc.deep = false;
-        else if(nv) cc.deep = true;
-      });
+      const cc = it.cells[mid] || (it.cells[mid] = { v: "", deep: false });
+      cc.v = nv;
+      if(lstCellNA(nv)) cc.deep = false;
+      else if(nv) cc.deep = true;
     }
     l.ts = Date.now();
     saveLstState(st);
