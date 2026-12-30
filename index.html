@@ -1471,8 +1471,9 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-sec-hd .nm{font-size:12px;color:#3b4657;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px;}
 .lst-dots{display:flex;gap:2px;align-items:center;flex:none;margin-left:2px;}
 .lst-dots i{width:5px;height:5px;border-radius:50%;display:block;}
-.lst-cell{margin:4px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.25;min-height:30px;padding:2px 4px;text-align:center;word-break:break-all;overflow:hidden;touch-action:pan-y;
+.lst-cell{margin:4px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.25;min-height:30px;padding:2px 4px;text-align:center;word-break:break-all;overflow:hidden;touch-action:none;
   background:color-mix(in srgb, var(--lc,#ff9ab5) 14%, #fff);color:#3b4657;border:1px solid transparent;}
+.lst-cell.allbtn{touch-action:pan-x pan-y;}
 .lst-cell.editing,.lst-cell-inp{touch-action:auto;}
 .lst-cell.deep{background:color-mix(in srgb, var(--lc,#ff7aa2) 74%, #fff);color:#fff;font-weight:700;}
 .lst-cell.empty{color:color-mix(in srgb, var(--lc,#ff9ab5) 45%, #b4bfcd);}
@@ -10760,8 +10761,7 @@ function lstPaintMove(ev){
   const t = ev.touches ? ev.touches[0] : ev; if(!t) return;
   const dx = t.clientX - g.sx, dy = t.clientY - g.sy;
   if(!g.horiz){
-    if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.15){ g.cancelled = true; _lstGClearHold(); return; }
-    if(Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return;
+    if(Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
     g.horiz = true;
     try{ lstLpCancel(); }catch(e){}
   }
@@ -14146,17 +14146,18 @@ function renderCalDay(vis, idx){
     let lmems = "";
     if(isLstRow){
       try{
-        const _ls = (typeof lstFindList === "function") ? lstFindList(loadLstState(), r.lstId) : null;
+        const _lstSt = loadLstState();
+        const _ls = (typeof lstFindList === "function") ? lstFindList(_lstSt, r.lstId) : null;
         if(_ls){
-          if(_ls.members && _ls.members.length){
-            lmems = _ls.members.map(m => {
+          const _mems = (typeof lstMembersOf === "function") ? lstMembersOf(_ls, _lstSt) : (_ls.members || []);
+          if(_mems.length){
+            lmems = _mems.map(m => {
               const _mc = m.color || "#ffb74d";
               const _off = !!_calMemOff[r.lstId + "|" + m.id];
               return '<span class="cr-memn' + (_off ? " off" : "") + '" data-cmid="' + escapeHtml(m.id) + '" style="border-color:' + escapeHtml(_mc) + ';background:' + escapeHtml(/^#[0-9a-fA-F]{6}$/.test(_mc) ? _mc + "14" : "transparent") + ';" onclick="event.stopPropagation();calMemToggle(\'' + r.lstId + '\',\'' + m.id + '\')"><span class="cr-lmav" style="background:' + escapeHtml(_mc) + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + escapeHtml(_mc) + '"></i>') + "</span>" + escapeHtml(m.name || "") + "</span>";
             }).join("");
           }
           const unlitAll = [];
-          const _mems = _ls.members || [];
           const _lc0 = (typeof lstColor === "function") ? lstColor(_ls) : "#ff7597";
           (_ls.sections || []).forEach(sec => {
             if(sec.hidden) return;
@@ -14174,15 +14175,25 @@ function renderCalDay(vis, idx){
               }
             });
           });
-          const unlit = unlitAll.filter(u => !(u.mid && _calMemOff[r.lstId + "|" + u.mid]));
-          if(unlit.length){
-            noteHtml = '<span class="cr-unlit" ontouchmove="calUiUp()">' + unlit.map(u => {
+          const rowHtml = (arr) => {
+            if(!arr.length) return "";
+            return '<span class="cr-unlit" ontouchmove="calUiUp()">' + arr.map(u => {
               const uc = String(u.color || _lc0);
               const ubg = /^#[0-9a-fA-F]{6}$/.test(uc) ? uc + "1f" : "#fff5f8";
               return '<button class="cr-uitem" data-ulid="' + r.lstId + '" data-usid="' + u.sid + '" data-uiid="' + u.iid + '" data-umid="' + escapeHtml(u.mid || "") + '" title="' + escapeHtml((u.mname ? u.mname + " · " : "") + u.name) + '" style="color:' + escapeHtml(uc) + ';border-color:' + escapeHtml(uc) + ';background:' + escapeHtml(ubg) + ';" onclick="event.stopPropagation();calUiTap(\'' + r.lstId + '\',\'' + u.sid + '\',\'' + u.iid + '\',this)" onmousedown="calUiDown(event,this)" onmouseup="calUiUp()" onmouseleave="calUiUp()" ontouchstart="calUiDown(event,this)" ontouchend="calUiUp()" ontouchcancel="calUiUp()" oncontextmenu="return false">' + escapeHtml(u.name) + "</button>";
             }).join("") + "</span>";
-          } else if(!unlitAll.length){
-            noteHtml = '<span class="cr-unlit-none">全部已点亮</span>';
+          };
+          if(_mems.length){
+            let rowsHtml = "";
+            _mems.forEach(m => {
+              if(_calMemOff[r.lstId + "|" + m.id]) return;
+              rowsHtml += rowHtml(unlitAll.filter(u => u.mid === m.id));
+            });
+            if(rowsHtml) noteHtml = rowsHtml;
+            else if(!unlitAll.length) noteHtml = '<span class="cr-unlit-none">全部已点亮</span>';
+          }else{
+            if(unlitAll.length) noteHtml = rowHtml(unlitAll);
+            else noteHtml = '<span class="cr-unlit-none">全部已点亮</span>';
           }
         }
       }catch(e){}
