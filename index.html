@@ -2085,7 +2085,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
     <span id="countTip" class="count-tip">0 条</span>
     <button class="search-ico-btn" onclick="doSearch()" aria-label="搜索" title="搜索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><line x1="15.4" y1="15.4" x2="20.4" y2="20.4"/></svg></button>
     <button onclick="resetAll()">重置</button>
-    <button id="sortDateBtn"><span>晚-早</span><span class="sort-ar">↓</span></button>
+    <button id="sortDateBtn"><span>近-远</span><span class="sort-ar">↓</span></button>
     <button id="sortLocBtn"><span>A-Z</span><span class="sort-ar">↑</span></button>
     <button class="ju-edit" id="multiDelBtn" onclick="toggleMultiDelete()">选删</button>
     <button class="ju-edit" onclick="openAddCardModal()">新增</button>
@@ -11322,7 +11322,7 @@ function setSortBtnHtml(btn, txt, arr){
 document.getElementById("sortDateBtn").addEventListener("click", function(){
   state.sortBy = "date";
   state.sortAsc = !state.sortAsc;
-  setSortBtnHtml(this, state.sortAsc ? "早-晚" : "晚-早", state.sortAsc ? "↑" : "↓");
+  setSortBtnHtml(this, state.sortAsc ? "远-近" : "近-远", state.sortAsc ? "↑" : "↓");
   renderAllCards();
 });
 document.getElementById("sortLocBtn").addEventListener("click", function(){
