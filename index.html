@@ -1473,18 +1473,21 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-sec-hd .nm{font-size:12px;color:#3b4657;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px;}
 .lst-dots{display:flex;gap:2px;align-items:center;flex:none;margin-left:2px;}
 .lst-dots i{width:5px;height:5px;border-radius:50%;display:block;}
-.lst-cell{margin:4px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.25;min-height:30px;padding:2px 4px;text-align:center;word-break:break-all;overflow:hidden;touch-action:none;position:relative;z-index:2;
+.lst-cell{margin:4px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.25;min-height:30px;padding:2px 4px;text-align:center;word-break:break-all;overflow:hidden;touch-action:pan-y;position:relative;z-index:2;
+  -webkit-user-select:none;user-select:none;}
   background:color-mix(in srgb, var(--lc,#ff9ab5) 14%, #fff);color:#3b4657;border:1px solid transparent;}
 .lst-cell.allbtn{touch-action:pan-x pan-y;}
 .lst-cell.editing,.lst-cell-inp{touch-action:auto;}
+.lst-midzone{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:38%;min-width:26px;max-width:44px;touch-action:none;z-index:1;}
 .lst-cell.deep{background:color-mix(in srgb, var(--lc,#ff7aa2) 74%, #fff);color:#fff;font-weight:700;}
 .lst-cell.empty{color:color-mix(in srgb, var(--lc,#ff9ab5) 45%, #b4bfcd);}
 .lst-cell.deep.empty{color:#fff;}
 .lst-cell.lst-na{background:#f2f4f7;color:#9aa6b5;border-color:#e6ebf1;}
 .lst-cell.lst-cblocked{background:#f2f4f7!important;color:#9aa6b5!important;border-color:#e6ebf1!important;font-weight:400;}
-.lst-naline{pointer-events:none;z-index:3;background:#9aa6b5;border-radius:2px;opacity:.9;}
-.lst-naline.na-hline{align-self:center;height:2px;margin:0 3px;}
-.lst-naline.na-vline{justify-self:center;width:2px;margin:4px 0;}
+.lst-naline{pointer-events:none;z-index:3;background:#9aa6b5;border-radius:2px;opacity:1;}
+.lst-naline.na-hline{align-self:center;height:1px;margin:0 3px;}
+.lst-naline.na-hline.na-toleft{margin-left:8px;}
+.lst-naline.na-vline{justify-self:center;width:1px;margin:4px 0;}
 .lst-hcols{display:flex;align-items:center;gap:5px;padding:5px 8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:color-mix(in srgb, var(--lc,#ff9ab5) 5%, #fbfcff);border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 14%, #eef1f6);}
 .lst-hcols::-webkit-scrollbar{display:none;}
 .lst-hcols-lab{font-size:10px;color:#a9b4c4;flex:none;}
@@ -1735,6 +1738,13 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
 <!-- 自动关闭提示条 -->
 <div class="toast" id="globalToast"></div>
 
+<style>
+#cloudLoading.mini{inset:auto!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%);z-index:3000!important;background:rgba(40,20,30,.88)!important;border-radius:14px;padding:6px 12px;gap:8px;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;pointer-events:none!important;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:88vw;box-sizing:border-box;}
+#cloudLoading.mini > div:first-child{width:24px!important;height:24px!important;flex:none;}
+#cloudLoading.mini svg{width:24px!important;height:24px!important;display:block;}
+#cloudLoading.mini #cloudPct{font-size:8px!important;text-shadow:none!important;}
+#cloudLoading.mini #cloudLoadingText{margin-top:0!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none!important;}
+</style>
 <!-- 云端上传/下载进度圈 -->
 <div id="cloudLoading" style="display:none;position:fixed;inset:0;z-index:5000;background:rgba(30,15,25,.4);align-items:center;justify-content:center;">
   <div style="position:relative;width:64px;height:64px;">
@@ -5289,7 +5299,7 @@ async function thUploadCloud(){
     showToast("云端已断开：数据仅保存在本地，解锁后重试", 4);
     return;
   }
-  showCloudLoading(true, 8, "正在准备上传…");
+  showCloudLoading(true, 8, "正在准备上传…", true);
   try{
     const files = await wdList();
     showCloudLoading(true, 35, "正在清理旧节点…");
@@ -5311,7 +5321,7 @@ async function thUploadCloud(){
 /* 心喜簿上传云端：与树洞一致，把本地心喜簿（含全量数据）作为云端快照保存 */
 async function xzUploadCloud(){
   if(isCloudLocked()){ showToast("云端已断开：数据仅保存在本地，解锁后重试", 4); return; }
-  showCloudLoading(true, 8, "正在准备上传…");
+  showCloudLoading(true, 8, "正在准备上传…", true);
   try{
     const files = await wdList();
     showCloudLoading(true, 35, "正在清理旧节点…");
@@ -6317,7 +6327,7 @@ async function wdUpload(note, silent){
     if(!confirm(lines.join("\n"))) return;
   }
   if(btn){ btn.disabled = true; btn.textContent = "上传中…"; }
-  showCloudLoading(true, 5, "正在准备上传…");
+  showCloudLoading(true, 5, "正在准备上传…", true);
   try{
     // 待删云端原图并行移入回收站（最多同时 5 个，失败保留清单下次重试）
     if(pendings.length){
@@ -9597,7 +9607,7 @@ function lstCardHtml(l, st){
                 + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '" data-vmerge="' + vc.g.id + '" data-vmid="' + m.id + '"'
                 + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
                 + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
-                + (txt ? H(txt) : (dk ? "✓" : "＋")) + "</div>";
+                + (txt ? H(txt) : (dk ? "✓" : "＋")) + ((!colB && !isNA) ? '<span class="lst-midzone"></span>' : "") + "</div>";
             }
             mi++;
             continue;
@@ -9622,7 +9632,7 @@ function lstCardHtml(l, st){
               + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + firstM.id + '" data-cell="' + si + "-" + ii + "-" + firstM.id + '" data-merge="' + lg.g.id + '"'
               + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\',event)"'
               + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\')">'
-              + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + "</div>";
+              + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + ((!bk && !colB && !isNA) ? '<span class="lst-midzone"></span>' : "") + "</div>";
             mi += lg.len;
             continue;
           }
@@ -9639,7 +9649,7 @@ function lstCardHtml(l, st){
             + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '"'
             + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
             + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
-            + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + "</div>";
+            + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + ((!bk && !colB && !isNA) ? '<span class="lst-midzone"></span>' : "") + "</div>";
           mi++;
         }
         h += '<button class="lst-rowck' + (rowAll ? " on" : "") + '" style="grid-column:' + rckCol + ';grid-row:' + r + ';" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button>';
@@ -9647,10 +9657,15 @@ function lstCardHtml(l, st){
         if(pr < placed.length - 1) h += '<div class="lst-rowline" style="grid-column:1/-1;grid-row:' + r + ';"></div>';
         h += "</div>";
       });
-      // 连续两个以上屏蔽符号（/、x、×、✕ 等）自动在中间连线
+      // 连续两个以上屏蔽符号（/、x、×、✕ 等）自动在中间连线；整行全屏蔽时连到左侧物品文字
       const _naL = [];
       const _ncnt = ms.length;
       if(_ncnt > 0){
+        const pushH = (rr, sC, eC, cnt) => {
+          if(cnt < 2) return;
+          if(sC === 2 && eC === _ncnt + 1) _naL.push('<div class="lst-naline na-hline na-toleft" style="grid-column:1 / span ' + (_ncnt + 1) + ';grid-row:' + rr + ';"></div>');
+          else _naL.push('<div class="lst-naline na-hline" style="grid-column:' + sC + ' / span ' + (eC - sC + 1) + ';grid-row:' + rr + ';"></div>');
+        };
         for(let rr = 1; rr <= placed.length; rr++){
           let stC = -1, cells = [], prev = null;
           for(let cc = 2; cc <= _ncnt + 1; cc++){
@@ -9660,11 +9675,11 @@ function lstCardHtml(l, st){
               if(inf !== prev && cells.indexOf(inf) < 0) cells.push(inf);
               prev = inf;
             }else{
-              if(cells.length >= 2) _naL.push('<div class="lst-naline na-hline" style="grid-column:' + stC + ' / span ' + (cc - stC) + ';grid-row:' + rr + ';"></div>');
+              if(stC >= 0) pushH(rr, stC, cc - 1, cells.length);
               stC = -1; cells = []; prev = null;
             }
           }
-          if(cells.length >= 2) _naL.push('<div class="lst-naline na-hline" style="grid-column:' + stC + ' / span ' + (_ncnt + 2 - stC) + ';grid-row:' + rr + ';"></div>');
+          if(stC >= 0) pushH(rr, stC, _ncnt + 1, cells.length);
         }
         for(let cc = 2; cc <= _ncnt + 1; cc++){
           let stR = -1, cells = [], prev = null;
@@ -10931,6 +10946,8 @@ function _lstCellDescFromEl(el, lid0){
 }
 function _lstPaintDesc(g, el){
   const d = _lstCellDescFromEl(el, g.lid); if(!d) return null;
+  if(g && d.si !== g.si) return null;
+  if(g && g.vertOnly && d.mid !== g.mid) return null;
   const sec = g.l.sections[d.si];
   const it = ((sec || {}).items || [])[d.ii];
   if(!it || it.blocked) return null;
@@ -10948,6 +10965,13 @@ function _lstPaintDesc(g, el){
   d.it = it; d.mg = mg; d.vg = vg;
   return d;
 }
+function _lstCellSetMark(el, txt){
+  const z = el.querySelector ? el.querySelector(".lst-midzone") : null;
+  if(z){
+    Array.from(el.childNodes).forEach(n => { if(n !== z) el.removeChild(n); });
+    el.insertBefore(document.createTextNode(txt), z);
+  } else el.textContent = txt;
+}
 function _lstApplyTargetToDesc(g, d){
   const it = d.it, sec = g.l.sections[d.si];
   const vg = d.vg || lstVMergeOf(sec, d.mid, it.id);
@@ -10964,7 +10988,7 @@ function _lstApplyTargetToDesc(g, d){
     const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
     const dk = !!(g.target && !isNA);
     d.el.classList.toggle("deep", dk);
-    if(!txt) d.el.textContent = dk ? "✓" : "＋";
+    if(!txt) _lstCellSetMark(d.el, dk ? "✓" : "＋");
     return;
   }
   const mg = d.mg || lstMergeOf(it, d.mid);
@@ -10980,7 +11004,7 @@ function _lstApplyTargetToDesc(g, d){
   const bk = !!it.blocked;
   const dk = !!(g.target && !isNA && !bk);
   d.el.classList.toggle("deep", dk);
-  if(!txt) d.el.textContent = bk ? "—" : (dk ? "✓" : "＋");
+  if(!txt) _lstCellSetMark(d.el, bk ? "—" : (dk ? "✓" : "＋"));
 }
 function _lstCollectPath(x0, y0, x1, y1, lid){
   const out = [];
@@ -11111,10 +11135,14 @@ function lstPaintStart(ev){
   if(gcells.length && gcells.every(cc => lstCellNA(cc.v))) return;
   const startDeep = gcells.length > 0 && gcells.every(cc => cc.deep);
   const t = ev.touches ? ev.touches[0] : ev;
+  const _cr = desc.el.getBoundingClientRect();
+  const _rx = t.clientX - _cr.left;
+  const centerOk = Math.abs(_rx - _cr.width / 2) <= Math.max(10, _cr.width * 0.22);
   _lstG = {
     st: st, l: l, lid: desc.lid, si: desc.si, ii: desc.ii, mid: desc.mid,
     startEl: desc.el, isMerged: !!mg, mergeId: mg ? mg.id : "",
     isVMerged: !!vg, vmergeId: vg ? vg.id : "",
+    centerOk: centerOk, vertOnly: false,
     target: !startDeep,
     sx: t.clientX, sy: t.clientY, lastX: t.clientX, lastY: t.clientY,
     horiz: false, cancelled: false, finished: false, painted: false, splitArmed: false,
@@ -11129,6 +11157,8 @@ function lstPaintMove(ev){
   const dx = t.clientX - g.sx, dy = t.clientY - g.sy;
   if(!g.horiz){
     if(Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+    g.vertOnly = Math.abs(dy) > Math.abs(dx);
+    if(g.vertOnly && !g.centerOk){ g.cancelled = true; _lstGClearHold(); return; }
     g.horiz = true;
     try{ lstLpCancel(); }catch(e){}
   }
@@ -12028,10 +12058,14 @@ function showToast(msg, seconds){
   clearTimeout(toastTimerId);
   toastTimerId = setTimeout(() => el.classList.remove("show"), (seconds || 3) * 1000);
 }
-// 云端上传/下载进度圈：show=true 显示，false 隐藏
-function showCloudLoading(on, pct, text){
+// 云端上传/下载进度圈：show=true 显示，false 隐藏；mini=true 时顶部小条不遮挡页面
+let _cloudMini = false;
+function showCloudLoading(on, pct, text, mini){
   const el = document.getElementById("cloudLoading");
   if(!el) return;
+  if(on && mini) _cloudMini = true;
+  if(!on) _cloudMini = false;
+  el.classList.toggle("mini", _cloudMini);
   if(text) setCloudLoadingText(text);
   if(typeof pct === "number") setCloudProgress(pct);
   else if(on) setCloudProgress(0);
