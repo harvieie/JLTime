@@ -1108,6 +1108,14 @@ body.dark .pd-seg-item,body.dark .pd-seg-d{border-color:#2f333b;}
 .acct-group-t{display:flex;align-items:center;gap:6px;text-align:left;font-size:12px;color:#8b98ab;letter-spacing:.5px;margin:13px 2px 4px;}
 .acct-group-t i{width:5px;height:5px;border-radius:50%;background:#c9d3e0;display:inline-block;flex:none;}
 .acct-group-t b{font-weight:600;color:#6b7789;}
+.acct-group-t .ag-count{font-size:10.5px;color:#b6c0cf;}
+.acct-group-t .ag-hide-tag{font-size:9.5px;color:#c56a80;background:#fff0f5;border-radius:6px;padding:1px 5px;letter-spacing:0;}
+.acct-group-t .ag-btns{display:flex;align-items:center;gap:4px;margin-left:auto;}
+.acct-group-t .ag-btn{width:24px;height:24px;border:1px solid #eef2f7;background:#f8fafd;color:#61708a;border-radius:7px;font-size:11px;cursor:pointer;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
+.acct-group-t .ag-btn:disabled{opacity:.32;}
+.acct-group-t.blocked b{color:#b6c0cf;text-decoration:line-through;}
+.acct-group-t .ag-btn.ablock{color:#e0567a;}
+.acct-group-t .ag-btn.ablock.on{color:#7b5bd6;}
 .acct-li{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed #f2f5f9;font-size:13.5px;color:#3f4a5c;}
 .acct-li .aav{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden;background:#f2f5fa;cursor:pointer;}
 .acct-li .aav img{width:100%;height:100%;object-fit:cover;}
@@ -1194,6 +1202,7 @@ body.dark .cr-title{color:#e6e6e6;}
 body.dark .cal-add{background:#26313f;color:#7fb2ff;}
 body.dark .fld input,body.dark .fld select,body.dark .fld textarea,body.dark .acct-new input{background:#1b1d22;border-color:#3a3e48;color:#e6e6e6;}
 body.dark .acct-li{color:#dfe3ea;border-color:#2f333b;}
+body.dark .acct-group-t .ag-btn{background:#2a2d34;border-color:#3a3e48;color:#cfd3da;}
 body.dark .acct-li button{background:#2a2d34;border-color:#3a3e48;color:#cfd3da;}
 body.dark .acct-li .aav{background:#2a2d34;}
 body.dark .av-picker button{background:#2a2d34;border-color:#3a3e48;}
@@ -1797,7 +1806,8 @@ body.custom-bg{background-attachment:fixed;background-size:cover;background-posi
 .fav-aico.all{background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);}
 .fav-acct-tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .fav-acct-pop .fa .fav-aico{width:20px;height:20px;font-size:12px;}
-.lst-user-drop{position:fixed;z-index:8880;background:#fff;border-radius:16px;padding:12px 12px 10px;box-shadow:0 16px 42px rgba(40,30,45,.24);border:1px solid #f0e8ee;max-height:70vh;overflow-y:auto;box-sizing:border-box;}
+.lst-udrop-mask{position:fixed;inset:0;z-index:8879;background:rgba(28,32,40,.16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);touch-action:none;overscroll-behavior:none;}
+.lst-user-drop{position:fixed;z-index:8880;background:#fff;border-radius:16px;padding:12px 12px 10px;box-shadow:0 16px 42px rgba(40,30,45,.24);border:1px solid #f0e8ee;max-height:70vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;}
 .lst-user-drop .lst-sheet-row{display:flex;align-items:center;gap:7px;padding:6px 2px;border-bottom:1px solid #f2f4f7;font-size:13px;color:#3b4657;}
 .lst-user-drop .lst-sheet-row .lk{flex:none;width:46px;color:#8f9cb0;font-size:12px;}
 .lst-user-drop .lst-sheet-row input[type=text],.lst-user-drop .lst-sheet-row select{flex:1;min-width:0;height:34px;border:0;border-radius:10px;background:#f4f6fb;padding:0 8px;font-size:12.5px;color:#2c3444;outline:none;}
@@ -2414,7 +2424,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
 <div class="modal-overlay" id="acctModal">
   <div class="modal-box" style="max-width:430px;">
     <div class="modal-title">账户管理</div>
-    <div class="acct-tip">↑↓ 调整顺序，每个账户一种颜色，事项按账户颜色插进日历；「生理期」账户固定保留。</div>
+    <div class="acct-tip">↑↓ 调整顺序；分组右侧可改名、屏蔽、整组上下移；每个账户一种颜色，事项按账户颜色插进日历；「生理期」固定保留。</div>
     <div class="acct-list" id="acctList"></div>
     <div class="btn-row" style="margin-top:14px;justify-content:center;display:flex;gap:10px;">
       <button class="btn-pri" onclick="openAcctAdd()" style="padding:9px 20px;">添加</button>
@@ -5149,6 +5159,7 @@ function packCloudData(){
     thAvatars: localStorage.getItem("jlt_th_recent_avatars"), // 树洞最近用过的头像
     xinze: localStorage.getItem("jlt_xinze"),              // 心喜簿
     accounts: localStorage.getItem("jlt_accounts"),        // 时光：账户（含树洞用户自动账户）
+    acctGroups: localStorage.getItem("jlt_acct_groups"),   // 时光：账户分组顺序/改名/屏蔽
     acctSel: localStorage.getItem("jlt_acct_sel"),         // 时光：账户选择
     calEvents: localStorage.getItem("jlt_cal_events"),     // 时光：事项
     period: localStorage.getItem("jlt_period"),            // 生理期记录
@@ -5329,6 +5340,7 @@ function applyImportedData(imported){
     if(imported.thAvatars) localStorage.setItem("jlt_th_recent_avatars", typeof imported.thAvatars === "string" ? imported.thAvatars : JSON.stringify(imported.thAvatars));
     if(imported.xinze) localStorage.setItem("jlt_xinze", typeof imported.xinze === "string" ? imported.xinze : JSON.stringify(imported.xinze));
     if(imported.accounts) localStorage.setItem("jlt_accounts", typeof imported.accounts === "string" ? imported.accounts : JSON.stringify(imported.accounts));
+    if(imported.acctGroups) localStorage.setItem("jlt_acct_groups", typeof imported.acctGroups === "string" ? imported.acctGroups : JSON.stringify(imported.acctGroups));
     if(imported.acctSel) localStorage.setItem("jlt_acct_sel", typeof imported.acctSel === "string" ? imported.acctSel : JSON.stringify(imported.acctSel));
     if(imported.pdSym) localStorage.setItem("jlt_pd_sym", typeof imported.pdSym === "string" ? imported.pdSym : JSON.stringify(imported.pdSym));
     if(imported.anniIcons) localStorage.setItem("jlt_anni_icons", typeof imported.anniIcons === "string" ? imported.anniIcons : JSON.stringify(imported.anniIcons));
@@ -6861,7 +6873,7 @@ function switchTab(name){
 /* 页面空白处左右滑切换选项卡：左滑下一个，右滑上一个（访客模式无编辑，自动跳过） */
 (function(){
   let sx = null, sy = null, locked = false;
-  const EXCLUDE = "input,textarea,select,button,a,.card,.th-dm,.fun-chip,.music-fab,.theme-fab,.th-search-item,.th-emoji-pick,canvas,.lightbox,.cal-card,.cal-daylist,.pd-panel,.acct-pop,.drawer,#anniChips,.anni-chips,.fav-page,.lst-page,#lstPage,.lst-sm,.lst-sheet,.lst-pop,.lst-center,.lst-user-drop,#lstSModal,#lstSheet,#lstPop,#lstCenter";
+  const EXCLUDE = "input,textarea,select,button,a,.card,.th-dm,.fun-chip,.music-fab,.theme-fab,.th-search-item,.th-emoji-pick,canvas,.lightbox,.cal-card,.cal-daylist,.pd-panel,.acct-pop,.drawer,#anniChips,.anni-chips,.fav-page,.lst-page,#lstPage,.lst-sm,.lst-sheet,.lst-pop,.lst-center,.lst-user-drop,.lst-udrop-mask,#lstSModal,#lstSheet,#lstPop,#lstCenter";
   function isExcluded(t){
     if(!t) return true;
     const ov = t.closest(".modal-overlay,.lightbox,#lightbox,#canvasLayer,.lst-page,#lstPage,.lst-sm,.lst-sheet,.lst-pop,.lst-center,.lst-user-drop");
@@ -8737,7 +8749,7 @@ function closeGlobalSearch(){ const m = document.getElementById("gsModal"); if(m
 const GS_SOURCES = [];
 function registerGlobalSearchSource(src){ if(src && typeof src.collect === "function") GS_SOURCES.push(src); }
 window.registerGlobalSearchSource = registerGlobalSearchSource;
-const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_pd_days","jlt_pd_set","jlt_pd_sym","jlt_treehole","jlt_xinze","jlt_lists","jlt_fun","jlt_fav","jlt_trash","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed","jlt_fav_folders","jlt_full_order","jlt_pending_full","jlt_img_src","jlt_nodes_cache","jlt_holidays","jlt_ev_locs","anniversaries","timeline_cards"];
+const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_groups","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_pd_days","jlt_pd_set","jlt_pd_sym","jlt_treehole","jlt_xinze","jlt_lists","jlt_fun","jlt_fav","jlt_trash","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed","jlt_fav_folders","jlt_full_order","jlt_pending_full","jlt_img_src","jlt_nodes_cache","jlt_holidays","jlt_ev_locs","anniversaries","timeline_cards"];
 function gsScanUnknown(hit, out){
   for(let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i) || "";
@@ -8905,7 +8917,7 @@ registerGlobalSearchSource({ group: "生理期", icon: "🌸", collect: (q, hit)
 registerGlobalSearchSource({ group: "账户", icon: "👤", collect: (q, hit) => {
   const rows = [];
   loadAccounts().forEach(a => {
-    const g = acctGroupOf(a) === "self" ? "自建" : acctGroupOf(a) === "user" ? "用户" : "功能";
+    const g = (typeof acctGroupName === "function" ? acctGroupName(acctGroupOf(a)) : (acctGroupOf(a) === "self" ? "自建" : acctGroupOf(a) === "user" ? "用户" : "功能"));
     const txt = [a.name, a.avatar, a.color, g, a.type].join(" ");
     if(!hit(txt)) return;
     rows.push({ icon: a.avatar || "👤", title: a.name || "(未命名账户)", sub: g + (a.color ? " · " + a.color : ""),
@@ -9879,10 +9891,9 @@ function lstColorEmoji(c){
 }
 function lstAccountGroups(){
   let arr = [];
-  try{ arr = loadAccounts().filter(a => (typeof acctGroupOf === "function" ? acctGroupOf(a) : a.type) !== "func"); }catch(e){ arr = []; }
-  const self = arr.filter(a => (typeof acctGroupOf === "function" ? acctGroupOf(a) : a.type) === "self");
-  const user = arr.filter(a => (typeof acctGroupOf === "function" ? acctGroupOf(a) : a.type) === "user");
-  return [{ t: "自建", list: self }, { t: "用户", list: user }];
+  try{ arr = loadAccounts().filter(a => !a.hidden && !(typeof acctGroupHidden === "function" && acctGroupHidden(acctGroupOf(a))) && (typeof acctGroupOf === "function" ? acctGroupOf(a) : a.type) !== "func"); }catch(e){ arr = []; }
+  const order = (typeof acctGroupsOrdered === "function" ? acctGroupsOrdered() : ["self", "user"]).filter(k => k !== "func");
+  return order.map(k => ({ k: k, t: (typeof acctGroupName === "function" ? acctGroupName(k) : (k === "self" ? "自建" : "用户")), list: arr.filter(a => acctGroupOf(a) === k) })).filter(g => g.list.length);
 }
 function lstAddUser(lid, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
@@ -9931,10 +9942,19 @@ function lstUserFormHtml(lid, mid, cur, withTitle){
 let _lstUDrop = null;
 function lstUserDropClose(){
   if(_lstUDrop){ _lstUDrop.remove(); _lstUDrop = null; }
+  const mk = document.getElementById("lstUserDropMask");
+  if(mk) mk.remove();
   document.removeEventListener("pointerdown", _lstUDropOutside, true);
+  const m = document.getElementById("lstUAcctMenu");
+  if(m) m.style.display = "none";
+  document.removeEventListener("pointerdown", _lstUAcctOutside, true);
 }
 function _lstUDropOutside(e){
+  if(e.target && e.target.closest && e.target.closest(".lst-udrop-mask")) return;
   if(_lstUDrop && !_lstUDrop.contains(e.target) && !(e.target.closest && e.target.closest(".lst-u.add")) && !(e.target.closest && e.target.closest(".lst-u[onclick*='lstAddUserDrop']"))) lstUserDropClose();
+}
+function lstUserDropMaskTap(e){
+  if(e && e.target && e.target.id === "lstUserDropMask") lstUserDropClose();
 }
 function lstAddUserDrop(e, lid){
   if(e && e.stopPropagation) e.stopPropagation();
@@ -9944,6 +9964,13 @@ function lstAddUserDrop(e, lid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   _lstDraftColor = "#ff9ab5";
   if(!_lstNewSel) _lstNewSel = [];
+  const oldMask = document.getElementById("lstUserDropMask");
+  if(oldMask) oldMask.remove();
+  const mask = document.createElement("div");
+  mask.id = "lstUserDropMask";
+  mask.className = "lst-udrop-mask";
+  mask.onclick = lstUserDropMaskTap;
+  document.body.appendChild(mask);
   const box = document.createElement("div");
   box.className = "lst-user-drop";
   box.innerHTML = lstUserFormHtml(lid, "", null, false);
@@ -10485,10 +10512,9 @@ function favFoldById(id){ return loadFavFolders().find(f => f.id === id) || null
 /* 收藏可归属的账户：只列「自建 / 用户」，排除功能类；顺序与日历账户管理一致（自建组→用户组，组内按账户排序） */
 function favAcctList(){
   try{
-    const all = loadAccounts().filter(a => !a.hidden && (typeof acctGroupOf === "function" ? acctGroupOf(a) !== "func" : (a.type !== "track" && a.type !== "anni" && a.type !== "period" && a.type !== "list")));
-    const self = all.filter(a => (typeof acctGroupOf === "function" ? acctGroupOf(a) === "self" : true));
-    const user = all.filter(a => (typeof acctGroupOf === "function" ? acctGroupOf(a) === "user" : a.type === "user"));
-    return self.concat(user);
+      const all = loadAccounts().filter(a => !a.hidden && !(typeof acctGroupHidden === "function" && acctGroupHidden(acctGroupOf(a))) && (typeof acctGroupOf === "function" ? acctGroupOf(a) !== "func" : (a.type !== "track" && a.type !== "anni" && a.type !== "period" && a.type !== "list")));
+    const order = (typeof acctGroupsOrdered === "function" ? acctGroupsOrdered() : ["self", "user"]);
+    return all.sort((x, y) => order.indexOf(acctGroupOf(x)) - order.indexOf(acctGroupOf(y)));
   }catch(e){ return []; }
 }
 function favAcctIconHtml(a){
@@ -11123,7 +11149,7 @@ async function enterWithPwd(){
     STORAGE.cards, STORAGE.title, "anniversaries", "jlt_theme", "jlt_fun", "jlt_treehole",
     "jlt_daynight", "card_badges", "last_music", "cloud_loaded",
     "jlt_th_quick", "jlt_th_recent_avatars", "jlt_th_first_done", "jlt_fun_edit", "jlt_captions", "jlt_xinze",
-    "jlt_fav", "jlt_fav_folders", "jlt_pd_sym", "jlt_lists", "jlt_ev_locs"
+    "jlt_fav", "jlt_fav_folders", "jlt_pd_sym", "jlt_lists", "jlt_ev_locs", "jlt_acct_groups"
   ].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   // 只清页面本体缓存，图片（含已缓存的原图）保留；Service Worker 保持注册，交给它自己的版本更新
   await clearLocalBrowserCache();
@@ -12639,18 +12665,44 @@ function saveAccounts(arr){
   if(typeof markDirty === "function") markDirty("accounts");
   renderCalendar(); updateAcctPill();
 }
-/* 账户分类：自建（自己加的）/ 功能（生理期·纪念日·轨迹）/ 用户（耳语树洞、心喜簿里自动生成） */
+/* 账户分类：自建（自己加的）/ 功能（生理期·纪念日·轨迹·清单，以及以后带日期的功能）/ 用户（耳语树洞、心喜簿里自动生成） */
+const ACCT_GROUP_KEY = "jlt_acct_groups";
+const ACCT_GROUP_BASE = ["self", "func", "user"];
+const ACCT_GROUP_DEFAULT_NAMES = { self: "自建", func: "功能", user: "用户" };
+function loadAcctGroupCfg(){
+  let c = {};
+  try{ c = JSON.parse(localStorage.getItem(ACCT_GROUP_KEY)) || {}; }catch(e){ c = {}; }
+  const order = (Array.isArray(c.order) ? c.order : []).filter(k => ACCT_GROUP_BASE.indexOf(k) >= 0);
+  ACCT_GROUP_BASE.forEach(k => { if(order.indexOf(k) < 0) order.push(k); });
+  const names = Object.assign({}, ACCT_GROUP_DEFAULT_NAMES, (c.names && typeof c.names === "object") ? c.names : {});
+  const hidden = Object.assign({ self: false, func: false, user: false }, (c.hidden && typeof c.hidden === "object") ? c.hidden : {});
+  return { order: order, names: names, hidden: hidden };
+}
+function saveAcctGroupCfg(cfg){
+  try{ localStorage.setItem(ACCT_GROUP_KEY, JSON.stringify(cfg)); }catch(e){}
+  if(typeof markDirty === "function") markDirty("accounts");
+}
+function acctGroupsOrdered(){ return loadAcctGroupCfg().order.slice(); }
+function acctGroupName(k){ const cfg = loadAcctGroupCfg(); return cfg.names[k] || ACCT_GROUP_DEFAULT_NAMES[k] || k; }
+function acctGroupHidden(k){ const cfg = loadAcctGroupCfg(); return !!(cfg.hidden && cfg.hidden[k]); }
+function acctIsFunc(a){
+  if(!a) return false;
+  const t = String(a.type || "");
+  if(t === "user") return false;
+  if(t === "custom" || t === "self" || !t) return !!(a.auto || a.fixed || a.hasDate || a.dateFeature || a.feature || a.func || a.date || a.startDate || a.endDate || a.dateField);
+  return true;   // 轨迹 / 纪念日 / 清单 / 生理期以及以后新增的任何功能账户类型都自动归到「功能」
+}
 function acctGroupOf(a){
   if(!a) return "self";
   if(a.type === "user") return "user";
-  if(a.type === "track" || a.type === "anni" || a.type === "period" || a.type === "list") return "func";
+  if(acctIsFunc(a)) return "func";
   return "self";
 }
 function acctById(id){
   const a = loadAccounts().find(x => x.id === id);
   return a || { id: id, name: "未分类", color: "#9aa6b8", avatar: "" };
 }
-function isAutoAcct(a){ return !!(a && (a.auto || a.fixed || a.type === "track" || a.type === "anni" || a.type === "period" || a.type === "user")); }
+function isAutoAcct(a){ return !!(a && (a.type === "user" || acctIsFunc(a) || a.auto || a.fixed)); }
 function avaInner(a){
   const av = String((a && a.avatar) || "");
   if(/^(data:|https?:)/.test(av)) return '<img src="' + av + '" alt="">';
@@ -12662,7 +12714,7 @@ function avaHtml(a, cls, bg){
 }
 
 /* 屏蔽：被屏蔽的账户在时光页（复选框、账户弹层、事项账户选择）都不出现 */
-function acctHidden(a){ return !!(a && a.hidden); }
+function acctHidden(a){ return !!(a && (a.hidden || (typeof acctGroupOf === "function" && acctGroupHidden(acctGroupOf(a))))); }
 function visibleAccounts(){ return loadAccounts().filter(a => !acctHidden(a)); }
 function acctToggleHide(id){
   const arr = loadAccounts();
@@ -12672,6 +12724,48 @@ function acctToggleHide(id){
   saveAccounts(arr);
   renderAcctList(); updateAcctPill(); renderCalendar();
   showToast(a.hidden ? "已屏蔽「" + a.name + "」，时光页里不再显示" : "已取消屏蔽「" + a.name + "」", 2.5);
+}
+function acctGroupRename(k){
+  const cfg = loadAcctGroupCfg();
+  const cur = cfg.names[k] || ACCT_GROUP_DEFAULT_NAMES[k] || k;
+  const v = prompt("重命名分组「" + cur + "」", cur);
+  if(v === null) return;
+  const nm = String(v || "").trim().slice(0, 10);
+  if(!nm) return showToast("分组名称不能为空", 2);
+  cfg.names[k] = nm;
+  saveAcctGroupCfg(cfg);
+  renderAcctList(); updateAcctPill(); renderCalendar();
+  showToast("已重命名为「" + nm + "」", 2);
+}
+function acctGroupToggleHide(k){
+  const cfg = loadAcctGroupCfg();
+  cfg.hidden[k] = !cfg.hidden[k];
+  saveAcctGroupCfg(cfg);
+  renderAcctList(); updateAcctPill(); renderCalendar();
+  const nm = cfg.names[k] || ACCT_GROUP_DEFAULT_NAMES[k] || k;
+  showToast(cfg.hidden[k] ? "已屏蔽整组「" + nm + "」，时光页与选择列表里不再显示" : "已取消屏蔽「" + nm + "」", 2.5);
+}
+function acctReorderByGroupCfg(cfg){
+  const arr = loadAccounts();
+  const out = [];
+  cfg.order.forEach(k => { arr.forEach(a => { if(acctGroupOf(a) === k && out.indexOf(a) < 0) out.push(a); }); });
+  arr.forEach(a => { if(out.indexOf(a) < 0) out.push(a); });
+  out.forEach((a, i) => { a.order = i; });
+  try{ localStorage.setItem(ACCT_KEY, JSON.stringify(out)); }catch(e){}
+}
+function acctGroupMove(k, dir){
+  const cfg = loadAcctGroupCfg();
+  const arr = loadAccounts();
+  const vis = cfg.order.filter(g => arr.some(a => acctGroupOf(a) === g));
+  const i = vis.indexOf(k), j = i + dir;
+  if(i < 0 || j < 0 || j >= vis.length) return;
+  const a = cfg.order.indexOf(k), b = cfg.order.indexOf(vis[j]);
+  if(a < 0 || b < 0) return;
+  const tmp = cfg.order[a]; cfg.order[a] = cfg.order[b]; cfg.order[b] = tmp;
+  saveAcctGroupCfg(cfg);
+  acctReorderByGroupCfg(cfg);
+  renderAcctList(); updateAcctPill(); renderCalendar();
+  showToast("已移动整组「" + (cfg.names[k] || ACCT_GROUP_DEFAULT_NAMES[k] || k) + "」", 2);
 }
 /* 重新登录后恢复全选 */
 function resetAcctSelAll(){
@@ -12751,10 +12845,11 @@ function renderAcctPop(){
     + '<span class="ap-cb">' + (allOn ? "✓" : "") + "</span>"
     + '<span class="ap-dot" style="background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7)"></span>'
     + '<span class="ap-name">全部账户</span></div>';
-  [{ k: "self", t: "自建" }, { k: "func", t: "功能" }, { k: "user", t: "用户" }].forEach(g => {
+  acctGroupsOrdered().forEach(k => {
+    const g = { k: k, t: acctGroupName(k) };
     const items = accts.filter(a => acctGroupOf(a) === g.k);
     if(!items.length) return;
-    html += '<div class="ap-group"><i></i>' + g.t + "</div>";
+    html += '<div class="ap-group"><i></i>' + escapeHtml(g.t) + "</div>";
     items.forEach(a => {
       const on = sel.indexOf(a.id) >= 0;
       html += '<div class="ap-row' + (on ? " on" : "") + '" onclick="toggleAcctRow(\'' + a.id + '\')">'
@@ -12973,25 +13068,36 @@ function renderAcctList(){
   const box = document.getElementById("acctList");
   if(!box) return;
   const arr = loadAccounts();
-  const groups = [{ k: "self", t: "自建" }, { k: "func", t: "功能" }, { k: "user", t: "用户" }];
+  const cfg = loadAcctGroupCfg();
+  const visGroups = cfg.order.filter(k => arr.some(a => acctGroupOf(a) === k));
   let html = "";
-  groups.forEach(g => {
-    const items = arr.filter(a => acctGroupOf(a) === g.k);
+  cfg.order.forEach(k => {
+    const items = arr.filter(a => acctGroupOf(a) === k);
     if(!items.length) return;
-    html += '<div class="acct-group-t"><i></i><b>' + g.t + '</b><span style="font-size:10.5px;color:#b6c0cf;">' + items.length + '</span></div>';
-    items.forEach(a => {
-      const i = arr.indexOf(a);
+    const gHidden = !!cfg.hidden[k];
+    const gi = visGroups.indexOf(k);
+    const gName = cfg.names[k] || ACCT_GROUP_DEFAULT_NAMES[k] || k;
+    html += '<div class="acct-group-t' + (gHidden ? " blocked" : "") + '" data-group="' + k + '"><i></i><b>' + escapeHtml(gName) + '</b>'
+      + '<span class="ag-count">' + items.length + '</span>'
+      + (gHidden ? '<span class="ag-hide-tag">已屏蔽</span>' : "")
+      + '<span class="ag-btns">'
+      + '<button class="ag-btn" onclick="acctGroupRename(\'' + k + '\')" title="重命名分组">✏️</button>'
+      + '<button class="ag-btn ablock' + (gHidden ? " on" : "") + '" onclick="acctGroupToggleHide(\'' + k + '\')" title="' + (gHidden ? "取消屏蔽整组" : "屏蔽整组") + '">' + (gHidden ? "🙈" : "🚫") + "</button>"
+      + '<button class="ag-btn" onclick="acctGroupMove(\'' + k + '\',-1)" title="整组上移"' + (gi <= 0 ? " disabled" : "") + ">↑</button>"
+      + '<button class="ag-btn" onclick="acctGroupMove(\'' + k + '\',1)" title="整组下移"' + (gi >= visGroups.length - 1 ? " disabled" : "") + ">↓</button>"
+      + "</span></div>";
+    items.forEach((a, idxInGroup) => {
       const auto = isAutoAcct(a);
-      html += '<div class="acct-li' + (a.hidden ? " blocked" : "") + '" data-aid="' + escapeHtml(a.id) + '">'
+      html += '<div class="acct-li' + ((a.hidden || gHidden) ? " blocked" : "") + '" data-aid="' + escapeHtml(a.id) + '">'
         + '<span class="aav" onclick="acctAvatarEdit(\'' + a.id + '\')" title="点击换头像">' + (a.avatar ? avaInner(a) : "＋") + "</span>"
         + '<span class="aname">' + escapeHtml(a.name)
-        + (a.type === "period" ? '<span class="afix">固定</span>' : ((a.type === "track" || a.type === "anni") ? '<span class="afix">自动</span>' : ""))
+        + (a.type === "period" ? '<span class="afix">固定</span>' : ((a.type === "track" || a.type === "anni" || a.type === "list") ? '<span class="afix">自动</span>' : ""))
         + "</span>"
         + (auto ? "" : '<button onclick="openAcctEdit(\'' + a.id + '\')" title="编辑">✏️</button>')
         + (auto ? "" : '<button class="adel" onclick="acctDel(\'' + a.id + '\')" title="删除">✕</button>')
         + '<button class="ablock' + (a.hidden ? " on" : "") + '" onclick="acctToggleHide(\'' + a.id + '\')" title="' + (a.hidden ? "取消屏蔽" : "屏蔽：时光页里不显示") + '">' + (a.hidden ? "🙈" : "🚫") + "</button>"
-        + '<button onclick="acctMove(\'' + a.id + '\',-1)" title="上移"' + (i === 0 ? " disabled" : "") + ">↑</button>"
-        + '<button onclick="acctMove(\'' + a.id + '\',1)" title="下移"' + (i === arr.length - 1 ? " disabled" : "") + ">↓</button>"
+        + '<button onclick="acctMove(\'' + a.id + '\',-1)" title="上移"' + (idxInGroup === 0 ? " disabled" : "") + ">↑</button>"
+        + '<button onclick="acctMove(\'' + a.id + '\',1)" title="下移"' + (idxInGroup === items.length - 1 ? " disabled" : "") + ">↓</button>"
         + "</div>";
     });
   });
@@ -13107,8 +13213,14 @@ function acctPickColor(c){
 }
 function acctMove(id, dir){
   const arr = loadAccounts();
-  const i = arr.findIndex(a => a.id === id), j = i + dir;
-  if(i < 0 || j < 0 || j >= arr.length) return;
+  const a = arr.find(x => x.id === id); if(!a) return;
+  const g = acctGroupOf(a);
+  const same = arr.filter(x => acctGroupOf(x) === g);
+  const p = same.findIndex(x => x.id === id), q = p + dir;
+  if(p < 0 || q < 0 || q >= same.length) return;
+  const other = same[q];
+  const i = arr.findIndex(x => x.id === id), j = arr.findIndex(x => x.id === other.id);
+  if(i < 0 || j < 0) return;
   const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
   saveAccounts(arr); renderAcctList();
 }
@@ -13180,7 +13292,7 @@ function evColor(e){ return acctById(e.account).color || "#4fc3f7"; }
 function normalAccounts(){ return loadAccounts().filter(a => a.type !== "period"); }
 /* 事项只能挂到「自建」或「用户」账户，轨迹/纪念日/生理期是自动生成的，不能自选 */
 function eventAccounts(){
-  return loadAccounts().filter(a => a.type !== "period" && a.type !== "track" && a.type !== "anni" && !a.hidden);
+  return loadAccounts().filter(a => acctGroupOf(a) !== "func" && !a.hidden && !acctGroupHidden(acctGroupOf(a)));
 }
 
 /* 一天里的所有日期内容（一次性建索引，逐格查表，避免 42 格反复遍历） */
@@ -13860,10 +13972,11 @@ function stFillAcctSel(){
   const sel = document.getElementById("stAcctSel"); if(!sel) return;
   const accts = (typeof visibleAccounts === "function" ? visibleAccounts() : loadAccounts()).filter(a => a.id !== "acct_anni" && a.type !== "anni" && a.type !== "period");
   let h = '<option value="">全部账户</option>';
-  [{ k: "self", t: "自建" }, { k: "func", t: "功能" }, { k: "user", t: "用户" }].forEach(g => {
+  acctGroupsOrdered().forEach(k => {
+    const g = { k: k, t: acctGroupName(k) };
     const items = accts.filter(a => acctGroupOf(a) === g.k);
     if(!items.length) return;
-    h += '<optgroup label="' + g.t + '">' + items.map(a => {
+    h += '<optgroup label="' + escapeHtml(g.t) + '">' + items.map(a => {
       const _av = (a.avatar && !/^(data:|https?:)/.test(a.avatar)) ? a.avatar : (typeof lstColorEmoji === "function" ? lstColorEmoji(a.color) : "⚪");
       return '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(_av + " " + (a.name || "")) + "</option>";
     }).join("") + "</optgroup>";
@@ -14256,10 +14369,11 @@ function renderEvAcctList(){
   if(!box) return;
   const list = eventAccounts();
   let html = "";
-  [{ k: "self", t: "自建" }, { k: "user", t: "用户" }].forEach(g => {
+  acctGroupsOrdered().filter(k => k !== "func").forEach(k => {
+    const g = { k: k, t: acctGroupName(k) };
     const items = list.filter(a => acctGroupOf(a) === g.k);
     if(!items.length) return;
-    html += '<div class="ap-group"><i></i>' + g.t + "</div>";
+    html += '<div class="ap-group"><i></i>' + escapeHtml(g.t) + "</div>";
     items.forEach(a => {
       const on = a.id === _evAcct;
       const dot = evAcctDot(a);
