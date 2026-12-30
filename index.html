@@ -967,6 +967,9 @@ body.dark .cal-legend .lg-n{color:#ff9ec4;}
 .cal-add{border:none;background:#eef4ff;color:#2f80ed;border-radius:10px;font-size:12.5px;padding:6px 11px;cursor:pointer;font-weight:600;}
 .cal-daylist{min-width:0;}
 .cr-note{display:block;font-size:11px;color:#9aa6b8;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
+.cr-lmems{display:flex;flex-direction:row;flex-wrap:wrap;gap:2px;flex:none;width:32px;margin-top:3px;}
+.cr-lmav{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;line-height:1;overflow:hidden;}
+.cr-lmav i{width:6px;height:6px;border-radius:50%;display:block;}
 .cal-row{display:flex;align-items:flex-start;gap:9px;padding:8px 2px;border-bottom:1px dashed #f1f3f7;cursor:pointer;}
 .cal-row:last-child{border-bottom:none;}
 .cal-row .cr-av-img{background:#eef1f6;}
@@ -1421,6 +1424,8 @@ mark.lst-hit{background:#ffd76a;color:#7a4d00;border-radius:3px;padding:0 1px;fo
 .lst-prow span{font-size:11px;color:#a2aebd;flex:none;}
 .lst-prow input{flex:1;min-width:0;height:32px;border:0;border-radius:9px;background:#f4f6fb;padding:0 6px;font-size:12px;color:#2c3444;outline:none;}
 .lst-prow i{font-style:normal;color:#c3ccd8;font-size:11px;flex:none;}
+.lst-pop .lst-sortbtn{margin-left:auto;border:0;background:color-mix(in srgb,var(--primary,#ff7da9) 12%,#f4f6fb);color:#ff5a72;font-size:10px;font-weight:700;border-radius:9px;padding:3px 8px;line-height:1.3;flex:none;cursor:pointer;}
+body.dark .lst-pop .lst-sortbtn{background:#33262e;color:#ff9fbb;}
 .lst-pop .pit{display:flex;align-items:center;gap:6px;padding:9px 9px;border-radius:11px;font-size:12.5px;color:#3b4657;background:#f8fafd;margin-bottom:5px;cursor:pointer;}
 .lst-pop .pit.cur{background:#ffe8ef;color:#ff5a72;font-weight:700;}
 .lst-pop .pit .sub{margin-left:auto;font-size:10.5px;color:#a6b1c1;flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -8860,9 +8865,9 @@ function lstCardHtml(l, st){
 
   const dTxt = lstFmtDate(l);
   const bar = '<div class="lst-bar">'
-    + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date" onclick="lstPick(\'' + l.id + '\',\'date\',this)"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
-    + '<span class="lst-chip title' + (l.title ? "" : " empt") + (hit(l.title) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="title" onclick="lstPick(\'' + l.id + '\',\'title\',this)"><i>标题</i><b>' + H(l.title || "未填") + '</b><s>▾</s></span>'
-    + '<span class="lst-chip place' + (l.place ? "" : " empt") + (hit(l.place) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="place" onclick="lstPick(\'' + l.id + '\',\'place\',this)"><i>地点</i><b>' + H(l.place || "未填") + '</b><s>▾</s></span>'
+    + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date" onclick="lstInlineById(\'' + l.id + '\',\'date\',this)"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
+    + '<span class="lst-chip title' + (l.title ? "" : " empt") + (hit(l.title) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="title" onclick="lstInlineById(\'' + l.id + '\',\'title\',this)"><i>标题</i><b>' + H(l.title || "未填") + '</b><s>▾</s></span>'
+    + '<span class="lst-chip place' + (l.place ? "" : " empt") + (hit(l.place) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="place" onclick="lstInlineById(\'' + l.id + '\',\'place\',this)"><i>地点</i><b>' + H(l.place || "未填") + '</b><s>▾</s></span>'
     + "</div>";
 
   let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab"><b>用户</b>' + (days > 1 ? "<em>" + days + "天</em>" : "") + "</div>";
@@ -9027,7 +9032,10 @@ function lstPick(lid, f, anchorEl){
   const ck = f === "date" ? ((l.date || "") ? (l.date + "|" + (l.end || l.date)) : "") : String(l[f] || "").trim();
   let curShown = false;
   items.forEach(it => { it.cur = (!curShown && it.k && it.k === ck); if(it.cur) curShown = true; });
-  let h = '<h5>' + title + '<span>' + (f === "date" ? "最近编辑 · 点一下套用" : "按拼音 A→Z · 点一下切换") + "</span></h5>";
+  if(!window._lstPickSort) window._lstPickSort = {};
+  if(f === "date" && window._lstPickSort.date) items.reverse();
+  if(f !== "date" && window._lstPickSort[f]) items.reverse();
+  let h = '<h5>' + title + '<button class="lst-sortbtn" onclick="event.stopPropagation();lstPickSortToggle(\'' + lid + '\',\'' + f + '\')">' + (f === "date" ? "⇅" : (window._lstPickSort[f] ? "Z→A ⇅" : "A→Z ⇅")) + "</button></h5>";
   if(f === "date"){
     h += '<div class="lst-prow"><span>开始</span><input type="date" id="lstPopD1" value="' + (l.date || "") + '" onchange="lstPopDate(\'' + lid + '\',1,this.value)">'
       + '<i>→</i><span>结束</span><input type="date" id="lstPopD2" value="' + (l.end || l.date || "") + '" onchange="lstPopDate(\'' + lid + '\',2,this.value)"></div>';
@@ -9041,6 +9049,13 @@ function lstPick(lid, f, anchorEl){
   if(f !== "date") h += '<div style="text-align:center;font-size:11px;color:#b6c0cf;padding:4px 0 0;" onclick="lstPopCloseOnly();lstInlineById(\'' + lid + '\',\'' + f + '\')">✎ 在原位置手动输入</div>';
   lstPopOpen(h, anchorEl || document.querySelector('.lst-card[data-card="' + lid + '"] .lst-chip[data-f="' + f + '"]'));
   setTimeout(() => { const c = document.querySelector("#lstPop .pit[data-cur='1']"); if(c && c.scrollIntoView) c.scrollIntoView({ block: "center" }); }, 60);
+}
+function lstPickSortToggle(lid, f){
+  if(!window._lstPickSort) window._lstPickSort = {};
+  window._lstPickSort[f] = !window._lstPickSort[f];
+  const card = document.querySelector('.lst-card[data-card="' + lid + '"]');
+  const chip = card ? card.querySelector('.lst-chip[data-f="' + f + '"]') : null;
+  lstPick(lid, f, chip);
 }
 function lstPopDate(lid, which, v){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
@@ -9081,12 +9096,25 @@ function lstInlineById(lid, f){
   const card = document.querySelector('.lst-card[data-card="' + lid + '"]');
   const chip = card ? card.querySelector('.lst-chip[data-f="' + f + '"]') : null;
   if(!chip) return;
+  if(chip.querySelector(".lst-inline")){ try{ chip.querySelector(".lst-inline").focus(); }catch(e){} return; }
   lstPopCloseOnly();
-  const cur = (f === "date") ? (l.date || "") : (l[f] || "");
-  chip.innerHTML = '<i>' + (f === "date" ? "日期" : f === "place" ? "地点" : "标题") + '</i><input class="lst-inline" value="' + escapeHtml(cur) + '">';
+  const isDate = f === "date";
+  const cur = isDate ? (l.date || "") : (l[f] || "");
+  chip.innerHTML = '<i>' + (isDate ? "日期" : f === "place" ? "地点" : "标题") + '</i><input class="lst-inline' + (isDate ? " dt" : "") + '" type="' + (isDate ? "date" : "text") + '" value="' + escapeHtml(cur) + '">';
   const inp = chip.querySelector("input");
-  inp.focus(); inp.select();
-  inp.onblur = () => { l[f] = inp.value.trim(); l.ts = Date.now(); saveLstState(st); lstRender(true); };
+  inp.onclick = e => e.stopPropagation();
+  try{ inp.focus(); if(!isDate) inp.select(); }catch(e){}
+  let done = false;
+  const commit = () => {
+    if(done) return; done = true;
+    const v = inp.value.trim();
+    if(isDate){
+      if(v){ l.date = v; if(!l.end || l.end < l.date) l.end = l.date; l.ts = Date.now(); saveLstState(st); }
+    } else { l[f] = v; l.ts = Date.now(); saveLstState(st); }
+    lstRender(true);
+  };
+  inp.onblur = commit;
+  inp.onchange = () => { if(isDate) setTimeout(commit, 60); };
   inp.onkeydown = e => { if(e.key === "Enter") inp.blur(); };
 }
 
@@ -9688,7 +9716,7 @@ function lstLpStart(ev){
     else if(act === "sec") lstSecMenu(null, lid, +el.getAttribute("data-si"));
     else if(act === "member") lstMemberMenu(lid, el.getAttribute("data-mid"));
     else if(act === "cell") lstCellStartEdit(lid, +el.getAttribute("data-si"), +el.getAttribute("data-ii"), el.getAttribute("data-mid"));
-    else if(act === "pick") lstInlineById(lid, el.getAttribute("data-f"));
+    else if(act === "pick") lstPick(lid, el.getAttribute("data-f"), el);
   }, 430);
 }
 function lstLpMove(ev){
@@ -9698,6 +9726,7 @@ function lstLpMove(ev){
 }
 function lstLpEnd(){
   lstLpCancel();
+  if(_lpFired){ setTimeout(() => { _lpFired = false; }, 700); }
   if(_lpFired && _lpEl){
     const inp = _lpEl.querySelector && _lpEl.querySelector("input,textarea");
     if(inp){ try{ inp.focus(); const n = (inp.value || "").length; try{ inp.setSelectionRange(n, n); }catch(e){} }catch(e){} }
@@ -12836,16 +12865,26 @@ function renderCalDay(vis, idx){
       : a.avatar
         ? '<span class="cr-av" style="background:' + a.color + '26">' + avaInner(a) + "</span>"
         : '<span class="cr-av dot" style="background:' + a.color + '"></span>';
+    const isLstRow = r.kind === "event" && !!r.lstId;
     const rawNote = r.note ? String(r.note) : "";
     let noteHtml = "";
     if(rawNote){
       const plain = evPlainNote(rawNote);
       const needFold = plain.length > 90 || (rawNote.match(/\n/g) || []).length >= 3;
-      noteHtml = '<span class="cr-note md" onclick="event.stopPropagation()">' + evRenderMd(rawNote) + "</span>"
-        + (needFold ? '<span class="cr-more" onclick="event.stopPropagation();crNoteToggle(this)">展开</span>' : "");
+      noteHtml = '<span class="cr-note md"' + (isLstRow ? "" : ' onclick="event.stopPropagation()"') + ">" + evRenderMd(rawNote) + "</span>"
+        + (needFold ? '<span class="cr-more" onclick="' + (isLstRow ? "" : "event.stopPropagation();") + 'crNoteToggle(this)">展开</span>' : "");
+    }
+    let lmems = "";
+    if(isLstRow){
+      try{
+        const _ls = (typeof lstFindList === "function") ? lstFindList(loadLstState(), r.lstId) : null;
+        if(_ls && _ls.members && _ls.members.length){
+          lmems = '<span class="cr-lmems">' + _ls.members.map(m => '<span class="cr-lmav" style="background:' + (m.color || "#ffb74d") + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + (m.color || "#ffb74d") + '"></i>') + "</span>").join("") + "</span>";
+        }
+      }catch(e){}
     }
     return '<div class="cal-row" onclick="calOpenItem(\'' + r.kind + '\',\'' + r.id + '\')">'
-      + av + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
+      + av + lmems + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
       + '<span class="cr-sub">' + escapeHtml(r.sub || "") + "</span>"
       + noteHtml
       + (evCostsTotal(r.costs) > 0 ? '<span class="cr-cost">支出 ¥' + (Math.round(evCostsTotal(r.costs) * 100) / 100) + (evCostsBrief(r.costs) ? " · " + escapeHtml(evCostsBrief(r.costs)) : "") + "</span>" : "")
