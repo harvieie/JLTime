@@ -1788,6 +1788,45 @@ body.dark .link-buttons button.danger,body.dark .add-buttons button.danger,body.
 html{min-height:100vh;}
 body{min-height:100vh;}
 body.custom-bg{background-attachment:fixed;background-size:cover;background-position:center;background-repeat:no-repeat;}
+
+/* —— v54：收藏账户图标 + 清单下拉表单 —— */
+.fav-aico{width:18px;height:18px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;overflow:hidden;}
+.fav-aico img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.fav-aico.all{background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);}
+.fav-acct-tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fav-acct-pop .fa .fav-aico{width:20px;height:20px;font-size:12px;}
+.lst-user-drop{position:fixed;z-index:8880;background:#fff;border-radius:16px;padding:12px 12px 10px;box-shadow:0 16px 42px rgba(40,30,45,.24);border:1px solid #f0e8ee;max-height:70vh;overflow-y:auto;box-sizing:border-box;}
+.lst-user-drop .lst-sheet-row{display:flex;align-items:center;gap:7px;padding:6px 2px;border-bottom:1px solid #f2f4f7;font-size:13px;color:#3b4657;}
+.lst-user-drop .lst-sheet-row .lk{flex:none;width:46px;color:#8f9cb0;font-size:12px;}
+.lst-user-drop .lst-sheet-row input[type=text],.lst-user-drop .lst-sheet-row select{flex:1;min-width:0;height:34px;border:0;border-radius:10px;background:#f4f6fb;padding:0 8px;font-size:12.5px;color:#2c3444;outline:none;}
+.lst-user-drop .lst-sheet-tip{font-size:11px;color:#aab4c2;text-align:left;margin:8px 2px 2px;}
+.lst-user-drop .lst-sheet-btn{height:38px;margin-top:8px;}
+.lst-user-drop .acct-colors{flex-wrap:wrap;gap:8px;justify-content:flex-start;}
+.lst-user-drop .acct-colors>*{flex:none;}
+body.dark .lst-user-drop{background:#22252c;border-color:#33363f;}
+body.dark .lst-user-drop .lst-sheet-row{border-color:#33363f;color:#e6e6e6;}
+body.dark .lst-user-drop .lst-sheet-row input[type=text],body.dark .lst-user-drop .lst-sheet-row select{background:#2a2e36;color:#e6e6e6;}
+body.dark .lst-user-drop .lst-sheet-btn.pri{background:linear-gradient(135deg,#ff9ab5,#ff7aa2);color:#fff;}
+.lst-udrop{margin:4px 0 4px;}
+.lst-udrop-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:36px;padding:0 10px;border:0;border-radius:10px;background:#f4f6fb;color:#3b4657;font-size:12.5px;text-align:left;}
+.lst-udrop-sum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lst-udrop-caret{flex:none;font-size:11px;color:#9aa6b8;}
+.lst-udrop-list{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding:6px;border-radius:12px;background:#f8fafd;max-height:210px;overflow-y:auto;}
+.lst-udrop .lst-uselk-lab{font-size:10.5px;color:#a6b1c1;margin:4px 2px 1px;}
+.lst-udrop .urow{display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:11px;background:#fff;font-size:12.5px;color:#3b4657;cursor:pointer;}
+.lst-udrop .urow.on{background:#ffe8ef;color:#ff5a72;font-weight:700;}
+.lst-udrop .urow .av{width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;overflow:hidden;}
+.lst-udrop .urow .av img{width:100%;height:100%;object-fit:cover;}
+.lst-udrop .unm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lst-udrop .ucdot,.lst-usel .ucdot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.06);}
+.lst-udrop .urow .ck{margin-left:2px;width:16px;height:16px;border-radius:50%;border:1.5px solid #d6dde8;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;}
+.lst-udrop .urow.on .ck{background:#ff7aa2;border-color:transparent;color:#fff;}
+.lst-usel{display:none;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.lst-usel-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:10px;background:#f8fafd;font-size:11px;color:#3b4657;}
+.lst-usel-chip .av{width:15px;height:15px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;overflow:hidden;}
+.lst-usel-chip .av img{width:100%;height:100%;object-fit:cover;}
+body.dark .lst-udrop-btn,body.dark .lst-udrop-list,body.dark .lst-udrop .urow,body.dark .lst-usel-chip{background:#2a2e36;color:#dfe3ea;}
+body.dark .lst-udrop .urow.on{background:#3a2630;color:#ff9fbb;}
 /* —— 更多通用容器 / 卡片 / 控件跟随线条色 —— */
 .card{background:linear-gradient(160deg,#fff 0%,color-mix(in srgb,var(--line) 6%,#fff) 100%);border-color:var(--line-soft);box-shadow:0 6px 22px var(--glow),0 2px 6px rgba(0,0,0,.04);}
 .fun-box{border-color:var(--line-soft);box-shadow:0 2px 10px var(--glow);}
@@ -9310,8 +9349,8 @@ function lstCardHtml(l, st){
 
   let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab"><b>用户</b>' + (days > 1 ? "<em>" + days + "天</em>" : "") + "</div>";
   ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + "</span></div>"; });
-  if(!ms.length) usr += '<div class="lst-u" onclick="lstAddUser(\'' + l.id + '\')"><span class="nm" style="color:#c3ccd8;">＋ 添加用户</span></div>';
-  usr += '<div class="lst-u add" onclick="lstAddUser(\'' + l.id + '\')" title="添加用户">＋</div></div>';
+  if(!ms.length) usr += '<div class="lst-u" onclick="lstAddUserDrop(event,\'' + l.id + '\')"><span class="nm" style="color:#c3ccd8;">＋ 添加用户</span></div>';
+  usr += '<div class="lst-u add" onclick="lstAddUserDrop(event,\'' + l.id + '\')" title="添加用户">＋</div></div>';
 
   let secs = "";
   l.sections.forEach((s, si) => {
@@ -9821,8 +9860,13 @@ function lstAddUser(lid, mid){
   const ms = lstMembersOf(l, st);
   const cur = ms.find(m => m.id === mid) || null;
   _lstDraftColor = cur ? cur.color : "#ff9ab5";
+  const h = lstUserFormHtml(lid, mid, cur, true);
+  lstCenterOpen(h);
+  lstColorRow("lstUColors", _lstDraftColor, "lstUColorSet");
+}
+function lstUserFormHtml(lid, mid, cur, withTitle){
   const groups = lstAccountGroups();
-  let h = "<h4>" + (cur ? "编辑用户" : "添加用户") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>';
+  let h = withTitle ? ("<h4>" + (cur ? "编辑用户" : "添加用户") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>') : "";
   h += '<div class="lst-sheet-row"><span class="lk">账户</span><select id="lstUAcct" onchange="lstUAcctPick()"><option value="">自定义</option>';
   groups.forEach(g => {
     if(!g.list.length) return;
@@ -9834,8 +9878,39 @@ function lstAddUser(lid, mid){
   h += '<div class="lst-sheet-tip">颜色</div>';
   h += '<div class="acct-colors" id="lstUColors"></div>';
   h += '<button class="lst-sheet-btn pri" onclick="lstUserSave(\'' + lid + '\',\'' + (mid || "") + '\')">保存</button>';
-  lstCenterOpen(h);
+  return h;
+}
+let _lstUDrop = null;
+function lstUserDropClose(){
+  if(_lstUDrop){ _lstUDrop.remove(); _lstUDrop = null; }
+  document.removeEventListener("pointerdown", _lstUDropOutside, true);
+}
+function _lstUDropOutside(e){
+  if(_lstUDrop && !_lstUDrop.contains(e.target) && !(e.target.closest && e.target.closest(".lst-u.add")) && !(e.target.closest && e.target.closest(".lst-u[onclick*='lstAddUserDrop']"))) lstUserDropClose();
+}
+function lstAddUserDrop(e, lid){
+  if(e && e.stopPropagation) e.stopPropagation();
+  const wasOpen = !!_lstUDrop;
+  lstUserDropClose();
+  if(wasOpen) return;
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  _lstDraftColor = "#ff9ab5";
+  if(!_lstNewSel) _lstNewSel = [];
+  const box = document.createElement("div");
+  box.className = "lst-user-drop";
+  box.innerHTML = lstUserFormHtml(lid, "", null, false);
+  document.body.appendChild(box);
+  _lstUDrop = box;
   lstColorRow("lstUColors", _lstDraftColor, "lstUColorSet");
+  const anchor = (e && e.currentTarget && e.currentTarget.getBoundingClientRect) ? e.currentTarget : null;
+  const r = anchor ? anchor.getBoundingClientRect() : { left: 0, right: window.innerWidth, bottom: 120 };
+  const w = Math.min(286, window.innerWidth - 16);
+  let left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+  let top = Math.max(62, r.bottom + 6);
+  box.style.width = w + "px";
+  box.style.left = left + "px";
+  box.style.top = top + "px";
+  setTimeout(() => document.addEventListener("pointerdown", _lstUDropOutside, true), 0);
 }
 function lstUAcctPick(){
   const sel = document.getElementById("lstUAcct"); if(!sel) return;
@@ -9860,7 +9935,11 @@ function lstUserSave(lid, mid){
     l.members.push({ id: lstUid(), name: nm, avatar: av, color: _lstDraftColor });
   }
   l.ts = Date.now();
-  saveLstState(st); lstCloseAll(); lstRender(true);
+  const wasDrop = !!_lstUDrop;
+  lstUserDropClose();
+  saveLstState(st);
+  if(!wasDrop) lstCloseAll();
+  lstRender(true);
 }
 
 /* ---------- 颜色行（与账户管理里的调色板一致） ---------- */
@@ -9883,10 +9962,13 @@ function lstColorFree(boxId, cb){
 function lstNColorSet(c){ _lstDraftColor = c; lstColorRow("lstNColors", c, "lstNColorSet"); }
 function lstMColorSet(c){ _lstDraftColor = c; lstColorRow("lstMColors", c, "lstMColorSet"); }
 
-/* ---------- 用户多选（新建/套用） ---------- */
+/* ---------- 用户多选（新建/套用）：折叠下拉，点开才显示账户；行内展示头像/用户名/颜色 ---------- */
 function lstUserPickHtml(sel){
   const groups = lstAccountGroups();
-  let h = '<div class="lst-uselk" id="lstUserPick">';
+  let h = '<div class="lst-udrop" id="lstUserPick">'
+    + '<button type="button" class="lst-udrop-btn" onclick="lstNDropToggle(event)">'
+    + '<span class="lst-udrop-sum" id="lstNUserSum">选择账户</span><span class="lst-udrop-caret">▾</span></button>'
+    + '<div class="lst-udrop-list" id="lstNUserList" style="display:none;">';
   let any = false;
   groups.forEach(g => {
     if(!g.list.length) return;
@@ -9896,19 +9978,42 @@ function lstUserPickHtml(sel){
       const on = sel.indexOf(a.id) >= 0;
       h += '<div class="urow' + (on ? " on" : "") + '" data-uid="' + a.id + '" onclick="lstNToggle(this)">'
         + lstAvatarHtml(a)
-        + '<span>' + escapeHtml(a.name) + "</span>"
+        + '<span class="unm">' + escapeHtml(a.name) + "</span>"
+        + '<span class="ucdot" style="background:' + (a.color || "#9aa6b8") + ';"></span>'
         + '<span class="ck">✓</span></div>';
     });
   });
   if(!any) h += '<div class="lst-uselk-lab">还没有可选账户</div>';
   h += "</div>";
+  h += '<div class="lst-usel" id="lstNUserSel"></div></div>';
   return h;
+}
+function lstNDropToggle(e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  const box = document.getElementById("lstNUserList");
+  if(!box) return;
+  box.style.display = box.style.display === "none" ? "" : "none";
+}
+function lstNUserSummary(){
+  const selBox = document.getElementById("lstNUserSel"), sum = document.getElementById("lstNUserSum");
+  if(!selBox && !sum) return;
+  const groups = lstAccountGroups();
+  const chosen = [];
+  groups.forEach(g => g.list.forEach(a => { if(_lstNewSel.indexOf(a.id) >= 0) chosen.push(a); }));
+  if(sum) sum.textContent = chosen.length ? ("已选 " + chosen.length + " 个账户") : "选择账户";
+  if(selBox){
+    selBox.innerHTML = chosen.length ? chosen.map(a =>
+      '<span class="lst-usel-chip">' + lstAvatarHtml(a) + '<span class="unm">' + escapeHtml(a.name) + '</span><span class="ucdot" style="background:' + (a.color || "#9aa6b8") + ';"></span></span>'
+    ).join("") : "";
+    selBox.style.display = chosen.length ? "flex" : "none";
+  }
 }
 function lstNToggle(el){
   const id = el.getAttribute("data-uid");
   const i = _lstNewSel.indexOf(id);
   if(i >= 0){ _lstNewSel.splice(i, 1); el.classList.remove("on"); }
   else { _lstNewSel.push(id); el.classList.add("on"); }
+  lstNUserSummary();
 }
 
 /* ---------- 新建 / 编辑 ---------- */
@@ -9936,6 +10041,7 @@ function lstNew(fromId){
   h += '<button class="lst-sheet-btn pri" onclick="lstCreate()">创建</button>';
   lstCenterOpen(h);
   lstColorRow("lstNColors", _lstDraftColor, "lstNColorSet");
+  lstNUserSummary();
 }
 function lstNSyncEnd(){
   const d = document.getElementById("lstNDate"), e = document.getElementById("lstNEnd");
@@ -10046,6 +10152,7 @@ function lstTplPick(id){
   h += '<button class="lst-sheet-btn pri" onclick="lstCreate()">创建</button>';
   lstCenterOpen(h);
   lstColorRow("lstNColors", _lstDraftColor, "lstNColorSet");
+  lstNUserSummary();
 }
 
 /* ---------- 编辑清单信息 ---------- */
@@ -10283,13 +10390,20 @@ function saveFavFolders(l){
   try{ markDirty("fav"); }catch(e){}
 }
 function favFoldById(id){ return loadFavFolders().find(f => f.id === id) || null; }
-/* 收藏可归属的账户（去掉隐藏账户与生理期） */
+/* 收藏可归属的账户：只列「自建 / 用户」，排除功能类；顺序与日历账户管理一致（自建组→用户组，组内按账户排序） */
 function favAcctList(){
   try{
-    // 只列「自建 / 用户」账户，和新增事项的账户选择保持一致（过滤掉轨迹/纪念日/生理期等自动账户与已屏蔽账户）
-    if(typeof eventAccounts === "function") return eventAccounts();
-    return loadAccounts().filter(a => !a.hidden && a.type !== "period");
+    const all = loadAccounts().filter(a => !a.hidden && (typeof acctGroupOf === "function" ? acctGroupOf(a) !== "func" : (a.type !== "track" && a.type !== "anni" && a.type !== "period" && a.type !== "list")));
+    const self = all.filter(a => (typeof acctGroupOf === "function" ? acctGroupOf(a) === "self" : true));
+    const user = all.filter(a => (typeof acctGroupOf === "function" ? acctGroupOf(a) === "user" : a.type === "user"));
+    return self.concat(user);
   }catch(e){ return []; }
+}
+function favAcctIconHtml(a){
+  if(!a) return '<span class="fav-aico all"></span>';
+  const av = String(a.avatar || "").trim();
+  if(av) return '<span class="fav-aico" style="background:' + (a.color || "#9aa6b8") + '22;">' + avaInner(a) + "</span>";
+  return '<span class="fav-aico" style="background:' + (a.color || "#9aa6b8") + ';"></span>';
 }
 let favFolderCur = "", favAcctCur = "";   // "" 表示全部
 let favManage = false, favHoldTimer = null, favClockTimer = null, favEditIdx = -1;
@@ -10378,13 +10492,15 @@ function favDelFold(id){
 function favRenderAcctPill(){
   const b = document.getElementById("favAcctPill");
   if(!b) return;
-  const a = favAcctCur ? (favAcctList().find(x => x.id === favAcctCur) || acctById(favAcctCur)) : null;
-  b.innerHTML = a ? ((a.avatar || "👤") + " " + escapeHtml(a.name)) : "👤 全部账户";
+  const curA = favAcctCur ? (favAcctList().find(x => x.id === favAcctCur) || acctById(favAcctCur)) : null;
+  b.innerHTML = curA
+    ? favAcctIconHtml(curA) + '<span class="fav-acct-tx">' + escapeHtml(curA.name) + "</span>"
+    : favAcctIconHtml(null) + '<span class="fav-acct-tx">全部账户</span>';
   const pop = document.getElementById("favAcctPop");
   if(!pop) return;
-  pop.innerHTML = '<div class="fa' + (favAcctCur ? "" : " on") + '" onclick="favSetAcct(\'\')">👤 全部账户</div>'
+  pop.innerHTML = '<div class="fa' + (favAcctCur ? "" : " on") + '" onclick="favSetAcct(\'\')">' + favAcctIconHtml(null) + '<span>全部账户</span></div>'
     + favAcctList().map(x => '<div class="fa' + (favAcctCur === x.id ? " on" : "") + '" onclick="favSetAcct(\'' + x.id + '\')">'
-      + (x.avatar || "👤") + " " + escapeHtml(x.name) + "</div>").join("");
+      + favAcctIconHtml(x) + '<span>' + escapeHtml(x.name) + "</span></div>").join("");
 }
 function favToggleAcctPop(e){
   if(e && e.stopPropagation) e.stopPropagation();
@@ -10437,7 +10553,7 @@ function favFillAcctSel(it){
   const sel = document.getElementById("favAcctSel");
   if(!sel) return;
   sel.innerHTML = '<option value="">不指定账户</option>'
-    + favAcctList().map(a => '<option value="' + a.id + '">' + (a.avatar || "👤") + " " + escapeHtml(a.name) + "</option>").join("");
+    + favAcctList().map(a => '<option value="' + a.id + '">' + (a.avatar || (typeof lstColorEmoji === "function" ? lstColorEmoji(a.color) : "⚪")) + " " + escapeHtml(a.name) + "</option>").join("");
   sel.value = (it && it.account) || (favAcctCur && favAcctCur !== "__none" ? favAcctCur : "") || "";
   if(sel.value && !favAcctList().some(a => a.id === sel.value)) sel.value = "";
 }
@@ -10570,7 +10686,14 @@ function delFun(i){
   saveFunItems(items);
 }
 /* 指针交互：访客点击跳转；编辑模式长按进入编辑态；编辑态下拖动排序、点击编辑 */
-let funDown = null, dragItems = null;
+let funDown = null, dragItems = null, funTapGuardUntil = 0;
+document.addEventListener("click", e => {
+  if(Date.now() < funTapGuardUntil){
+    funTapGuardUntil = 0;
+    const insideModal = e.target && e.target.closest && e.target.closest("#funModal");
+    if(!insideModal){ e.stopPropagation(); e.preventDefault(); }
+  }
+}, true);
 function bindFunPointer(){
   const list = document.getElementById("funList");
   if(!list) return;
@@ -10578,7 +10701,7 @@ function bindFunPointer(){
     if(!isFunEditMode()) return;            // 访客：交给 click 跳转
     const chip = e.target.closest(".fun-chip");
     if(!chip) return;
-    if(chip.classList.contains("fun-random") || chip.classList.contains("fun-fav")) return;  // 随机 / 收藏：不参与长按/编辑
+    if(chip.classList.contains("fun-random") || chip.classList.contains("fun-fav") || chip.classList.contains("fun-lst") || chip.classList.contains("fun-add")) return;  // 固定按钮不参与长按/编辑
     if(funEditActive && (chip.classList.contains("fun-add") || e.target.classList.contains("fun-del"))) return;
     funDown = { idx: +chip.dataset.idx, x: e.clientX, y: e.clientY, dragging: false, longFired: false, chip: chip };
     if(!funEditActive){
@@ -10593,7 +10716,7 @@ function bindFunPointer(){
   list.addEventListener("pointermove", e => {
     if(!funDown) return;
     const dx = e.clientX - funDown.x, dy = e.clientY - funDown.y;
-    if(Math.abs(dx) + Math.abs(dy) > 14){
+    if(Math.abs(dx) + Math.abs(dy) > 20){
       if(funDown.timer){ clearTimeout(funDown.timer); funDown.timer = null; }
       if(funEditActive){
         if(!funDown.dragging){
@@ -10613,7 +10736,9 @@ function bindFunPointer(){
       if(dragItems) saveFunItems(dragItems);
       dragItems = null;
     } else if(!funDown.longFired && funEditActive && !funDown.dragging){
-      editFun(funDown.idx);                 // 编辑态点击文字 → 编辑
+      const editIdx = funDown.idx;
+      funTapGuardUntil = Date.now() + 500;
+      setTimeout(() => editFun(editIdx), 0);   // 等这次点击事件结束再弹窗，避免点到遮罩把弹窗立刻关掉
     }
     funDown = null;
   };
@@ -10622,7 +10747,7 @@ function bindFunPointer(){
 }
 function funDragSort(e){
   const list = document.getElementById("funList");
-  const chips = [...list.querySelectorAll(".fun-chip:not(.fun-add):not(.fun-random):not(.fun-dragging)")];
+  const chips = [...list.querySelectorAll(".fun-chip:not(.fun-add):not(.fun-random):not(.fun-fav):not(.fun-lst):not(.fun-dragging)")];
   const over = chips.find(c => {
     const r = c.getBoundingClientRect();
     return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
