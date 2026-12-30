@@ -968,6 +968,13 @@ body.dark .cal-legend .lg-n{color:#ff9ec4;}
 .cal-daylist{min-width:0;}
 .cr-note{display:block;font-size:11px;color:#9aa6b8;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
 .cr-memn{display:inline-flex;align-items:center;gap:2px;margin-left:5px;vertical-align:middle;font-size:10.5px;color:#8b98ab;}
+.cr-unlit{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;margin-top:5px;padding:1px 0 2px;scrollbar-width:none;max-width:100%;}
+.cr-unlit::-webkit-scrollbar{display:none;}
+.cr-uitem{flex:none;border:1px solid #ffd0dd;background:#fff5f8;color:#ff5a72;font-size:10.5px;font-weight:600;border-radius:9px;padding:3px 9px;line-height:1.3;white-space:nowrap;cursor:pointer;}
+.cr-uitem:active{background:#ffe0e8;}
+.cr-unlit-none{display:inline-block;margin-top:5px;font-size:10.5px;color:#b3bfce;}
+body.dark .cr-uitem{background:#33242c;border-color:#5a3542;color:#ff9fbb;}
+body.dark .cr-unlit-none{color:#7d8898;}
 .cr-lmav{width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8.5px;line-height:1;overflow:hidden;flex:none;}
 .cr-lmav i{width:6px;height:6px;border-radius:50%;display:block;}
 .cal-row{display:flex;align-items:flex-start;gap:9px;padding:8px 2px;border-bottom:1px dashed #f1f3f7;cursor:pointer;}
@@ -12893,22 +12900,38 @@ function renderCalDay(vis, idx){
         ? '<span class="cr-av" style="background:' + a.color + '26">' + avaInner(a) + "</span>"
         : '<span class="cr-av dot" style="background:' + a.color + '"></span>';
     const isLstRow = r.kind === "event" && !!r.lstId;
-    const rawNote = r.note ? String(r.note) : "";
     let noteHtml = "";
-    if(rawNote){
-      const plain = evPlainNote(rawNote);
-      const needFold = plain.length > 90 || (rawNote.match(/\n/g) || []).length >= 3;
-      noteHtml = '<span class="cr-note md"' + (isLstRow ? "" : ' onclick="event.stopPropagation()"') + ">" + evRenderMd(rawNote) + "</span>"
-        + (needFold ? '<span class="cr-more" onclick="' + (isLstRow ? "" : "event.stopPropagation();") + 'crNoteToggle(this)">展开</span>' : "");
-    }
     let lmems = "";
     if(isLstRow){
       try{
         const _ls = (typeof lstFindList === "function") ? lstFindList(loadLstState(), r.lstId) : null;
-        if(_ls && _ls.members && _ls.members.length){
-          lmems = _ls.members.map(m => '<span class="cr-memn"><span class="cr-lmav" style="background:' + (m.color || "#ffb74d") + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + (m.color || "#ffb74d") + '"></i>') + "</span>" + escapeHtml(m.name || "") + "</span>").join("");
+        if(_ls){
+          if(_ls.members && _ls.members.length){
+            lmems = _ls.members.map(m => '<span class="cr-memn"><span class="cr-lmav" style="background:' + (m.color || "#ffb74d") + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + (m.color || "#ffb74d") + '"></i>') + "</span>" + escapeHtml(m.name || "") + "</span>").join("");
+          }
+          const unlit = [];
+          (_ls.sections || []).forEach(sec => {
+            if(sec.hidden) return;
+            (sec.items || []).forEach(it => {
+              if(it.hidden) return;
+              const cs = it.cells || {};
+              const lit = (_ls.members || []).some(m => (cs[m.id] || {}).deep) || (!(_ls.members || []).length && it.done);
+              if(!lit) unlit.push({ sid: sec.id, iid: it.id, name: it.name || "未命名" });
+            });
+          });
+          if(unlit.length){
+            noteHtml = '<span class="cr-unlit">' + unlit.map(u => '<button class="cr-uitem" onclick="event.stopPropagation();calLstLight(\'' + r.lstId + '\',\'' + u.sid + '\',\'' + u.iid + '\',this)">' + escapeHtml(u.name) + "</button>").join("") + "</span>";
+          } else {
+            noteHtml = '<span class="cr-unlit-none">全部已点亮</span>';
+          }
         }
       }catch(e){}
+    } else if(r.note){
+      const rawNote = String(r.note);
+      const plain = evPlainNote(rawNote);
+      const needFold = plain.length > 90 || (rawNote.match(/\n/g) || []).length >= 3;
+      noteHtml = '<span class="cr-note md" onclick="event.stopPropagation()">' + evRenderMd(rawNote) + "</span>"
+        + (needFold ? '<span class="cr-more" onclick="event.stopPropagation();crNoteToggle(this)">展开</span>' : "");
     }
     return '<div class="cal-row" onclick="calOpenItem(\'' + r.kind + '\',\'' + r.id + '\')">'
       + av + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
@@ -12924,6 +12947,23 @@ function renderCalDay(vis, idx){
     box.innerHTML += '<div class="cal-cost-total"><span>当天</span><span>支出 <b>¥' + (Math.round(_dayCost * 100) / 100) + "</b>"
       + (_dayInc > 0 ? '　收入 <b style="color:#22a06b;">¥' + (Math.round(_dayInc * 100) / 100) + "</b>" : "") + "</span></div>";
   }
+}
+/* 日历详情里快速点亮清单物品（所有成员该格点亮） */
+function calLstLight(lid, sid, iid, el){
+  try{
+    const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+    const s = (l.sections || []).find(x => x.id === sid);
+    const it = s && (s.items || []).find(x => x.id === iid); if(!it) return;
+    const ms = (typeof lstMembersOf === "function") ? lstMembersOf(l, st) : (l.members || []);
+    it.cells = it.cells || {};
+    if(ms.length){ ms.forEach(m => { it.cells[m.id] = it.cells[m.id] || { v: "", deep: false }; it.cells[m.id].deep = true; }); }
+    else it.done = true;
+    saveLstState(st);
+    if(typeof lstOpenPageActive !== "undefined" && lstOpenPageActive){}
+    const p = document.getElementById("lstPage");
+    if(p && p.classList.contains("open") && typeof lstRender === "function") lstRender(true);
+    renderCalendar();
+  }catch(e){}
 }
 /* 点当天列表里的条目 → 跳到对应模块 */
 function calOpenItem(kind, id){
