@@ -833,6 +833,29 @@ button{border-radius:12px;}
 .cal-head .acct-pill{position:absolute;left:50%;transform:translateX(-50%);max-width:46%;}
 .cal-today-up{display:inline-flex;align-items:center;gap:3px;padding:0 11px!important;}
 .cal-up-arr{font-style:normal;font-size:13px;font-weight:700;color:#8a94a6;line-height:1;}
+/* 纪念日当天提醒弹窗 */
+#anniTodayModal{position:fixed;inset:0;z-index:10040;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(24,18,26,.38);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
+#anniTodayModal.open{display:flex;animation:anniFade .28s ease;}
+.anni-today-card{position:relative;width:100%;max-width:318px;padding:26px 22px 22px;border-radius:26px;text-align:center;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--line) 16%,#fff) 0%,#fff 48%,color-mix(in srgb,var(--line) 10%,#fff) 100%);border:1px solid color-mix(in srgb,var(--line) 38%,#fff);box-shadow:0 18px 48px color-mix(in srgb,var(--line) 28%,rgba(30,20,30,.24)),0 2px 0 rgba(255,255,255,.7) inset;animation:anniCardIn .34s cubic-bezier(.22,.9,.3,1.1);}
+.anni-today-card::before,.anni-today-card::after{content:"";position:absolute;border-radius:50%;background:color-mix(in srgb,var(--line) 15%,transparent);pointer-events:none;}
+.anni-today-card::before{width:130px;height:130px;right:-52px;top:-56px;}
+.anni-today-card::after{width:86px;height:86px;left:-34px;bottom:-34px;}
+.anni-today-ico{position:relative;width:74px;height:74px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;background:radial-gradient(circle at 35% 28%,#fff,color-mix(in srgb,var(--line) 22%,#fff));border:1px solid color-mix(in srgb,var(--line) 36%,#fff);box-shadow:0 8px 20px color-mix(in srgb,var(--line) 24%,transparent);}
+.anni-today-kicker{position:relative;font-size:11px;letter-spacing:2.2px;color:color-mix(in srgb,var(--line) 78%,#6b5560);font-weight:700;margin-bottom:6px;}
+.anni-today-title{position:relative;font-size:19px;font-weight:800;color:#3d2b34;line-height:1.35;margin-bottom:4px;word-break:break-word;}
+.anni-today-days{position:relative;display:inline-flex;align-items:baseline;gap:4px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--line) 14%,#fff);color:var(--on-tint);font-size:12px;font-weight:700;margin:9px 0 11px;}
+.anni-today-days b{font-size:19px;color:color-mix(in srgb,var(--line) 82%,#a94b6d);}
+.anni-today-word{position:relative;font-size:13.5px;line-height:1.8;color:#6d5963;padding:0 4px 4px;}
+.anni-today-btn{position:relative;margin-top:14px;width:100%;height:42px;border:0;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--line) 88%,#fff),var(--line));color:#fff;font-size:13.5px;font-weight:700;box-shadow:0 10px 22px color-mix(in srgb,var(--line) 35%,transparent);cursor:pointer;}
+body.dark #anniTodayModal{background:rgba(0,0,0,.58);}
+body.dark .anni-today-card{background:linear-gradient(160deg,color-mix(in srgb,var(--line) 18%,#252831) 0%,#262932 48%,color-mix(in srgb,var(--line) 12%,#1f222a) 100%);border-color:color-mix(in srgb,var(--line) 32%,#3b3f4a);box-shadow:0 18px 48px rgba(0,0,0,.45);}
+body.dark .anni-today-title{color:#f1e7ec;}
+body.dark .anni-today-kicker{color:color-mix(in srgb,var(--line) 62%,#d9d1d7);}
+body.dark .anni-today-word{color:#c6bcc3;}
+body.dark .anni-today-days{color:#e7dbe1;background:color-mix(in srgb,var(--line) 20%,#2a2d36);}
+body.dark .anni-today-days b{color:color-mix(in srgb,var(--line) 65%,#fff);}
+@keyframes anniFade{from{opacity:0}to{opacity:1}}
+@keyframes anniCardIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
 .lst-up-banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 56px);transform:translate(-50%,-140%);z-index:99960;display:flex;align-items:center;gap:10px;background:rgba(34,38,48,.94);color:#fff;font-size:12.5px;padding:8px 12px 8px 14px;border-radius:18px;box-shadow:0 8px 24px rgba(20,20,30,.28);transition:transform .28s ease,opacity .28s ease;opacity:0;pointer-events:none;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:nowrap;}
 .lst-up-banner.show{transform:translate(-50%,0);opacity:1;pointer-events:auto;}
 .lst-up-banner>span{white-space:nowrap;}
@@ -1448,8 +1471,9 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-sec-hd .nm{font-size:12px;color:#3b4657;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px;}
 .lst-dots{display:flex;gap:2px;align-items:center;flex:none;margin-left:2px;}
 .lst-dots i{width:5px;height:5px;border-radius:50%;display:block;}
-.lst-cell{margin:4px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.25;min-height:30px;padding:2px 4px;text-align:center;word-break:break-all;overflow:hidden;
+.lst-cell{margin:4px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;line-height:1.25;min-height:30px;padding:2px 4px;text-align:center;word-break:break-all;overflow:hidden;touch-action:pan-y;
   background:color-mix(in srgb, var(--lc,#ff9ab5) 14%, #fff);color:#3b4657;border:1px solid transparent;}
+.lst-cell.editing,.lst-cell-inp{touch-action:auto;}
 .lst-cell.deep{background:color-mix(in srgb, var(--lc,#ff7aa2) 74%, #fff);color:#fff;font-weight:700;}
 .lst-cell.empty{color:color-mix(in srgb, var(--lc,#ff9ab5) 45%, #b4bfcd);}
 .lst-cell.deep.empty{color:#fff;}
@@ -2811,6 +2835,18 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
       <button class="btn-pri" id="anniAddBtn" onclick="openAnniEditor()">＋ 添加纪念日</button>
       <button class="btn-sec" id="anniListCloseBtn" onclick="closeAnniModal()">关闭</button>
     </div>
+  </div>
+</div>
+
+<!-- 纪念日当天提醒 -->
+<div id="anniTodayModal" onclick="if(event.target===this) closeAnniTodayReminder()">
+  <div class="anni-today-card" role="dialog" aria-modal="true">
+    <div class="anni-today-ico" id="anniTodayIco">🎉</div>
+    <div class="anni-today-kicker">ANNIVERSARY · 纪念日快乐</div>
+    <div class="anni-today-title" id="anniTodayTitle"></div>
+    <div id="anniTodayDays"></div>
+    <div class="anni-today-word" id="anniTodayWord"></div>
+    <button type="button" class="anni-today-btn" onclick="closeAnniTodayReminder()">收下这份心意 ♡</button>
   </div>
 </div>
 
@@ -9399,6 +9435,26 @@ function lstAvatarHtml(m){
   return '<span class="av" style="background:' + (m && m.color ? m.color : "#ff9ab5") + ';"></span>';
 }
 
+function lstItMerges(it){
+  return Array.isArray(it && it.merges) ? it.merges.filter(g => g && g.id && Array.isArray(g.mids) && g.mids.length >= 2) : [];
+}
+function lstMergeOf(it, mid){
+  return lstItMerges(it).find(g => g.mids.indexOf(mid) >= 0) || null;
+}
+function lstMergeLayout(it, ms){
+  const out = {}, used = {};
+  lstItMerges(it).forEach(g => {
+    const idxs = [];
+    g.mids.forEach(id => { const k = ms.findIndex(m => m.id === id); if(k >= 0 && idxs.indexOf(k) < 0) idxs.push(k); });
+    idxs.sort((a, b) => a - b);
+    if(idxs.length < 2) return;
+    if(!idxs.every((v, k) => k === 0 || v === idxs[k - 1] + 1)) return;
+    if(idxs.some(k => used[k])) return;
+    idxs.forEach(k => { used[k] = 1; });
+    out[idxs[0]] = { g: g, idxs: idxs, len: idxs.length };
+  });
+  return out;
+}
 function lstCardHtml(l, st){
   st = st || loadLstState();
   const ms = lstMembersOf(l, st);
@@ -9445,7 +9501,31 @@ function lstCardHtml(l, st){
         const rowAll = !it.blocked && ms.length > 0 && ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; });
         h += '<div class="lst-tr' + (it.blocked ? " blocked" : (it.done ? " done" : "")) + (hit(it.name) ? " lst-marked" : "") + '" style="--g:' + g + '">'
           + '<div class="nm" data-lp="row" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" onclick="lstNameTap(\'' + l.id + '\',' + si + "," + ii + ',event)" oncontextmenu="return lstRowMenu(event,\'' + l.id + '\',' + si + "," + ii + ')">' + H(it.name) + "</div>";
-        ms.forEach(m => {
+        const layout = lstMergeLayout(it, ms);
+        for(let mi = 0; mi < ms.length; ){
+          const lg = layout[mi];
+          if(lg){
+            const gmids = lg.idxs.map(k => ms[k].id);
+            const firstM = ms[lg.idxs[0]];
+            const gcells = gmids.map(id => (it.cells || {})[id] || {});
+            const vals = [];
+            gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+            const txt = vals.join(" ");
+            const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
+            const bk = !!it.blocked;
+            const allDeepG = gcells.length > 0 && gcells.every(cc => cc.deep);
+            const dk = !!(allDeepG && !isNA && !bk);
+            const mh = hit(txt);
+            const mc = firstM.color || lc;
+            h += '<div class="lst-cell lst-merged' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';grid-column:span ' + lg.len + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
+              + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + firstM.id + '" data-cell="' + si + "-" + ii + "-" + firstM.id + '" data-merge="' + lg.g.id + '"'
+              + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\',event)"'
+              + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\')">'
+              + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + "</div>";
+            mi += lg.len;
+            continue;
+          }
+          const m = ms[mi];
           const c = (it.cells || {})[m.id] || {};
           const txt = String(c.v == null ? "" : c.v).trim();
           const mh = hit(txt);
@@ -9458,7 +9538,8 @@ function lstCardHtml(l, st){
             + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
             + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
             + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + "</div>";
-        });
+          mi++;
+        }
         h += '<button class="lst-rowck' + (rowAll ? " on" : "") + '" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button></div>';
       });
     }
@@ -9708,9 +9789,17 @@ function lstCellTap(lid, si, ii, mid, ev){
   if(ev && ev.target && ev.target.closest && ev.target.closest(".lst-cell-inp,.lst-cell.editing")) return;
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
-  it.cells[mid] = it.cells[mid] || { v: "", deep: false };
-  if(lstCellNA(it.cells[mid].v)){ it.cells[mid].deep = false; saveLstState(st); lstRender(true); return; }
-  it.cells[mid].deep = !it.cells[mid].deep;
+  const mg = lstMergeOf(it, mid);
+  const mids = mg ? mg.mids.slice() : [mid];
+  const cells = mids.map(id => it.cells[id] || (it.cells[id] = { v: "", deep: false }));
+  const live = cells.filter(c => !lstCellNA(c.v));
+  if(!live.length){
+    cells.forEach(c => { c.deep = false; });
+    l.ts = Date.now(); saveLstState(st); lstRender(true); return;
+  }
+  if(mids.length === 1 && lstCellNA(cells[0].v)){ cells[0].deep = false; saveLstState(st); lstRender(true); return; }
+  const allDeep = live.every(c => c.deep);
+  live.forEach(c => { c.deep = !allDeep; });
   l.ts = Date.now();
   saveLstState(st); lstRender(true);
 }
@@ -9723,6 +9812,8 @@ function lstCellStartEdit(lid, si, ii, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
   const c = it.cells[mid] || (it.cells[mid] = { v: "", deep: false });
+  const mg = lstMergeOf(it, mid);
+  const mids = mg ? mg.mids.slice() : [mid];
   const node = document.querySelector('.lst-card[data-card="' + lid + '"] .lst-cell[data-cell="' + si + "-" + ii + "-" + mid + '"]');
   if(!node || node.classList.contains("editing")) return;
   node.classList.add("editing");
@@ -9730,15 +9821,23 @@ function lstCellStartEdit(lid, si, ii, mid){
   const inp = document.createElement("textarea");
   inp.className = "lst-cell-inp";
   inp.rows = 1;
-  inp.value = c.v || "";
+  if(mg){
+    const vals = [];
+    mids.forEach(id => { const vv = String((it.cells[id] || {}).v || "").trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+    inp.value = vals.join(" ");
+  } else inp.value = c.v || "";
   inp.setAttribute("enterkeyhint", "done");
   node.appendChild(inp);
   let done = false;
   const save = () => {
     if(done) return; done = true;
-    c.v = inp.value.trim();
-    if(lstCellNA(c.v)) c.deep = false;
-    else if(c.v) c.deep = true;
+    const nv = inp.value.trim();
+    mids.forEach(id => {
+      const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
+      cc.v = nv;
+      if(lstCellNA(nv)) cc.deep = false;
+      else if(nv) cc.deep = true;
+    });
     l.ts = Date.now();
     saveLstState(st);
     lstRender(true);
@@ -9796,11 +9895,15 @@ function lstNameEditById(lid, si, ii){
   const it = (l.sections[si].items || [])[ii]; if(!it) return;
   const node = document.querySelector('.lst-card[data-card="' + lid + '"] .nm[data-lp="row"][data-si="' + si + '"][data-ii="' + ii + '"]');
   if(!node || node.querySelector("input")) return;
+  node.removeAttribute("data-lp");
+  node.oncontextmenu = e => { if(e){ e.preventDefault(); e.stopPropagation(); } return false; };
+  node.onclick = e => { if(e) e.stopPropagation(); };
   node.innerHTML = '<input class="lst-inline" style="text-align:left;" value="' + escapeHtml(it.name) + '">';
   const inp = node.querySelector("input");
   inp.onclick = e => e.stopPropagation();
   inp.onmousedown = e => e.stopPropagation();
   inp.ontouchstart = e => e.stopPropagation();
+  inp.addEventListener("contextmenu", e => e.preventDefault());
   inp.focus(); inp.select();
   const prevName = String(it.name || "").trim();
   inp.onblur = () => {
@@ -10478,10 +10581,12 @@ function lstLpCancel(){ if(_lpTimer){ clearTimeout(_lpTimer); _lpTimer = null; }
 function lstIsField(el){ return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)); }
 function lstLpStart(ev){
   if(lstIsField(ev.target)) return;
+  if(ev.target && ev.target.closest && ev.target.closest("input,textarea,.lst-inline")) return;
   const el = ev.target && ev.target.closest ? ev.target.closest("[data-lp]") : null;
   if(!el) return;
   if(ev.button === 2) return;
   if(el.closest && el.closest(".editing")) return;
+  if(el.querySelector && el.querySelector("input,textarea,.lst-inline")) return;
   lstLpCancel();
   _lpEl = el;
   const t = ev.touches ? ev.touches[0] : ev;
@@ -10513,6 +10618,216 @@ function lstLpEnd(){
   }
 }
 
+/* ---------- 格子滑动点亮 / 合并 / 拆分手势 ---------- */
+let _lstG = null, _lstGClickUntil = 0, _lstGTouchTs = 0;
+function _lstGClearHold(){ if(_lstG && _lstG.holdTimer){ clearTimeout(_lstG.holdTimer); _lstG.holdTimer = null; } }
+function _lstCellDescFromEl(el, lid0){
+  if(!el) return null;
+  const cell = el.closest ? el.closest(".lst-cell[data-cell]") : null;
+  if(!cell) return null;
+  if(cell.classList.contains("allbtn") || cell.classList.contains("editing")) return null;
+  if(cell.querySelector("input,textarea")) return null;
+  const tr = cell.closest(".lst-tr");
+  if(tr && tr.classList.contains("blocked")) return null;
+  if(cell.classList.contains("lst-na")) return null;
+  const lid = cell.getAttribute("data-lid");
+  if(lid0 && lid !== lid0) return null;
+  return { el: cell, lid: lid, si: +cell.getAttribute("data-si"), ii: +cell.getAttribute("data-ii"), mid: cell.getAttribute("data-mid") };
+}
+function _lstPaintDesc(g, el){
+  const d = _lstCellDescFromEl(el, g.lid); if(!d) return null;
+  const it = ((g.l.sections[d.si] || {}).items || [])[d.ii];
+  if(!it || it.blocked) return null;
+  const mg = lstMergeOf(it, d.mid);
+  const mids = mg ? mg.mids : [d.mid];
+  const cells = mids.map(id => (it.cells || {})[id] || { v: "", deep: false });
+  if(cells.length && cells.every(cc => lstCellNA(cc.v))) return null;
+  d.it = it; d.mg = mg;
+  return d;
+}
+function _lstApplyTargetToDesc(g, d){
+  const it = d.it, mg = d.mg || lstMergeOf(it, d.mid);
+  const mids = mg ? mg.mids.slice() : [d.mid];
+  mids.forEach(id => {
+    const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
+    if(!lstCellNA(cc.v)) cc.deep = g.target;
+  });
+  const vals = [];
+  mids.forEach(id => { const vv = String((it.cells[id] || {}).v || "").trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+  const txt = vals.join(" ");
+  const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
+  const bk = !!it.blocked;
+  const dk = !!(g.target && !isNA && !bk);
+  d.el.classList.toggle("deep", dk);
+  if(!txt) d.el.textContent = bk ? "—" : (dk ? "✓" : "＋");
+}
+function _lstCollectPath(x0, y0, x1, y1, lid){
+  const out = [];
+  const dist = Math.hypot(x1 - x0, y1 - y0);
+  const steps = Math.max(1, Math.ceil(dist / 7));
+  for(let k = 1; k <= steps; k++){
+    const x = x0 + (x1 - x0) * k / steps, y = y0 + (y1 - y0) * k / steps;
+    const under = document.elementFromPoint(x, y);
+    const cell = under && under.closest ? under.closest(".lst-cell[data-cell]") : null;
+    if(cell && cell.getAttribute("data-lid") === lid && out.indexOf(cell) < 0) out.push(cell);
+  }
+  return out;
+}
+function _lstPaintMerge(g){
+  if(!g || g.finished) return;
+  const it = ((g.l.sections[g.si] || {}).items || [])[g.ii];
+  if(!it || it.blocked) return;
+  if(!g.touched.length || g.touched.some(d => d.si !== g.si || d.ii !== g.ii)) return;
+  const ms = lstMembersOf(g.l, g.st);
+  const set = {};
+  g.touched.forEach(d => {
+    const mg = lstMergeOf(it, d.mid);
+    (mg ? mg.mids : [d.mid]).forEach(id => { set[id] = 1; });
+  });
+  const idxs = Object.keys(set).map(id => ms.findIndex(m => m.id === id)).filter(k => k >= 0).sort((a, b) => a - b);
+  if(idxs.length < 2) return;
+  if(!idxs.every((v, k) => k === 0 || v === idxs[k - 1] + 1)) return;
+  it.merges = (it.merges || []).filter(og => !og.mids.some(id => set[id]));
+  it.merges.push({ id: "mg_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mids: idxs.map(k => ms[k].id) });
+  g.l.ts = Date.now();
+  g.finished = true;
+  _lstGClearHold();
+  saveLstState(g.st);
+  _lstGClickUntil = Date.now() + 550;
+  try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+  lstRender(true);
+}
+function _lstPaintSplit(g){
+  if(!g || g.finished || !g.mergeId) return;
+  const it = ((g.l.sections[g.si] || {}).items || [])[g.ii];
+  if(!it) return;
+  it.merges = (it.merges || []).filter(og => og.id !== g.mergeId);
+  g.l.ts = Date.now();
+  g.finished = true;
+  _lstGClearHold();
+  saveLstState(g.st);
+  _lstGClickUntil = Date.now() + 550;
+  try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+  lstRender(true);
+}
+function _lstGArmHold(){
+  if(!_lstG || _lstG.finished) return;
+  _lstGClearHold();
+  _lstG.holdTimer = setTimeout(() => {
+    if(!_lstG || _lstG.finished) return;
+    const g = _lstG;
+    if(g.mode === "split") _lstPaintSplit(g);
+    else if(g.mode === "merge") _lstPaintMerge(g);
+  }, 430);
+}
+function lstPaintStart(ev){
+  const isTouch = ev.type === "touchstart";
+  if(isTouch){
+    _lstGTouchTs = Date.now();
+    if(ev.touches && ev.touches.length !== 1) return;
+  }else if(ev.type === "mousedown"){
+    if(ev.button !== 0) return;
+    if(Date.now() - _lstGTouchTs < 700) return;
+  }
+  if(lstIsField(ev.target)) return;
+  if(_lstG) lstPaintEnd();
+  const desc = _lstCellDescFromEl(ev.target, null);
+  if(!desc) return;
+  const st = loadLstState(), l = lstFindList(st, desc.lid); if(!l) return;
+  const it = ((l.sections[desc.si] || {}).items || [])[desc.ii];
+  if(!it || it.blocked) return;
+  const c = (it.cells || {})[desc.mid] || {};
+  if(lstCellNA(c.v)) return;
+  const mg = lstMergeOf(it, desc.mid);
+  const mids = mg ? mg.mids : [desc.mid];
+  const gcells = mids.map(id => (it.cells || {})[id] || {});
+  if(gcells.length && gcells.every(cc => lstCellNA(cc.v))) return;
+  const startDeep = gcells.length > 0 && gcells.every(cc => cc.deep);
+  const t = ev.touches ? ev.touches[0] : ev;
+  _lstG = {
+    st: st, l: l, lid: desc.lid, si: desc.si, ii: desc.ii, mid: desc.mid,
+    startEl: desc.el, isMerged: !!mg, mergeId: mg ? mg.id : "",
+    target: !startDeep,
+    sx: t.clientX, sy: t.clientY, lastX: t.clientX, lastY: t.clientY,
+    horiz: false, cancelled: false, finished: false, painted: false, splitArmed: false,
+    touched: [], touchedKey: {}, mode: null, holdTimer: null
+  };
+}
+function lstPaintMove(ev){
+  if(!_lstG || _lstG.finished) return;
+  if(ev.type === "mousemove" && Date.now() - _lstGTouchTs < 700) return;
+  const g = _lstG;
+  const t = ev.touches ? ev.touches[0] : ev; if(!t) return;
+  const dx = t.clientX - g.sx, dy = t.clientY - g.sy;
+  if(!g.horiz){
+    if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.15){ g.cancelled = true; _lstGClearHold(); return; }
+    if(Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return;
+    g.horiz = true;
+    try{ lstLpCancel(); }catch(e){}
+  }
+  if(g.cancelled) return;
+  if(ev.cancelable){ try{ ev.preventDefault(); }catch(e){} }
+  const under = document.elementFromPoint(t.clientX, t.clientY);
+  const cur = _lstPaintDesc(g, under);
+  if(g.isMerged && cur && cur.el === g.startEl){
+    g.splitArmed = true;
+    g.lastX = t.clientX; g.lastY = t.clientY;
+    g.mode = "split";
+    _lstGArmHold();
+    return;
+  }
+  if(!cur || cur.el === g.startEl){
+    g.lastX = t.clientX; g.lastY = t.clientY;
+    if(g.painted && g.touched.length >= 2) _lstGArmHold();
+    return;
+  }
+  const path = _lstCollectPath(g.lastX, g.lastY, t.clientX, t.clientY, g.lid);
+  if(path.indexOf(cur.el) < 0) path.push(cur.el);
+  const fresh = [];
+  path.forEach(el => {
+    const dd = _lstPaintDesc(g, el);
+    if(!dd || dd.el === g.startEl) return;
+    const key = dd.si + "-" + dd.ii + "-" + dd.mid;
+    if(g.touchedKey[key]) return;
+    g.touchedKey[key] = 1;
+    dd._key = key;
+    fresh.push(dd);
+  });
+  if(fresh.length){
+    if(!g.painted){
+      const sd = _lstPaintDesc(g, g.startEl);
+      if(sd){
+        const skey = sd.si + "-" + sd.ii + "-" + sd.mid;
+        if(!g.touchedKey[skey]){ g.touchedKey[skey] = 1; g.touched.push(sd); _lstApplyTargetToDesc(g, sd); }
+      }
+      g.painted = true;
+    }
+    fresh.forEach(dd => { g.touched.push(dd); _lstApplyTargetToDesc(g, dd); });
+  }
+  g.lastX = t.clientX; g.lastY = t.clientY;
+  if(g.painted){
+    _lstGClearHold();
+    const sameRow = g.touched.length >= 2 && g.touched.every(d => d.si === g.si && d.ii === g.ii);
+    if(sameRow){ g.mode = "merge"; _lstGArmHold(); }
+    else { g.mode = null; }
+  }
+}
+function lstPaintEnd(ev){
+  if(!_lstG) return;
+  const g = _lstG;
+  _lstGClearHold();
+  if(g.finished){ _lstG = null; _lstGClickUntil = Date.now() + 450; return; }
+  _lstG = null;
+  if(g.painted){
+    g.l.ts = Date.now();
+    saveLstState(g.st);
+    lstRender(true);
+    _lstGClickUntil = Date.now() + 450;
+  }else if(g.splitArmed || (g.horiz && !g.cancelled)){
+    _lstGClickUntil = Date.now() + 320;
+  }
+}
+
 /* ---------- 初始化绑定 ---------- */
 (function(){
   let tries = 0;
@@ -10522,13 +10837,24 @@ function lstLpEnd(){
     if(deck.__lstBound) return;
     deck.__lstBound = true;
     deck.addEventListener("touchstart", lstLpStart, { passive: true });
+    deck.addEventListener("touchstart", lstPaintStart, { passive: true });
     deck.addEventListener("touchmove", lstLpMove, { passive: true });
+    deck.addEventListener("touchmove", lstPaintMove, { passive: false });
     deck.addEventListener("touchend", lstLpEnd, { passive: true });
+    deck.addEventListener("touchend", lstPaintEnd, { passive: true });
     deck.addEventListener("touchcancel", lstLpEnd, { passive: true });
+    deck.addEventListener("touchcancel", lstPaintEnd, { passive: true });
     deck.addEventListener("mousedown", lstLpStart);
+    deck.addEventListener("mousedown", lstPaintStart);
     deck.addEventListener("mousemove", lstLpMove);
     deck.addEventListener("mouseup", lstLpEnd);
+    document.addEventListener("mousemove", lstPaintMove);
+    document.addEventListener("mouseup", lstPaintEnd);
     deck.addEventListener("click", ev => {
+      if(Date.now() < _lstGClickUntil){
+        _lstGClickUntil = 0;
+        ev.stopPropagation(); ev.preventDefault(); return;
+      }
       if(_lpFired){
         _lpFired = false;
         if(lstIsField(ev.target)) return;   // 原位输入时让输入框正常聚焦
@@ -11920,8 +12246,27 @@ function checkAnniToday(){
       "牵了手的手，来世还要一起走。"
     ];
     const line = sweetWords[Math.floor(Math.random()*sweetWords.length)];
-    setTimeout(() => alert(`🎉 今天是「${hit.label}」的纪念日！\n${line}`), 1500);
+    setTimeout(() => showAnniTodayReminder(hit, line), 1500);
   }
+}
+function showAnniTodayReminder(hit, line){
+  const m = document.getElementById("anniTodayModal");
+  if(!m) return;
+  const ico = document.getElementById("anniTodayIco"), title = document.getElementById("anniTodayTitle");
+  const daysBox = document.getElementById("anniTodayDays"), word = document.getElementById("anniTodayWord");
+  const d = hit && hit.date ? daysBetween(hit.date) : 0;
+  if(ico) ico.textContent = (hit && hit.icon) || "💛";
+  if(title) title.textContent = "今天是「" + ((hit && hit.label) || "纪念日") + "」的纪念日";
+  if(daysBox) daysBox.innerHTML = d >= 0 ? '<span class="anni-today-days">一起走过 <b>' + d + '</b> 天</span>' : '';
+  if(word) word.textContent = line || "愿今天和以后的每一天，都被温柔以待。";
+  m.style.display = "flex";
+  m.classList.add("open");
+}
+function closeAnniTodayReminder(){
+  const m = document.getElementById("anniTodayModal");
+  if(!m) return;
+  m.classList.remove("open");
+  m.style.display = "none";
 }
 
 /* ---------- 背景音乐 ---------- */
