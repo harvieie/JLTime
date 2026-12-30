@@ -8,7 +8,18 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>JL Time</title>
 <style>
-:root{--primary:#ff7da9;}
+/* 线条色（原「纯色」）驱动全站的线条/边框/浅底/文字强调；背景色（原「渐变色」）驱动整页背景 */
+:root{
+  --primary:#ff7da9;
+  --line:#ff7da9;
+  --line-soft:color-mix(in srgb,var(--line) 40%,#fff);
+  --line-mid:color-mix(in srgb,var(--line) 60%,#fff);
+  --tint:color-mix(in srgb,var(--line) 12%,#fff);
+  --tint-2:color-mix(in srgb,var(--line) 22%,#fff);
+  --tint-3:color-mix(in srgb,var(--line) 36%,#fff);
+  --on-tint:color-mix(in srgb,var(--line) 62%,#25303e);
+  --glow:color-mix(in srgb,var(--line) 30%,transparent);
+}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";}
 body{background:#ffffff;color:#333;padding:20px;}
 /* 界面元素不允许被「选中」，避免点过之后残留一块蓝底（只有点空白才消失的那种） */
@@ -40,7 +51,7 @@ button,.tab-btn,.cal-cell,.cal-mk,.pd-seg b,.ev-pill,.dr-btn,.cal-today-btn,.acc
   background:#fff;border:1px solid #ffe0ea;color:#c2567f;cursor:pointer;font-size:14px;transition:.15s;
   touch-action:none;user-select:none;-webkit-user-select:none;
 }
-.fun-chip:hover{border-color:#ff9ec4;background:#fff0f6;}
+.fun-chip:hover{border-color:var(--line-mid);background:#fff0f6;}
 .fun-chip.fun-no-url{opacity:.6;}
 #cloudUploadBtn{position:relative;}
 #cloudUploadBtn.dirty-dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#ff4757;box-shadow:0 0 0 2px #fff;}
@@ -59,7 +70,7 @@ input{flex:1;min-width:180px;}
 #searchInput{flex:none;width:160px;min-width:120px;}
 .count-tip{font-size:12px;color:#666;white-space:nowrap;height:36px;display:inline-flex;align-items:center;align-self:center;}
 #editZone{display:contents;}  /* 兼容旧引用，现改用 tab 面板 */
-button{background:#3b82f6;color:#fff;border:none;cursor:pointer;transition:.2s;}
+button{background:var(--line);color:#fff;border:none;cursor:pointer;transition:.2s;}
 @media(hover:hover){button:hover{background:#2563eb;}}
 button.danger{background:#ef4444;}button.danger:hover{background:#dc2626;}
 button.success{background:#10b981;}button.success:hover{background:#059669;}
@@ -247,10 +258,10 @@ body.dark .thd-quick-users{border-top-color:#2e323b;}
 body.dark .thd-inline,body.dark .thd-ce-name,body.dark .thd-ce-time,body.dark .thd-ce-text,body.dark .thd-quick textarea{background:#2b2f38;border-color:#3a3f4a;color:#e6e6e6;}
 body.dark .thd-empty,body.dark .thd-blank{color:#7d838d;}
 body.dark .thd-ce-ava-in{color:#e6e6e6;}
-body.dark .thd-cmt-side{color:#ff9ec4;}
+body.dark .thd-cmt-side{color:var(--line-mid);}
 body.dark .thd-cmt-side span{background:rgba(255,158,196,.14);}
 body.dark .thd-cmt-side span:hover{background:rgba(255,158,196,.26);}
-body.dark .thd-cmt-side .thd-cmt-del,body.dark .thd-cmt-side .thd-cmt-reply{color:#ff9ec4 !important;}
+body.dark .thd-cmt-side .thd-cmt-del,body.dark .thd-cmt-side .thd-cmt-reply{color:var(--line-mid) !important;}
 
 /* ===== 心喜簿（表单长方条） ===== */
 .xz-box{
@@ -414,7 +425,7 @@ body.dark .gs-tx i{color:#9a8f97;}
   width:100%;height:150px;object-fit:cover;border-radius:10px;cursor:pointer;
   border:2px solid rgba(255,255,255,.15);transition:transform .15s ease,border-color .15s ease;
 }
-.mosaic-grid img:hover{transform:scale(1.04);border-color:#ff9ec4;}
+.mosaic-grid img:hover{transform:scale(1.04);border-color:var(--line-mid);}
 .mosaic-grid img{position:relative;}
 .mosaic-grid img.dragging{opacity:.35;outline:2px dashed #fff;transform:scale(.96);}
 @media(hover:hover){.mosaic-grid img[draggable="true"]:active{cursor:grabbing;}}
@@ -539,19 +550,19 @@ body[data-season="winter"]{--bg1:#fffdf4;--bg2:#fbf2da;--bg3:#fdf6e0;} /* 浅金
 body.dark{--bg1:#17181c;--bg2:#1e2026;--bg3:#23252c;color:#e6e6e6;}
 body.dark .card{background:#22252c;border-color:#33363f;color:#e6e6e6;}
 body.dark .card .desc{color:#cfd3da;}
-body.dark .card .date{color:#ff9ec4;}
+body.dark .card .date{color:var(--line-mid);}
 body.dark input,body.dark textarea,body.dark select{background:#17181c;color:#e6e6e6;border-color:#33363f;}
 body.dark .btn-sec{background:#2a2d34;color:#cfd3da;}
 body.dark .btn-sec:hover{background:#343843;}
 body.dark .modal-box{background:#22252c;color:#e6e6e6;border-color:#33363f;}
-body.dark .modal-title{color:#ff9ec4;}
+body.dark .modal-title{color:var(--line-mid);}
 body.dark .empty-tip{color:#cfd3da;}
 body.dark .anni-chip{background:rgba(255,255,255,.08);}
 /* 深色模式：拾趣三功能区（网页/树洞/心喜簿） */
 body.dark .fun-box{background:#22252c;border-color:#33363f;box-shadow:0 2px 10px rgba(0,0,0,.3);}
 body.dark .fun-box-title{color:#9aa0aa;}
 body.dark .fun-chip{background:#2a2d34;border-color:#3a3e48;color:#cfd3da;}
-body.dark .fun-chip:hover{background:#343843;border-color:#ff9ec4;}
+body.dark .fun-chip:hover{background:#343843;border-color:var(--line-mid);}
 body.dark .fun-chip.fun-random{background:#3a3320;border-color:#8a6d3b;color:#ffd591;}
 body.dark .fun-chip.fun-add{background:#22303f;border-color:#3a5a7a;color:#9ec5e8;}
 body.dark .th-box{background:#22252c;border-color:#33363f;}
@@ -567,13 +578,13 @@ body.dark .th-dm .th-name{color:#e8c896;}
 body.dark .th-dm .th-time{color:#9a8a70;}
 body.dark .th-dm .th-text{color:#d8d2c6;}
 body.dark .th-dm .th-num{color:#f0c9a2;background:rgba(60,55,48,.9);border-color:rgba(160,130,95,.6);}
-body.dark .th-quick span{background:#2a2d34;border-color:#3a3e48;color:#ff9ec4;}
+body.dark .th-quick span{background:#2a2d34;border-color:#3a3e48;color:var(--line-mid);}
 body.dark .th-search-panel{border-top-color:#3a3e48;}
 body.dark .xz-box{background:linear-gradient(180deg,#22252c,#1e2026);border-color:#33363f;}
-body.dark .xz-head{color:#ff9ec4;}
+body.dark .xz-head{color:var(--line-mid);}
 body.dark .xz-stage{background:rgba(255,255,255,.04);border-color:#33363f;}
 body.dark .xz-row{background:#2a2d34;border-color:#3a3e48;box-shadow:none;}
-body.dark .xz-row.xz-active{background:#333843;border-color:#ff9ec4;}
+body.dark .xz-row.xz-active{background:#333843;border-color:var(--line-mid);}
 body.dark .xz-icon{background:#2a2d34;border-color:#5a5060;}
 body.dark .xz-text{color:#e0d8dc;}
 body.dark .xz-vhint{color:#8a8090;}
@@ -588,24 +599,24 @@ body.dark #xzUserPop{background:#22252c !important;border-color:#3a3e48 !importa
 .xz-user-chip{background:#fff0f6;border:1px solid #ffd6e2;border-radius:14px;padding:5px 10px;font-size:13px;cursor:pointer;user-select:none;-webkit-user-select:none;}
 .xz-upop-empty{font-size:12px;color:#999;}
 .xz-upop-cancel{text-align:center;margin-top:8px;font-size:12px;color:#999;}
-body.dark .xz-upop-title{color:#ff9ec4;}
+body.dark .xz-upop-title{color:var(--line-mid);}
 body.dark .xz-upop-hint{color:#9aa0aa;}
-body.dark .xz-user-chip{background:#2a2d34;border-color:#3a3e48;color:#ff9ec4;}
+body.dark .xz-user-chip{background:#2a2d34;border-color:#3a3e48;color:var(--line-mid);}
 body.dark .xz-upop-empty,body.dark .xz-upop-cancel{color:#9aa0aa;}
 /* 深色模式：选项卡按钮与面板、大标题 */
-body.dark .page-title{-webkit-text-stroke:1px #ff9ec4;}
+body.dark .page-title{-webkit-text-stroke:1px var(--line-mid);}
 body.dark .tab-btn{background:#2a2d34;color:#cfd3da;border-color:#3a3e48;}
 body.dark .tab-btn.active{background:var(--primary);color:#fff;}
 body.dark .tab-panel{background:#22252c;border-color:#33363f;color:#e6e6e6;}
 body.dark .topbar .tab-panel{background:rgba(34,37,44,.9);border-color:#33363f;}
-body.dark .xz-foot-btn{background:#2a2d34;border-color:#5a5060;color:#ff9ec4;}
+body.dark .xz-foot-btn{background:#2a2d34;border-color:#5a5060;color:var(--line-mid);}
 /* 大标题下纪念日小标签 */
 .anni-chips{margin-top:8px;display:flex;gap:8px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 .anni-chips::-webkit-scrollbar{display:none;}
 .anni-chips .anni-chip{flex:none;}
 .anni-chip{
   display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.8);
-  border:1px solid var(--primary);border-radius:20px;padding:3px 12px;font-size:13px;color:var(--primary);
+  border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:13px;color:var(--line);
   cursor:pointer;box-shadow:0 2px 6px rgba(255,150,180,.12);
 }
 /* 脚印上的纪念图标角标 */
@@ -670,8 +681,8 @@ body:has(#mosaicModal[style*="flex"]) .music-fab{opacity:.35;}
 /* 大标题两侧跳动爱心 */
 .title-wrap{position:relative;display:inline-block;}
 .title-heart{
-  position:absolute;top:50%;transform:translateY(-50%);opacity:.95;line-height:0;
-  filter:drop-shadow(0 0 6px rgba(255,120,165,.6));
+  position:absolute;top:50%;transform:translateY(-50%);opacity:.95;line-height:0;color:var(--line);
+  filter:drop-shadow(0 0 6px var(--glow));
   transition:left 1.35s cubic-bezier(.3,1.15,.4,1),right 1.35s cubic-bezier(.3,1.15,.4,1);
   animation:heartBeat 1.7s ease-in-out infinite;
   pointer-events:auto;cursor:pointer;
@@ -715,7 +726,7 @@ button{border-radius:12px;}
 /* 彩蛋层：烟花 canvas / 点按涟漪 / 漂浮小物 / 爆花（全部不拦截点击） */
 #fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:999;}
 .ripple{
-  position:fixed;width:10px;height:10px;border:2px solid #ff9ec4;border-radius:50%;
+  position:fixed;width:10px;height:10px;border:2px solid var(--line-mid);border-radius:50%;
   pointer-events:none;z-index:998;animation:rippleAnim .7s ease-out forwards;
 }
 @keyframes rippleAnim{
@@ -770,6 +781,10 @@ button{border-radius:12px;}
 /* ==================== 账户切换（在日历表头中间） ==================== */
 .acct-pill{display:flex;align-items:center;justify-content:center;gap:4px;height:31px;padding:0 10px;border-radius:12px;background:#f5f8fc;border:1px solid #eef2f7;font-size:13.5px;font-weight:600;color:#3f4a5c;cursor:pointer;overflow:hidden;flex:none;max-width:44%;}
 .acct-pill-tx{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;}
+.acct-pill-ico{display:none;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;flex:none;overflow:hidden;font-size:11px;line-height:1;}
+.acct-pill-ico img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.acct-pill-ico.all{background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);}
+.acct-pill-ico.one{border:1px solid color-mix(in srgb,var(--line) 30%,transparent);}
 .acct-dot{width:8px;height:8px;border-radius:50%;background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);flex:none;}
 .acct-cb{width:14px;height:14px;border-radius:4px;border:1.6px solid #c3cede;background:#fff;flex:none;position:relative;transition:background .15s,border-color .15s;}
 .acct-cb.all{background:var(--primary);border-color:var(--primary);}
@@ -973,7 +988,7 @@ body.dark .cal-marks.pd-mk-mini .cal-mk{background:transparent;}
 .cal-legend::-webkit-scrollbar{display:none;height:0;}
 .cal-legend .lg{display:inline-flex;align-items:center;gap:2px;flex:none;margin-right:3px;}
 .cal-legend .lg-n{font-size:9.5px;color:#e0567a;font-weight:700;margin-left:1px;}
-body.dark .cal-legend .lg-n{color:#ff9ec4;}
+body.dark .cal-legend .lg-n{color:var(--line-mid);}
 .cal-legend .lg i{width:6px;height:6px;border-radius:50%;background:#ccc;display:inline-block;}
 .cal-legend .lg i.star{width:auto;height:auto;border-radius:0;background:transparent;color:#ff9a2e;font-size:9px;line-height:1;}
 .cal-legend .lg .av{width:12px;height:12px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;font-size:8px;background:#f2f5fa;}
@@ -990,7 +1005,7 @@ body.dark .cal-legend .lg-n{color:#ff9ec4;}
 .cr-memn.off{border-color:transparent!important;background:transparent!important;opacity:.72;}
 .cr-unlit{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;margin-top:5px;padding:1px 0 2px;scrollbar-width:none;max-width:100%;}
 .cr-unlit::-webkit-scrollbar{display:none;}
-.cr-uitem{flex:none;border:1px solid #ffd0dd;background:#fff5f8;color:#ff5a72;font-size:10.5px;font-weight:600;border-radius:9px;padding:3px 9px;line-height:1.3;white-space:nowrap;cursor:pointer;}
+.cr-uitem{flex:none;border:1px solid var(--line-soft);background:var(--tint);color:var(--on-tint);font-size:10.5px;font-weight:600;border-radius:9px;padding:3px 9px;line-height:1.3;white-space:nowrap;cursor:pointer;}
 .cr-uitem:active{background:#ffe0e8;}
 .cr-unlit-none{display:inline-block;margin-top:5px;font-size:10.5px;color:#b3bfce;}
 body.dark .cr-uitem{background:#33242c;border-color:#5a3542;color:#ff9fbb;}
@@ -1329,8 +1344,8 @@ body.jt-locked #btnBottom,
 body.jt-locked #anniChips{display:none!important;}
 #lockScreen{display:none;max-width:800px;margin:0 auto;padding:70px 18px 40px;text-align:center;}
 body.jt-locked #lockScreen{display:block;}
-.lk-card{background:#fff;border:1px solid #ffe3ee;border-radius:22px;padding:34px 20px 28px;box-shadow:0 10px 30px rgba(255,140,175,.14);}
-.lk-heart{font-size:38px;line-height:1;color:#ff9ec4;margin-bottom:14px;}
+.lk-card{background:#fff;border:1px solid var(--line-soft);border-radius:22px;padding:34px 20px 28px;box-shadow:0 10px 30px rgba(255,140,175,.14);}
+.lk-heart{font-size:38px;line-height:1;color:var(--line-mid);margin-bottom:14px;}
 .lk-t1{font-size:17px;font-weight:800;color:#3f4a5c;letter-spacing:1px;}
 .lk-t2{font-size:13px;color:#9aa6b8;margin-top:8px;}
 .lk-btn{margin-top:22px;height:44px;padding:0 30px;border-radius:14px;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;box-shadow:0 6px 16px rgba(255,125,169,.35);}
@@ -1652,12 +1667,164 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
   <div id="cloudLoadingText" style="margin-top:12px;color:#fff;font-size:13px;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.4);">爱你</div>
 </div>
 <style>@keyframes clSpin{to{transform:rotate(360deg);}}</style>
+<style id="jtThemeLinkCss">
+/* ===== 「线条色」驱动全站：未按语义区分的按钮 / 框 / 窗统一跟随 ===== */
+:root{
+  --tint-d:color-mix(in srgb,var(--line) 13%,#262932);
+  --tint-d2:color-mix(in srgb,var(--line) 22%,#262932);
+  --line-d:color-mix(in srgb,var(--line) 62%,#e9ecf2);
+}
+/* —— 按钮：只是操作入口、不做语义区分的一律用线条色浅底 —— */
+#panelFilter button,
+.cal-add,
+button.ghost-upload,
+.btn-sec,
+.md-btn,
+.dn-seg button,
+.ap-foot button,
+.acct-li button,
+.ev-cost-del{
+  background:var(--tint);color:var(--on-tint);border:1px solid var(--line-soft);
+  border-radius:14px;font-weight:600;
+}
+#panelFilter button,
+.cal-add,
+.btn-sec,
+.ap-foot button{border-radius:16px;}
+@media(hover:hover){
+  #panelFilter button:hover,
+  .cal-add:hover,
+  button.ghost-upload:hover,
+  .btn-sec:hover,
+  .md-btn:hover,
+  .dn-seg button:hover,
+  .ap-foot button:hover,
+  .acct-li button:hover{background:var(--tint-2);border-color:var(--line-mid);color:var(--on-tint);}
+}
+#panelFilter button:active,.cal-add:active,button.ghost-upload:active,.btn-sec:active,.ap-foot button:active{background:var(--tint-3);border-color:var(--line);}
+/* 主按钮：用线条色实底 */
+.btn-pri,.lk-btn{background:var(--line);border-color:transparent;color:#fff;box-shadow:0 6px 16px var(--glow);}
+.dn-seg button.on{background:linear-gradient(135deg,var(--line-mid),var(--line));border-color:transparent;color:#fff;}
+/* 「选删」这类切换态：按下时用实底 */
+#multiDelBtn[data-on="1"]{background:var(--line);color:#fff;border-color:transparent;}
+/* —— 框与窗：边框统一走线条色 —— */
+.tab-panel{border-color:var(--line-soft);}
+.cal-card{border-color:var(--line-soft);}
+.acct-pop{border-color:var(--line-soft);}
+.acct-pill{border-color:var(--line-soft);background:var(--tint);}
+.ap-foot{border-top-color:var(--tint-2);}
+.modal-box,.link-box,.note-box,.add-box,.img-edit-box,.export-box,.import-box,.title-box,.restore-box{
+  border:1px solid var(--line-soft);box-shadow:0 10px 30px var(--glow);
+}
+.modal-title,.link-box h3,.note-box h3,.add-box h3,.img-edit-box h3,.export-box h3,.import-box h3,.title-box h3,.restore-box h3{color:var(--on-tint);}
+/* 轨迹筛选栏的下拉框：描边跟随线条色 */
+#panelFilter select,#panelFilter input{border-color:var(--line-soft);color:var(--on-tint);}
+body.dark #panelFilter select,body.dark #panelFilter input{background:#262a31;border-color:color-mix(in srgb,var(--line) 26%,#3a3e48);color:var(--line-d);}
+/* —— 输入框聚焦：线条色描边 —— */
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--line)!important;box-shadow:0 0 0 2px var(--glow);}
+.link-box input,.link-box textarea,.add-box input,.add-box textarea,.img-edit-box input,.title-box input,.import-box textarea{border-color:var(--line-soft);}
+/* 选中日期：浅底与描边跟随线条色 */
+.cal-cell.sel{background:var(--tint-2);box-shadow:inset 0 0 0 1.5px var(--line-mid);}
+body.dark .cal-cell.sel{background:var(--tint-d2);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--line) 46%,#3a3e48);}
+/* —— 其它未区分的强调点 —— */
+.fun-chip{border-color:var(--line-soft);color:var(--on-tint);}
+.fun-chip:hover{border-color:var(--line);background:var(--tint);}
+.st-kinds button.on,.ev-loc-chip.on{background:var(--tint-2);color:var(--on-tint);}
+.pdsym-add button{background:var(--line);}
+.pd-sym-chip.on{background:var(--tint-2);color:var(--on-tint);border-color:var(--line-soft);}
+.md-btn:hover{color:var(--on-tint);}
+/* —— 黑夜模式：同样跟着线条色 —— */
+body.dark #panelFilter button,
+body.dark .cal-add,
+body.dark button.ghost-upload,
+body.dark .btn-sec,
+body.dark .md-btn,
+body.dark .dn-seg button,
+body.dark .ap-foot button,
+body.dark .acct-li button,
+body.dark .ev-cost-del{background:var(--tint-d);border-color:color-mix(in srgb,var(--line) 26%,#3a3e48);color:var(--line-d);}
+body.dark #multiDelBtn[data-on="1"]{background:var(--line);color:#fff;}
+body.dark .tab-panel,body.dark .cal-card,body.dark .acct-pop{border-color:color-mix(in srgb,var(--line) 26%,#33363f);}
+body.dark .acct-pill{background:var(--tint-d2);border-color:color-mix(in srgb,var(--line) 30%,#3a3e48);}
+.cal-today-btn{background:var(--tint);border-color:var(--line-soft);color:var(--on-tint);}
+.cal-today-btn:hover,.cal-today-btn:focus,.cal-today-btn:active{background:var(--tint-2);border-color:var(--line-mid);color:var(--on-tint);}
+body.dark .cal-today-btn{background:var(--tint-d2);border-color:color-mix(in srgb,var(--line) 30%,#3a3e48);color:var(--line-d);}
+body.dark .cal-today-btn:hover,body.dark .cal-today-btn:focus,body.dark .cal-today-btn:active{background:var(--tint-d);border-color:color-mix(in srgb,var(--line) 40%,#3a3e48);color:var(--line-d);}
+body.dark .modal-box,body.dark .link-box,body.dark .note-box,body.dark .add-box,body.dark .img-edit-box,body.dark .export-box,body.dark .import-box,body.dark .title-box,body.dark .restore-box{background:#26282f;border-color:color-mix(in srgb,var(--line) 24%,#343943);}
+body.dark .link-box h3,body.dark .add-box h3,body.dark .modal-title,body.dark .img-edit-box h3,body.dark .title-box h3{color:var(--line-d);}
+body.dark .fun-chip{border-color:color-mix(in srgb,var(--line) 26%,#343843);}
+body.dark .pd-sym-chip.on{background:var(--tint-d2);border-color:color-mix(in srgb,var(--line) 34%,#4a2b36);}
+body.dark .acct-pill-ico.one{border-color:color-mix(in srgb,var(--line) 40%,#3a3e48);}
+body.dark .link-box label,body.dark .add-box label,body.dark .note-box label,body.dark .img-edit-box label,body.dark .title-box label,body.dark .import-box label,body.dark .export-box label{color:#c3cad6;}
+body.dark .link-box input,body.dark .link-box textarea,body.dark .add-box input,body.dark .add-box textarea,body.dark .img-edit-box input,body.dark .note-box textarea,body.dark .title-box input,body.dark .import-box textarea{border-color:color-mix(in srgb,var(--line) 30%,#3a3f4a);}
+body.dark .link-box input:focus,body.dark .link-box textarea:focus,body.dark .add-box input:focus,body.dark .add-box textarea:focus,body.dark .note-box textarea:focus,body.dark .img-edit-box input:focus{border-color:var(--line)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--line) 26%,transparent);}
+
+/* —— 轨迹弹窗按钮：次级浅底、主操作实底，统一走线条色 —— */
+.link-buttons button,.add-buttons button,.img-edit-buttons button{
+  background:var(--tint);color:var(--on-tint);border:1px solid var(--line-soft);
+  border-radius:16px;font-weight:600;
+}
+.link-buttons button:hover,.add-buttons button:hover,.img-edit-buttons button:hover{background:var(--tint-2);border-color:var(--line-mid);color:var(--on-tint);}
+.link-buttons button.success,.add-buttons button.success,.img-edit-buttons button.success{
+  background:var(--line);color:#fff;border-color:transparent;box-shadow:0 4px 12px var(--glow);
+}
+.link-buttons button.success:hover,.add-buttons button.success:hover,.img-edit-buttons button.success:hover{background:var(--line);color:#fff;filter:brightness(.96);}
+.link-buttons button.danger,.add-buttons button.danger,.img-edit-buttons button.danger{
+  background:color-mix(in srgb,#ff5a6e 12%,#fff);color:#d9445a;border-color:color-mix(in srgb,#ff5a6e 30%,#fff);
+}
+body.dark .link-buttons button,body.dark .add-buttons button,body.dark .img-edit-buttons button{background:var(--tint-d);border-color:color-mix(in srgb,var(--line) 26%,#3a3e48);color:var(--line-d);}
+body.dark .link-buttons button.success,body.dark .add-buttons button.success,body.dark .img-edit-buttons button.success{background:var(--line);color:#fff;border-color:transparent;}
+body.dark .link-buttons button.danger,body.dark .add-buttons button.danger,body.dark .img-edit-buttons button.danger{background:color-mix(in srgb,#ff5a6e 20%,#2a2d34);color:#ffb3bd;border-color:color-mix(in srgb,#ff5a6e 36%,#3a3e48);}
+
+/* —— 更多通用容器 / 卡片 / 控件跟随线条色 —— */
+.card{background:linear-gradient(160deg,#fff 0%,color-mix(in srgb,var(--line) 6%,#fff) 100%);border-color:var(--line-soft);box-shadow:0 6px 22px var(--glow),0 2px 6px rgba(0,0,0,.04);}
+.fun-box{border-color:var(--line-soft);box-shadow:0 2px 10px var(--glow);}
+.cal-daycard,.pd-card,.pd-hist{border-color:var(--line-soft);}
+.xz-box{background:linear-gradient(180deg,var(--tint),#fff);border-color:var(--line-soft);box-shadow:0 3px 14px var(--glow);}
+.xz-head{color:var(--on-tint);}
+.xz-stage{background:color-mix(in srgb,var(--line) 4%,#fff);border-color:var(--line-soft);}
+.xz-row{border-color:var(--line-soft);}
+.xz-row.xz-active{border-color:var(--line-mid);box-shadow:0 6px 20px var(--glow);}
+.xz-icon,.xz-vchip{background:var(--tint);border-color:var(--line-soft);}
+.xz-user-chip{background:var(--tint);border-color:var(--line-soft);color:var(--on-tint);}
+.st-sum div{background:linear-gradient(135deg,var(--tint),#fff);}
+.st-sum span{color:var(--on-tint);opacity:.75;}
+.st-sum b,.st-acct .mm,.st-place b{color:var(--line);}
+.st-acct-sel{border-color:var(--line-soft);background:var(--tint);color:var(--on-tint);}
+.st-kinds button{background:var(--tint);color:var(--on-tint);border:1px solid var(--line-soft);}
+.st-nav button{background:var(--tint);color:var(--on-tint);border:1px solid var(--line-soft);}
+.ap-row.on .ap-cb{background:var(--line);border-color:var(--line);}
+.ev-switch input:checked + i{background:var(--line);}
+.ev-loc-chip{background:var(--tint);color:var(--on-tint);border:1px solid var(--line-soft);}
+.cr-more{color:var(--on-tint);}
+.cr-uitem:active{background:var(--tint-2);}
+.pd-flow span.on,.pd-chips span.on,.pd-moods span.on,.pd-tag.hi,.pd-item .pdflow{background:var(--tint-2);color:var(--on-tint);border-color:var(--line-soft);}
+::selection{background:var(--tint-2);color:inherit;}
+body.dark input,body.dark textarea,body.dark select{caret-color:var(--line);}
+body.dark .card{background:#22252c;border-color:color-mix(in srgb,var(--line) 24%,#33363f);color:#e6e6e6;box-shadow:0 6px 22px rgba(0,0,0,.28);}
+body.dark .fun-box,body.dark .cal-daycard,body.dark .pd-card,body.dark .pd-hist{background:#22252c;border-color:color-mix(in srgb,var(--line) 24%,#33363f);}
+body.dark .xz-box{background:linear-gradient(180deg,#22252c,#1e2026);border-color:color-mix(in srgb,var(--line) 24%,#33363f);}
+body.dark .xz-head{color:var(--line-d);}
+body.dark .xz-stage{background:rgba(255,255,255,.04);border-color:color-mix(in srgb,var(--line) 22%,#33363f);}
+body.dark .xz-row{background:#2a2d34;border-color:color-mix(in srgb,var(--line) 22%,#3a3e48);}
+body.dark .xz-row.xz-active{background:var(--tint-d2);border-color:var(--line-d);}
+body.dark .xz-icon,body.dark .xz-vchip{background:#2a2d34;border-color:color-mix(in srgb,var(--line) 26%,#4a4e5a);}
+body.dark .xz-user-chip{background:#2a2d34;border-color:color-mix(in srgb,var(--line) 26%,#3a3e48);color:var(--line-d);}
+body.dark .st-sum div{background:linear-gradient(135deg,var(--tint-d),#26282f);}
+body.dark .st-sum b,body.dark .st-acct .mm,body.dark .st-place b{color:var(--line-d);}
+body.dark .st-acct-sel{background:#262b35;border-color:color-mix(in srgb,var(--line) 28%,#3a4150);color:var(--line-d);}
+body.dark .st-kinds button,body.dark .st-nav button{background:#232936;border-color:color-mix(in srgb,var(--line) 20%,#3a4150);color:var(--line-d);}
+body.dark .st-kinds button.on{background:var(--tint-d2);color:var(--line-d);}
+body.dark .ev-loc-chip{background:#232936;border-color:color-mix(in srgb,var(--line) 20%,#3a4150);color:var(--line-d);}
+body.dark .ev-loc-chip.on{background:var(--tint-d2);color:var(--line-d);}
+body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.on,body.dark .pd-tag.hi,body.dark .pd-item .pdflow{background:var(--tint-d2);color:var(--line-d);border-color:color-mix(in srgb,var(--line) 30%,#3a3e48);}
+</style>
 
 <!-- 上传图片进度条 -->
 <div id="uploadTip" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:3000;background:rgba(40,20,30,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;min-width:230px;box-shadow:0 6px 20px rgba(0,0,0,.25);">
   <div id="uploadTipText" style="margin-bottom:6px;">正在上传图片…</div>
   <div style="height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;">
-    <div id="uploadTipBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff9ec4,#ffb84d);transition:width .2s;"></div>
+    <div id="uploadTipBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--line-mid),#ffb84d);transition:width .2s;"></div>
   </div>
 </div>
 
@@ -1697,9 +1864,9 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
   </button>
   <div class="title-center">
   <div class="title-wrap">
-    <span class="title-heart" id="titleHeartA"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ff5b8a" d="M12 21.35l-1.45-1.36C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.49L12 21.35z"/></svg></span>
+    <span class="title-heart" id="titleHeartA"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.36C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.49L12 21.35z"/></svg></span>
     <span class="page-title" id="pageTitle" onclick="openTitleEditModal()">JL Time</span>
-    <span class="title-heart" id="titleHeartB"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ff5b8a" d="M12 21.35l-1.45-1.36C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.49L12 21.35z"/></svg></span>
+    <span class="title-heart" id="titleHeartB"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.36C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.49L12 21.35z"/></svg></span>
   </div>
   </div>
   <button type="button" class="hdr-ico hdr-search" onclick="openGlobalSearch()" aria-label="搜索" title="搜索网页里的一切文字、数字、图标">🔍</button>
@@ -1727,7 +1894,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
 <!-- 回到顶部 -->
 <button id="backTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部"
   style="display:none;position:fixed;right:18px;bottom:80px;z-index:900;width:42px;height:42px;border-radius:50%;
-  border:none;background:rgba(255,158,196,.95);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(255,130,160,.4);">↑</button>
+  border:none;background:var(--line);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px var(--glow);">↑</button>
 <button id="btnBottom" onclick="rewindTimeline()" title="滑到最底，再倒带回顶部"
   style="display:none;position:fixed;right:18px;bottom:80px;z-index:900;width:42px;height:42px;border-radius:50%;
   border:none;background:rgba(120,180,220,.95);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(100,150,200,.4);">↓</button>
@@ -1765,9 +1932,9 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
       <button type="button" data-m="dark" onclick="setDayNight('dark')">🌙 黑夜</button>
       <button type="button" data-m="auto" onclick="setDayNight('auto')">🌗 自动</button>
     </div>
-    <div style="text-align:left;font-size:13px;color:#888;margin:10px 0 4px;">纯色：</div>
+    <div style="text-align:left;font-size:13px;color:#888;margin:10px 0 4px;">线条色：</div>
     <div id="solidPalette" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
-    <div style="text-align:left;font-size:13px;color:#888;margin:6px 0 4px;">渐变色：</div>
+    <div style="text-align:left;font-size:13px;color:#888;margin:6px 0 4px;">背景色：</div>
     <div id="gradPalette" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
     <div style="text-align:left;font-size:13px;color:#888;margin:6px 0 4px;">背景图：</div>
     <div class="btn-row" style="justify-content:center;flex-wrap:nowrap;margin-top:10px;">
@@ -1800,6 +1967,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
             <span class="cal-date-d" id="calDateD">28日 · 今天</span>
           </button>
           <div class="acct-pill" id="acctPill" onclick="toggleAcctPop(event)">
+            <span class="acct-pill-ico" id="acctPillIco"></span>
             <span class="acct-cb" id="acctPillCb"></span>
             <span class="acct-pill-tx" id="acctPillText">全部账户</span>
             <span class="acct-caret">▾</span>
@@ -2441,7 +2609,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
 <!-- 编辑日期/地点/图片/外部链接 -->
 <div class="link-modal" id="linkModal">
   <div class="link-box">
-    <h3>修改日期 · 地点 · 图片 · 链接 · 备注</h3>
+    <h3>修改日期 · 地点 · 链接 · 图片 · 备注</h3>
     <label>日期 <span class="tip-small">点日期框选择，结束日期可留空</span></label>
     <div style="display:flex;gap:8px;align-items:center;">
       <span class="ev-pill ev-pickbtn" id="editComboDateBtn" style="flex:1;justify-content:center;" onclick="evPick('editComboDateInp')">开始日期</span>
@@ -2453,17 +2621,18 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
     <input type="hidden" id="editComboEnd">
     <label>地点 <span class="tip-small">多个地点用英文逗号分隔，最多5个</span></label>
     <input type="text" id="editComboLoc">
+    <label>外部链接</label>
+    <input type="text" id="linkInput" placeholder="https://...">
     <label>图片链接 <span class="tip-small">多个用英文逗号分隔</span></label>
-    <input type="text" id="editComboImgs">
+    <textarea id="editComboImgs" placeholder="https://xxx.jpg,https://yyy.jpg" rows="3"
+      style="width:100%;min-height:76px;padding:10px;border-radius:10px;font-size:14px;line-height:1.5;box-sizing:border-box;resize:vertical;font-family:inherit;"></textarea>
     <div style="margin:2px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <button type="button" class="ghost-upload" onclick="pickUploadImg('editComboImgs', () => document.getElementById('editComboDate').value.trim(), l => appendImgLink('editComboImgs', l))">上传图片</button>
       <span class="tip-small">上传到仓库 images/日期/ 自动生成 harvieie.github.io 图片链接</span>
     </div>
-    <label>外部链接</label>
-    <input type="text" id="linkInput" placeholder="https://...">
     <label>备注 <span class="tip-small">可留空，之后随时补充</span></label>
     <textarea id="editComboNote" placeholder="记录旅途美好瞬间" rows="3"
-      style="width:100%;min-height:76px;padding:10px;border:1px solid #e9ecef;border-radius:10px;font-size:14px;line-height:1.5;box-sizing:border-box;resize:vertical;font-family:inherit;"></textarea>
+      style="width:100%;min-height:76px;padding:10px;border-radius:10px;font-size:14px;line-height:1.5;box-sizing:border-box;resize:vertical;font-family:inherit;"></textarea>
     <div class="link-buttons">
       <button onclick="openLinkNow()">打开</button>
       <button onclick="copyLink()">复制</button>
@@ -2607,8 +2776,13 @@ function editAmapKey(){
 <div class="add-modal" id="addModal">
   <div class="add-box">
     <h3>新增卡片</h3>
-    <label>日期(格式如2026-02-19)</label>
-    <input type="text" id="newCardDate" placeholder="2026-02-19">
+    <label>日期 <span class="tip-small">点日期框选择，结束日期可留空</span></label>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="ev-pill ev-pickbtn" id="newComboDateBtn" style="flex:1;justify-content:center;" onclick="evPick('newComboDateInp')">开始日期</span>
+      <span class="ev-pill ev-pickbtn" id="newComboEndBtn" style="flex:1;justify-content:center;" onclick="evPick('newComboEndInp')">结束日期</span>
+    </div>
+    <input type="date" id="newComboDateInp" class="ev-native" onchange="syncNewDateBtns()">
+    <input type="date" id="newComboEndInp" class="ev-native" onchange="syncNewDateBtns()">
     <label>地点 <span class="tip-small">多个地点英文逗号分隔，最多5个</span></label>
     <input type="text" id="newCardLoc" placeholder="洛阳,郑州">
     <label>外部链接</label>
@@ -2616,7 +2790,7 @@ function editAmapKey(){
     <label>图片链接(多个用逗号分隔 https开头)</label>
     <textarea id="newCardImgs" placeholder="https://xxx.jpg,https://yyy.jpg"></textarea>
     <div style="margin:2px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <button type="button" class="ghost-upload" onclick="pickUploadImg('newCardImgs', () => document.getElementById('newCardDate').value.trim(), l => appendImgLink('newCardImgs', l))">上传图片</button>
+      <button type="button" class="ghost-upload" onclick="pickUploadImg('newCardImgs', () => document.getElementById('newComboDateInp').value.trim(), l => appendImgLink('newCardImgs', l))">上传图片</button>
       <span class="tip-small">按日期上传到仓库 images/日期/ 自动生成 harvieie.github.io 图片链接</span>
     </div>
     <label>备注描述</label>
@@ -3351,6 +3525,7 @@ function toggleMultiDelete(){
   if(viewMode === "view") return;
   state.multiDeleteMode = !state.multiDeleteMode;
   const btn = document.getElementById("multiDelBtn");
+  if(btn) btn.setAttribute("data-on", state.multiDeleteMode ? "1" : "0");
   if(state.multiDeleteMode){
     btn.textContent = "确认删除";
     renderAllCards();
@@ -3492,14 +3667,26 @@ function saveNote(){
 }
 
 /* ---------- 新增卡片 ---------- */
+function syncNewDateBtns(){
+  const sEl = document.getElementById("newComboDateInp"), eEl = document.getElementById("newComboEndInp");
+  const sBtn = document.getElementById("newComboDateBtn"), eBtn = document.getElementById("newComboEndBtn");
+  if(!sEl) return;
+  let sv = sEl.value || "", ev = eEl ? (eEl.value || "") : "";
+  if(ev && sv && ev < sv){ ev = sv; if(eEl) eEl.value = sv; }
+  const fmt = v => v ? v.replace(/-/g, "/") : "";
+  if(sBtn) sBtn.textContent = fmt(sv) || "开始日期";
+  if(eBtn) eBtn.textContent = fmt(ev) || "结束日期";
+}
 function openAddCardModal(){
   if(viewMode === "view") return;
   document.getElementById("addModal").style.display = "flex";
+  syncNewDateBtns();
 }
 function closeAddCardModal(){ document.getElementById("addModal").style.display = "none"; }
 
 function submitNewCard(){
-  const date = document.getElementById("newCardDate").value.trim();
+  const date = (document.getElementById("newComboDateInp").value || "").trim();
+  const endDate = (document.getElementById("newComboEndInp").value || "").trim();
   const locRaw = document.getElementById("newCardLoc").value.trim();
   const link = document.getElementById("newCardLink").value.trim();
   const imgRaw = document.getElementById("newCardImgs").value.trim();
@@ -3510,6 +3697,7 @@ function submitNewCard(){
   const newCard = {
     id: uid(),
     date,
+    end: (endDate && endDate > date) ? endDate : "",
     locs: locRaw.split(",").map(s => s.trim()).filter(Boolean).slice(0, 5),
     imgs: imgRaw.split(",").map(s => s.trim()).filter(Boolean),
     note,
@@ -3519,8 +3707,9 @@ function submitNewCard(){
   cards.push(newCard);
   saveCards(cards);
   closeAddCardModal();
-  ["newCardDate","newCardLoc","newCardLink","newCardImgs","newCardDesc"]
+  ["newComboDateInp","newComboEndInp","newCardLoc","newCardLink","newCardImgs","newCardDesc"]
     .forEach(id => document.getElementById(id).value = "");
+  syncNewDateBtns();
   renderAllCards();
   alert("新增成功");
 }
@@ -11023,7 +11212,7 @@ function tickFloaters(){
 /* 点按涟漪：正常点击出现小水波；累计若干次后在点击处爆出小花/彩带/星星 */
 let rippleCount = 0;
 const BURST_ICONS = ["❀","✿","♥","★","✦","❥","✧"];
-const BURST_COLORS = ["#ff9ec4","#ffb98a","#7fd4e8","#b7a6f5","#a8e6b0","#f8d49a","#f5a8c9"];
+const BURST_COLORS = ["var(--line-mid)","#ffb98a","#7fd4e8","#b7a6f5","#a8e6b0","#f8d49a","#f5a8c9"];
 function bindRipple(){
   document.addEventListener("pointerdown", e => {
     // 普通涟漪
@@ -11794,6 +11983,7 @@ function applyTheme(){
   const t = JSON.parse(localStorage.getItem("jlt_theme") || "{}");
   if(t.color){
     document.documentElement.style.setProperty("--primary", t.color);
+    document.documentElement.style.setProperty("--line", t.color);
     document.querySelectorAll(".title-heart").forEach(h => h.style.color = t.color);
   }
   if(t.gradient) document.body.style.background = t.gradient;
@@ -12274,14 +12464,35 @@ function toggleAcctRow(id){
 }
 function updateAcctPill(){
   const txt = document.getElementById("acctPillText"), cb = document.getElementById("acctPillCb");
+  const ico = document.getElementById("acctPillIco");
   if(!txt) return;
   const sel = loadAcctSel(), total = visibleAccounts().length;
-  if(cb){
-    cb.className = "acct-cb " + (!sel.length ? "none" : (sel.length === total ? "all" : "part"));
+  const showIco = (on) => { if(ico){ ico.style.display = on ? "flex" : "none"; } if(cb){ cb.style.display = on ? "none" : ""; } };
+  if(!sel.length){
+    showIco(false);
+    if(cb) cb.className = "acct-cb none";
+    if(ico) ico.innerHTML = "";
+    txt.textContent = "未选账户"; return;
   }
-  if(!sel.length){ txt.textContent = "未选账户"; return; }
-  if(sel.length === total){ txt.textContent = "全部账户"; return; }
-  if(sel.length === 1){ txt.textContent = acctById(sel[0]).name; return; }
+  if(sel.length === total){
+    showIco(true);
+    if(ico){ ico.className = "acct-pill-ico all"; ico.innerHTML = ""; }
+    txt.textContent = "全部账户"; return;
+  }
+  if(sel.length === 1){
+    showIco(true);
+    const a = acctById(sel[0]) || { name: "", color: "#9aa6b8" };
+    if(ico){
+      ico.className = "acct-pill-ico one";
+      ico.style.background = String(a.avatar || "").trim() ? (a.color || "#9aa6b8") + "22" : (a.color || "#9aa6b8");
+      ico.innerHTML = String(a.avatar || "").trim() ? avaInner(a) : "";
+    }
+    txt.textContent = a.name || "账户"; return;
+  }
+  /* 多选：保持原来的复选框图标不变 */
+  showIco(false);
+  if(cb) cb.className = "acct-cb part";
+  if(ico) ico.innerHTML = "";
   txt.textContent = acctById(sel[0]).name + " 等" + sel.length + " 个";
 }
 function renderAcctPop(){
