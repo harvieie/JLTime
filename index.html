@@ -796,7 +796,8 @@ button{border-radius:12px;}
 /* 长按登录按钮的「登录历史」要盖在侧边栏之上 */
 #loginLogModal{z-index:99700;align-items:center;}
 .acct-pop-mask{position:fixed;inset:0;background:transparent;z-index:99000;display:none;touch-action:none;overscroll-behavior:none;}
-.acct-pop{position:fixed;left:50%;transform:translateX(-50%);top:150px;width:min(340px,92vw);background:#fff;border-radius:16px;border:1px solid #eef2f7;box-shadow:0 14px 34px rgba(40,55,80,.18);padding:8px;z-index:99001;display:none;max-height:66vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.acct-pop{position:fixed;left:50%;transform:translateX(-50%);top:150px;width:min(340px,92vw);background:#fff;border-radius:16px;border:1px solid #eef2f7;box-shadow:0 14px 34px rgba(40,55,80,.18);padding:8px;z-index:99001;display:none;max-height:78vh;overflow:hidden;overscroll-behavior:contain;}
+.acct-pop .ap-scroll{max-height:min(40vh,320px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}
 .acct-pop.open,.acct-pop-mask.open{display:block;}
 .ap-group{display:flex;align-items:center;gap:6px;text-align:left;font-size:11px;color:#98a4b6;letter-spacing:.5px;padding:8px 8px 2px;}
 .ap-group i{width:5px;height:5px;border-radius:50%;background:#c9d3e0;display:inline-block;}
@@ -1802,8 +1803,26 @@ body.custom-bg{background-attachment:fixed;background-size:cover;background-posi
 .lst-user-drop .lst-sheet-row input[type=text],.lst-user-drop .lst-sheet-row select{flex:1;min-width:0;height:34px;border:0;border-radius:10px;background:#f4f6fb;padding:0 8px;font-size:12.5px;color:#2c3444;outline:none;}
 .lst-user-drop .lst-sheet-tip{font-size:11px;color:#aab4c2;text-align:left;margin:8px 2px 2px;}
 .lst-user-drop .lst-sheet-btn{height:38px;margin-top:8px;}
-.lst-user-drop .acct-colors{flex-wrap:wrap;gap:8px;justify-content:flex-start;}
+.lst-user-drop .acct-colors{flex-wrap:nowrap;gap:8px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:2px 0 6px;-webkit-overflow-scrolling:touch;touch-action:pan-x;}
+.lst-user-drop .acct-colors::-webkit-scrollbar{display:none;}
 .lst-user-drop .acct-colors>*{flex:none;}
+/* 添加用户下拉面板里的账户下拉：在按钮正下方展开、限高可滑 */
+.lst-acct-pick{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;}
+.lst-acct-btn{display:flex;align-items:center;gap:6px;width:100%;height:34px;border:0;border-radius:10px;background:#f4f6fb;padding:0 9px;font-size:12.5px;color:#2c3444;text-align:left;}
+.lst-acct-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lst-acct-car{flex:none;font-size:10px;color:#9aa6b8;}
+.lst-acct-menu{display:flex;flex-direction:column;gap:3px;margin-top:5px;padding:5px;border-radius:10px;background:#f4f6fb;max-height:156px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}
+.lst-acct-row{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:9px;font-size:12.5px;color:#3b4657;background:#fff;cursor:pointer;flex:none;}
+.lst-acct-row.on{background:#ffe8ef;color:#ff5a72;font-weight:700;}
+.lst-acct-row .av{width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;overflow:hidden;}
+.lst-acct-row .av img{width:100%;height:100%;object-fit:cover;}
+.lst-acct-rowtx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lst-acct-menu .ucdot{width:9px;height:9px;border-radius:50%;flex:none;}
+.lst-user-drop .lst-sheet-row.lst-row-acct{align-items:flex-start;}
+.lst-user-drop .lst-row-acct .lk{padding-top:9px;line-height:16px;}
+body.dark .lst-acct-btn,body.dark .lst-acct-menu{background:#2a2e36;color:#e6e6e6;}
+body.dark .lst-acct-row{background:#22252c;color:#dfe3ea;}
+body.dark .lst-acct-row.on{background:#3a2630;color:#ff9fbb;}
 body.dark .lst-user-drop{background:#22252c;border-color:#33363f;}
 body.dark .lst-user-drop .lst-sheet-row{border-color:#33363f;color:#e6e6e6;}
 body.dark .lst-user-drop .lst-sheet-row input[type=text],body.dark .lst-user-drop .lst-sheet-row select{background:#2a2e36;color:#e6e6e6;}
@@ -6842,10 +6861,10 @@ function switchTab(name){
 /* 页面空白处左右滑切换选项卡：左滑下一个，右滑上一个（访客模式无编辑，自动跳过） */
 (function(){
   let sx = null, sy = null, locked = false;
-  const EXCLUDE = "input,textarea,select,button,a,.card,.th-dm,.fun-chip,.music-fab,.theme-fab,.th-search-item,.th-emoji-pick,canvas,.lightbox,.cal-card,.cal-daylist,.pd-panel,.acct-pop,.drawer,#anniChips,.anni-chips,.fav-page,.lst-page,#lstPage,.lst-sm,.lst-sheet,.lst-pop,.lst-center,#lstSModal,#lstSheet,#lstPop,#lstCenter";
+  const EXCLUDE = "input,textarea,select,button,a,.card,.th-dm,.fun-chip,.music-fab,.theme-fab,.th-search-item,.th-emoji-pick,canvas,.lightbox,.cal-card,.cal-daylist,.pd-panel,.acct-pop,.drawer,#anniChips,.anni-chips,.fav-page,.lst-page,#lstPage,.lst-sm,.lst-sheet,.lst-pop,.lst-center,.lst-user-drop,#lstSModal,#lstSheet,#lstPop,#lstCenter";
   function isExcluded(t){
     if(!t) return true;
-    const ov = t.closest(".modal-overlay,.lightbox,#lightbox,#canvasLayer,.lst-page,#lstPage,.lst-sm,.lst-sheet,.lst-pop,.lst-center");
+    const ov = t.closest(".modal-overlay,.lightbox,#lightbox,#canvasLayer,.lst-page,#lstPage,.lst-sm,.lst-sheet,.lst-pop,.lst-center,.lst-user-drop");
     if(ov && ov.style.display !== "none") return true;
     return !!t.closest(EXCLUDE);
   }
@@ -9709,7 +9728,16 @@ function lstNameEditById(lid, si, ii){
   if(!node) return;
   node.innerHTML = '<input class="lst-inline" style="text-align:left;" value="' + escapeHtml(it.name) + '">';
   const inp = node.querySelector("input"); inp.focus(); inp.select();
-  inp.onblur = () => { if(inp.value.trim()) it.name = inp.value.trim(); l.ts = Date.now(); saveLstState(st); lstRender(true); };
+  const prevName = String(it.name || "").trim();
+  inp.onblur = () => {
+    const v = inp.value.trim();
+    if(v) it.name = v;
+    else if(!prevName){
+      const s2 = (l.sections || [])[si];
+      if(s2 && s2.items) s2.items = s2.items.filter(x => x !== it);
+    }
+    l.ts = Date.now(); saveLstState(st); lstRender(true);
+  };
   inp.onkeydown = e => { if(e.key === "Enter") inp.blur(); };
 }
 function lstSecToggle(lid, si){
@@ -9868,12 +9896,31 @@ function lstAddUser(lid, mid){
 function lstUserFormHtml(lid, mid, cur, withTitle){
   const groups = lstAccountGroups();
   let h = withTitle ? ("<h4>" + (cur ? "编辑用户" : "添加用户") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>') : "";
-  h += '<div class="lst-sheet-row"><span class="lk">账户</span><select id="lstUAcct" onchange="lstUAcctPick()"><option value="">自定义</option>';
-  groups.forEach(g => {
-    if(!g.list.length) return;
-    h += '<optgroup label="' + g.t + '">' + g.list.map(a => '<option value="' + a.id + '"' + (cur && cur.name === a.name ? " selected" : "") + ">" + escapeHtml(((a.avatar && !/^(data:|https?:)/.test(a.avatar)) ? a.avatar : lstColorEmoji(a.color)) + " " + a.name) + "</option>").join("") + "</optgroup>";
-  });
-  h += "</select></div>";
+  if(withTitle){
+    h += '<div class="lst-sheet-row"><span class="lk">账户</span><select id="lstUAcct" onchange="lstUAcctPick()"><option value="">自定义</option>';
+    groups.forEach(g => {
+      if(!g.list.length) return;
+      h += '<optgroup label="' + g.t + '">' + g.list.map(a => '<option value="' + a.id + '"' + (cur && cur.name === a.name ? " selected" : "") + ">" + escapeHtml(((a.avatar && !/^(data:|https?:)/.test(a.avatar)) ? a.avatar : lstColorEmoji(a.color)) + " " + a.name) + "</option>").join("") + "</optgroup>";
+    });
+    h += "</select></div>";
+  }else{
+    h += '<div class="lst-sheet-row lst-row-acct"><span class="lk">账户</span><div class="lst-acct-pick">'
+      + '<button type="button" class="lst-acct-btn" id="lstUAcctBtn" onclick="lstUAcctToggle(event)">'
+      + '<span class="ucdot" id="lstUAcctDot" style="display:none;"></span><span class="lst-acct-tx" id="lstUAcctTxt">自定义</span><span class="lst-acct-car">▾</span></button>'
+      + '<input type="hidden" id="lstUAcct" value="">'
+      + '<div class="lst-acct-menu" id="lstUAcctMenu" style="display:none;">';
+    h += '<div class="lst-acct-row on" data-id="" onclick="lstUAcctChoose(\'\')"><span class="lst-acct-rowtx">自定义</span></div>';
+    groups.forEach(g => {
+      if(!g.list.length) return;
+      h += '<div class="lst-uselk-lab">' + g.t + "</div>";
+      g.list.forEach(a => {
+        h += '<div class="lst-acct-row" data-id="' + a.id + '" onclick="lstUAcctChoose(\'' + a.id + '\')">'
+          + lstAvatarHtml(a) + '<span class="lst-acct-rowtx">' + escapeHtml(a.name) + '</span>'
+          + '<span class="ucdot" style="background:' + (a.color || "#9aa6b8") + ';"></span></div>';
+      });
+    });
+    h += '</div></div></div>';
+  }
   h += '<div class="lst-sheet-row"><span class="lk">头像</span><input type="text" id="lstUAv" maxlength="4" value="' + escapeHtml(cur ? (cur.avatar || "") : "") + '" placeholder="emoji（可空，用颜色圆点）"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">用户名</span><input type="text" id="lstUName" maxlength="10" value="' + escapeHtml(cur ? cur.name : "") + '" placeholder="名字"></div>';
   h += '<div class="lst-sheet-tip">颜色</div>';
@@ -9913,6 +9960,49 @@ function lstAddUserDrop(e, lid){
   box.style.top = top + "px";
   setTimeout(() => document.addEventListener("pointerdown", _lstUDropOutside, true), 0);
 }
+function lstUAcctMenuClose(){
+  const m = document.getElementById("lstUAcctMenu");
+  if(m) m.style.display = "none";
+  document.removeEventListener("pointerdown", _lstUAcctOutside, true);
+}
+function _lstUAcctOutside(e){
+  if(!(e.target.closest && e.target.closest(".lst-acct-pick"))) lstUAcctMenuClose();
+}
+function lstUAcctToggle(e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  if(!e || !e.currentTarget || !e.currentTarget.closest) return;
+  const box = e.currentTarget.closest(".lst-acct-pick");
+  const m = box && box.querySelector(".lst-acct-menu");
+  if(!m) return;
+  const open = m.style.display === "none" || !m.style.display;
+  m.style.display = open ? "flex" : "none";
+  if(open) setTimeout(() => document.addEventListener("pointerdown", _lstUAcctOutside, true), 0);
+  else document.removeEventListener("pointerdown", _lstUAcctOutside, true);
+}
+function lstUAcctChoose(id){
+  const sel = document.getElementById("lstUAcct"); if(sel) sel.value = id || "";
+  const a = id ? ((typeof acctById === "function") ? acctById(id) : null) : null;
+  const txt = document.getElementById("lstUAcctTxt"), dot = document.getElementById("lstUAcctDot");
+  if(txt) txt.textContent = a ? a.name : "自定义";
+  if(dot){ if(a){ dot.style.display = "inline-block"; dot.style.background = a.color || "#9aa6b8"; } else dot.style.display = "none"; }
+  document.querySelectorAll("#lstUAcctMenu .lst-acct-row").forEach(r => r.classList.toggle("on", (r.getAttribute("data-id") || "") === (id || "")));
+  lstUAcctMenuClose();
+  if(a) lstUAcctPick();
+  else {
+    const av = document.getElementById("lstUAv"), nm = document.getElementById("lstUName");
+    if(av) av.value = ""; if(nm) nm.value = "";
+    _lstDraftColor = "#ff9ab5";
+    lstColorRow("lstUColors", _lstDraftColor, "lstUColorSet");
+  }
+}
+function lstColorScrollOn(box){
+  if(!box) return;
+  const on = box.querySelector(".on, .cfree");
+  const cur = box.querySelector(".on");
+  const el = cur || null; if(!el) return;
+  const target = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
+  box.scrollLeft = Math.max(0, target);
+}
 function lstUAcctPick(){
   const sel = document.getElementById("lstUAcct"); if(!sel) return;
   const a = (typeof acctById === "function") ? acctById(sel.value) : null;
@@ -9949,6 +10039,7 @@ function lstColorRow(boxId, cur, cb){
   const c = String(cur || "").toLowerCase();
   box.innerHTML = ACCT_PALETTE.map(x => '<span data-c="' + x + '" class="' + (x.toLowerCase() === c ? "on" : "") + '" style="background:' + x + '" onclick="lstColorPick(\'' + cb + '\',\'' + x + '\')"></span>').join("")
     + '<span class="cfree" onclick="lstColorFree(\'' + boxId + '\',\'' + cb + '\')" title="色盘：任意颜色"></span>';
+  setTimeout(() => lstColorScrollOn(box), 0);
 }
 function lstColorPick(cb, c){ _lstDraftColor = c; if(window[cb]) window[cb](c); }
 function lstColorFree(boxId, cb){
@@ -12656,7 +12747,7 @@ function renderAcctPop(){
   if(!pop) return;
   const accts = visibleAccounts(), sel = loadAcctSel();
   const allOn = allAcctSelected();
-  let html = '<div class="ap-row' + (allOn ? " on" : "") + '" onclick="toggleAcctRow(\'__all__\')">'
+  let html = '<div class="ap-scroll"><div class="ap-row' + (allOn ? " on" : "") + '" onclick="toggleAcctRow(\'__all__\')">'
     + '<span class="ap-cb">' + (allOn ? "✓" : "") + "</span>"
     + '<span class="ap-dot" style="background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7)"></span>'
     + '<span class="ap-name">全部账户</span></div>';
@@ -12674,7 +12765,7 @@ function renderAcctPop(){
         + "</div>";
     });
   });
-  html += '<div class="ap-foot"><button onclick="closeAcctPop();openAcctModal()">账户管理</button>'
+  html += '</div><div class="ap-foot"><button onclick="closeAcctPop();openAcctModal()">账户管理</button>'
     + '<button onclick="closeAcctPop();openEventModal()">＋ 新增事项</button></div>';
   pop.innerHTML = html;
 }
