@@ -9560,7 +9560,7 @@ function lstCardHtml(l, st){
         let ok = true;
         vg.iids.forEach(id => {
           const k = placed.findIndex(x => x.it.id === id);
-          if(k < 0 || placed[k].it.blocked) ok = false; else pos.push(k);
+          if(k < 0) ok = false; else pos.push(k);
         });
         if(!ok || pos.length !== vg.iids.length || pos.length < 2) return;
         pos.sort((a, b) => a - b);
@@ -9590,12 +9590,13 @@ function lstCardHtml(l, st){
           const vk = ii + "|" + m.id;
           const vc = vmap[vk];
           if(vc){
-            if(vc.top && !it.blocked){
+            if(vc.top){
               const vgIts = vc.g.iids.map(id => (s.items || []).find(z => z.id === id)).filter(Boolean);
               const gcells = vgIts.map(itx => (itx.cells || {})[m.id] || {});
               const vals = [];
-              gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+              gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv) vals.push(vv); });
               const txt = vals.join(" ");
+              const txtHtml = vals.map(v => H(v)).join("<br>");
               const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
               const allDeepG = gcells.length > 0 && gcells.every(cc => cc.deep);
               const dk = !!(allDeepG && !isNA);
@@ -9607,7 +9608,7 @@ function lstCardHtml(l, st){
                 + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '" data-vmerge="' + vc.g.id + '" data-vmid="' + m.id + '"'
                 + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
                 + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
-                + (txt ? H(txt) : (dk ? "✓" : "＋")) + ((!colB && !isNA) ? '<span class="lst-midzone"></span>' : "") + "</div>";
+                + (txt ? txtHtml : (dk ? "✓" : "＋")) + '<span class="lst-midzone"></span></div>';
             }
             mi++;
             continue;
@@ -9618,7 +9619,7 @@ function lstCardHtml(l, st){
             const firstM = ms[lg.idxs[0]];
             const gcells = gmids.map(id => (it.cells || {})[id] || {});
             const vals = [];
-            gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+            gcells.forEach(cc => { const vv = String(cc.v == null ? "" : cc.v).trim(); if(vv) vals.push(vv); });
             const txt = vals.join(" ");
             const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
             const bk = !!it.blocked;
@@ -9632,7 +9633,7 @@ function lstCardHtml(l, st){
               + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + firstM.id + '" data-cell="' + si + "-" + ii + "-" + firstM.id + '" data-merge="' + lg.g.id + '"'
               + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\',event)"'
               + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + firstM.id + '\')">'
-              + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + ((!bk && !colB && !isNA) ? '<span class="lst-midzone"></span>' : "") + "</div>";
+              + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + '<span class="lst-midzone"></span></div>';
             mi += lg.len;
             continue;
           }
@@ -9649,7 +9650,7 @@ function lstCardHtml(l, st){
             + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '"'
             + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
             + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
-            + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + ((!bk && !colB && !isNA) ? '<span class="lst-midzone"></span>' : "") + "</div>";
+            + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + '<span class="lst-midzone"></span></div>';
           mi++;
         }
         h += '<button class="lst-rowck' + (rowAll ? " on" : "") + '" style="grid-column:' + rckCol + ';grid-row:' + r + ';" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button>';
@@ -10935,14 +10936,15 @@ function _lstCellDescFromEl(el, lid0){
   if(!el) return null;
   const cell = el.closest ? el.closest(".lst-cell[data-cell]") : null;
   if(!cell) return null;
-  if(cell.classList.contains("allbtn") || cell.classList.contains("editing") || cell.classList.contains("lst-cblocked")) return null;
+  if(cell.classList.contains("allbtn") || cell.classList.contains("editing")) return null;
   if(cell.querySelector("input,textarea")) return null;
   const tr = cell.closest(".lst-tr");
-  if(tr && tr.classList.contains("blocked")) return null;
-  if(cell.classList.contains("lst-na")) return null;
   const lid = cell.getAttribute("data-lid");
   if(lid0 && lid !== lid0) return null;
-  return { el: cell, lid: lid, si: +cell.getAttribute("data-si"), ii: +cell.getAttribute("data-ii"), mid: cell.getAttribute("data-mid") };
+  const bcol = cell.classList.contains("lst-cblocked");
+  const brow = !!(tr && tr.classList.contains("blocked"));
+  const bna = cell.classList.contains("lst-na");
+  return { el: cell, lid: lid, si: +cell.getAttribute("data-si"), ii: +cell.getAttribute("data-ii"), mid: cell.getAttribute("data-mid"), bcol: bcol, brow: brow, bna: bna, blocked: bcol || brow || bna };
 }
 function _lstPaintDesc(g, el){
   const d = _lstCellDescFromEl(el, g.lid); if(!d) return null;
@@ -10950,18 +10952,9 @@ function _lstPaintDesc(g, el){
   if(g && g.vertOnly && d.mid !== g.mid) return null;
   const sec = g.l.sections[d.si];
   const it = ((sec || {}).items || [])[d.ii];
-  if(!it || it.blocked) return null;
+  if(!it) return null;
   const vg = lstVMergeOf(sec, d.mid, it.id);
   const mg = vg ? null : lstMergeOf(it, d.mid);
-  let cells;
-  if(vg){
-    const its = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(x => x && !x.blocked);
-    cells = its.map(itx => (itx.cells || {})[d.mid] || { v: "", deep: false });
-  } else {
-    const mids = mg ? mg.mids : [d.mid];
-    cells = mids.map(id => (it.cells || {})[id] || { v: "", deep: false });
-  }
-  if(cells.length && cells.every(cc => lstCellNA(cc.v))) return null;
   d.it = it; d.mg = mg; d.vg = vg;
   return d;
 }
@@ -10974,37 +10967,40 @@ function _lstCellSetMark(el, txt){
 }
 function _lstApplyTargetToDesc(g, d){
   const it = d.it, sec = g.l.sections[d.si];
+  const _pm = lstMembersOf(g.l, g.st).find(x => x.id === d.mid) || { id: d.mid };
+  const colB = lstColBlocked(sec, _pm);
   const vg = d.vg || lstVMergeOf(sec, d.mid, it.id);
   if(vg){
-    const its = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(x => x && !x.blocked);
-    its.forEach(itx => {
+    const its = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(Boolean);
+    if(!colB) its.forEach(itx => {
+      if(itx.blocked) return;
       itx.cells = itx.cells || {};
       const cc = itx.cells[d.mid] || (itx.cells[d.mid] = { v: "", deep: false });
       if(!lstCellNA(cc.v)) cc.deep = g.target;
     });
     const vals = [];
-    its.forEach(itx => { const vv = String(((itx.cells || {})[d.mid] || {}).v || "").trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+    its.forEach(itx => { const vv = String(((itx.cells || {})[d.mid] || {}).v || "").trim(); if(vv) vals.push(vv); });
     const txt = vals.join(" ");
     const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
-    const dk = !!(g.target && !isNA);
-    d.el.classList.toggle("deep", dk);
-    if(!txt) _lstCellSetMark(d.el, dk ? "✓" : "＋");
+    const dk = !!(g.target && !isNA && !colB && !d.brow && !d.bna);
+    if(!d.blocked && !colB) d.el.classList.toggle("deep", dk);
+    if(!txt && !d.blocked && !colB) _lstCellSetMark(d.el, dk ? "✓" : "＋");
     return;
   }
   const mg = d.mg || lstMergeOf(it, d.mid);
   const mids = mg ? mg.mids.slice() : [d.mid];
-  mids.forEach(id => {
+  const bk = !!it.blocked;
+  if(!bk && !d.blocked && !colB) mids.forEach(id => {
     const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
     if(!lstCellNA(cc.v)) cc.deep = g.target;
   });
   const vals = [];
-  mids.forEach(id => { const vv = String((it.cells[id] || {}).v || "").trim(); if(vv && vals.indexOf(vv) < 0) vals.push(vv); });
+  mids.forEach(id => { const vv = String((it.cells[id] || {}).v || "").trim(); if(vv) vals.push(vv); });
   const txt = vals.join(" ");
   const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
-  const bk = !!it.blocked;
-  const dk = !!(g.target && !isNA && !bk);
-  d.el.classList.toggle("deep", dk);
-  if(!txt) _lstCellSetMark(d.el, bk ? "—" : (dk ? "✓" : "＋"));
+  const dk = !!(g.target && !isNA && !bk && !d.blocked && !colB);
+  if(!d.blocked && !colB) d.el.classList.toggle("deep", dk);
+  if(!txt && !bk && !d.blocked && !colB) _lstCellSetMark(d.el, dk ? "✓" : "＋");
 }
 function _lstCollectPath(x0, y0, x1, y1, lid){
   const out = [];
@@ -11027,7 +11023,7 @@ function _lstPaintMerge(g){
   const sameRow = touched.length >= 2 && touched.every(d => d.si === g.si && d.ii === g.ii && !d.vg);
   if(sameRow){
     const it = (sec.items || [])[g.ii];
-    if(!it || it.blocked) return;
+    if(!it) return;
     const ms = lstMembersOf(g.l, g.st);
     const set = {};
     touched.forEach(d => {
@@ -11058,10 +11054,10 @@ function _lstPaintMerge(g){
   touched.forEach(d => { if(d.it && ids.indexOf(d.it.id) < 0) ids.push(d.it.id); });
   if(ids.length < 2) return;
   ids.sort((a, b) => allItems.findIndex(x => x.id === a) - allItems.findIndex(x => x.id === b));
-  // 必须是相邻的非隐藏/非屏蔽行
+  // 必须是相邻的非隐藏行（屏蔽行也可合并）
   const placed = allItems.filter(x => !x.hidden);
   const pos = ids.map(id => placed.findIndex(x => x.id === id));
-  if(pos.some(k => k < 0) || pos.some(k => placed[k].blocked)) return;
+  if(pos.some(k => k < 0)) return;
   if(!pos.every((p, k) => k === 0 || p === pos[k - 1] + 1)) return;
   sec.vmerges = (sec.vmerges || []).filter(og => !(og.mid === g.mid && og.iids.some(id => ids.indexOf(id) >= 0)));
   sec.vmerges.push({ id: "vmg_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mid: g.mid, iids: ids });
@@ -11116,12 +11112,8 @@ function lstPaintStart(ev){
   if(!desc) return;
   const st = loadLstState(), l = lstFindList(st, desc.lid); if(!l) return;
   const it = ((l.sections[desc.si] || {}).items || [])[desc.ii];
-  if(!it || it.blocked) return;
+  if(!it) return;
   const sec = l.sections[desc.si] || {};
-  const _pm = lstMembersOf(l, st).find(x => x.id === desc.mid);
-  if(lstColBlocked(sec, _pm || { id: desc.mid })) return;
-  const c = (it.cells || {})[desc.mid] || {};
-  if(lstCellNA(c.v)) return;
   const vg = lstVMergeOf(sec, desc.mid, it.id);
   const mg = vg ? null : lstMergeOf(it, desc.mid);
   let gcells;
@@ -11132,7 +11124,6 @@ function lstPaintStart(ev){
     const mids = mg ? mg.mids : [desc.mid];
     gcells = mids.map(id => (it.cells || {})[id] || {});
   }
-  if(gcells.length && gcells.every(cc => lstCellNA(cc.v))) return;
   const startDeep = gcells.length > 0 && gcells.every(cc => cc.deep);
   const t = ev.touches ? ev.touches[0] : ev;
   const _cr = desc.el.getBoundingClientRect();
