@@ -1423,7 +1423,13 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 /* ===== 移步：清单（Excel 表格式：用户列 × 分类行） ===== */
 .lst-page{position:fixed;inset:0;z-index:8800;background:linear-gradient(180deg,#fff8fb,#fcfcff 46%,#fff);display:none;overflow:hidden;}
 .lst-page.open{display:block;}
-.lst-inner{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 0;box-sizing:border-box;}
+.lst-inner{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 0;box-sizing:border-box;position:relative;z-index:2;transition:transform .2s cubic-bezier(.22,.9,.3,1);will-change:transform;}
+.lst-swipe-bg{position:absolute;left:0;top:0;bottom:0;width:150px;background:linear-gradient(90deg,color-mix(in srgb,var(--primary,#ff7597) 30%,#fff) 0%,color-mix(in srgb,var(--primary,#ff7597) 14%,#fff) 62%,rgba(255,255,255,0) 100%);opacity:0;pointer-events:none;z-index:1;}
+.lst-swipe-hint{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;z-index:3;pointer-events:none;transition:opacity .12s;}
+.lst-swipe-hint .arr{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--primary,#ff7597);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;line-height:1;padding-bottom:3px;box-sizing:border-box;box-shadow:0 4px 14px rgba(180,130,150,.25);transition:transform .12s,background .12s,color .12s;}
+.lst-swipe-hint.ready .arr{background:var(--primary,#ff7597);color:#fff;transform:scale(1.06);}
+.lst-swipe-hint .tx{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--primary,#ff7597) 82%,#4a3a42);white-space:nowrap;letter-spacing:.5px;}
+.lst-tr .nm,.lst-sec-hd .lab{touch-action:pan-y;}
 .lst-top{position:relative;display:flex;align-items:center;gap:8px;flex:none;padding:2px 12px 6px;min-height:40px;}
 .lst-back,.lst-ico{width:34px;height:34px;border:0;border-radius:12px;background:#fff;color:#5b6678;font-size:17px;line-height:1;box-shadow:0 2px 8px rgba(180,160,175,.14);flex:none;display:flex;align-items:center;justify-content:center;padding:0;}
 .lst-ico.mlauto{margin-left:auto;}
@@ -1605,6 +1611,10 @@ body.dark .lst-pop .lst-sortbtn{background:#33262e;color:#ff9fbb;}
 .lst-inline{width:100%;min-width:0;border:0;border-bottom:1.5px solid #ff9ab5;background:transparent;font-size:11.5px;color:#2c3444;text-align:left;outline:none;padding:1px 0;font-family:inherit;}
 /* 深色 */
 body.dark .lst-page{background:linear-gradient(180deg,#1b1f27,#171b22 42%,#151920);}
+body.dark .lst-swipe-bg{background:linear-gradient(90deg,color-mix(in srgb,var(--primary,#ff9ab5) 26%,#232935) 0%,color-mix(in srgb,var(--primary,#ff9ab5) 10%,#1b1f27) 62%,rgba(21,25,32,0) 100%);}
+body.dark .lst-swipe-hint .arr{background:#28303c;color:#ffb6cc;box-shadow:0 4px 14px rgba(0,0,0,.28);}
+body.dark .lst-swipe-hint.ready .arr{background:var(--primary,#ff9ab5);color:#fff;}
+body.dark .lst-swipe-hint .tx{color:#ffd3e0;}
 body.dark .lst-back,body.dark .lst-ico{background:#28303c;color:#c3ccd9;box-shadow:none;}
 body.dark .lst-title{color:#e6eaf1;}
 body.dark .lst-chip{background:#1f242e;border-color:color-mix(in srgb,var(--lc,#ff9ab5) 50%,#2b323d);box-shadow:none;}
@@ -2233,6 +2243,8 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
     </div>
     <div class="lst-deck" id="lstDeck"></div>
   </div>
+  <div class="lst-swipe-bg" id="lstSwipeBg"></div>
+  <div class="lst-swipe-hint" id="lstSwipeHint"><span class="arr">‹</span><span class="tx">返回</span></div>
 </div>
 <div class="lst-popmask" id="lstPopMask" onclick="lstCloseAll()"></div>
 <div class="lst-pop" id="lstPop"></div>
@@ -9402,6 +9414,7 @@ function openLstPage(){
   lstRender();
 }
 function closeLstPage(){
+  try{ if(typeof _lstSwipeReset === "function") _lstSwipeReset(false); }catch(e){}
   const p = document.getElementById("lstPage");
   if(p) p.classList.remove("open");
   document.body.style.overflow = "";
@@ -11239,6 +11252,112 @@ function lstPaintEnd(ev){
     _lstGClickUntil = Date.now() + 320;
   }
 }
+
+/* ---------- 清单最左列右滑返回（可左滑撤回） ---------- */
+let _lstSw = null, _lstSwJust = 0;
+function _lstSwipeReset(animate){
+  const inner = document.querySelector("#lstPage .lst-inner");
+  const hint = document.getElementById("lstSwipeHint");
+  const bg = document.getElementById("lstSwipeBg");
+  const pg = document.getElementById("lstPage");
+  if(inner){
+    inner.style.transition = animate === false ? "none" : "";
+    inner.style.transform = "";
+    inner.style.boxShadow = "";
+  }
+  if(hint){ hint.classList.remove("show", "ready"); hint.style.opacity = ""; hint.style.transform = ""; const txEl = hint.querySelector(".tx"); if(txEl) txEl.textContent = "返回"; }
+  if(bg) bg.style.opacity = "";
+  if(pg) pg.classList.remove("swiping", "back-ready");
+}
+function _lstSwipeVisual(dx){
+  const pg = document.getElementById("lstPage"), inner = pg && pg.querySelector(".lst-inner");
+  const hint = document.getElementById("lstSwipeHint"), bg = document.getElementById("lstSwipeBg");
+  const d = Math.max(0, dx);
+  const tx = Math.min(96, d * 0.55);
+  const p = Math.min(1, d / 72);
+  if(inner){
+    inner.style.transition = "none";
+    inner.style.transform = tx > 0 ? "translateX(" + tx.toFixed(1) + "px)" : "";
+    inner.style.boxShadow = tx > 0 ? "-10px 0 24px rgba(120,85,105,.12)" : "";
+  }
+  if(bg) bg.style.opacity = tx > 0 ? String(Math.min(.95, p * .95)) : "0";
+  if(hint){
+    const ready = d >= 72;
+    hint.classList.toggle("show", tx > 0);
+    hint.classList.toggle("ready", ready);
+    hint.style.opacity = tx > 0 ? String(Math.min(1, .3 + p * .7)) : "0";
+    hint.style.transform = "translateY(-50%) translateX(" + Math.max(-14, Math.min(4, tx - 48)).toFixed(1) + "px)";
+    const txEl = hint.querySelector(".tx");
+    if(txEl) txEl.textContent = ready ? "松手返回" : "返回";
+  }
+  if(pg) pg.classList.toggle("back-ready", d >= 72);
+}
+function _lstSwipeStart(ev){
+  if(!ev.touches || ev.touches.length !== 1) return;
+  const pg = document.getElementById("lstPage");
+  if(!pg || !pg.classList.contains("open")) return;
+  if(lstIsField(ev.target)) return;
+  if(ev.target && ev.target.closest && ev.target.closest("input,textarea,.editing,.lst-cell.editing")) return;
+  if(document.querySelector("#lstPop.open,#lstCenter.open,#lstSheet.open,#lstPopMask.open,#lstCMask.open,#lstMask.open,.lst-user-drop.open,.lst-udrop-mask.open")) return;
+  const card = ev.target && ev.target.closest ? ev.target.closest(".lst-card") : null;
+  if(!card) return;
+  const sheet = card.querySelector(".lst-sheet2");
+  const sr = sheet ? sheet.getBoundingClientRect() : card.getBoundingClientRect();
+  const t = ev.touches[0];
+  const colW = sr.width * 0.31;
+  if(t.clientX > sr.left + colW + 8) return;
+  if(sr.width <= 0) return;
+  _lstSw = { pg: pg, id: t.identifier, sx: t.clientX, sy: t.clientY, dx: 0, active: false };
+}
+function _lstSwipeMove(ev){
+  if(!_lstSw) return;
+  const t = ev.touches && ev.touches[0]; if(!t) return;
+  const dx = t.clientX - _lstSw.sx, dy = t.clientY - _lstSw.sy;
+  if(!_lstSw.active){
+    if(Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+    if(dx > 9 && dx > Math.abs(dy) * 1.15){
+      if(document.querySelector("#lstPop.open,#lstCenter.open,#lstSheet.open")){ _lstSw = null; return; }
+      _lstSw.active = true;
+      try{ lstLpCancel(); }catch(e){}
+      _lstSw.pg.classList.add("swiping");
+    } else if(Math.abs(dy) >= Math.abs(dx) || dx < 0){
+      _lstSw = null; return;
+    } else return;
+  }
+  if(ev.cancelable){ try{ ev.preventDefault(); }catch(e){} }
+  try{ ev.stopPropagation(); }catch(e){}
+  _lstSw.dx = dx;
+  _lstSwipeVisual(dx);
+}
+function _lstSwipeEnd(ev){
+  if(!_lstSw) return;
+  const sw = _lstSw; _lstSw = null;
+  if(!sw.active) return;
+  _lstSwJust = Date.now();
+  try{ ev.stopPropagation(); }catch(e){}
+  const ok = sw.dx >= 72;
+  if(ok){
+    _lstSwipeReset(false);
+    closeLstPage();
+  } else {
+    _lstSwipeReset(true);
+  }
+}
+function _lstSwipeCancel(ev){
+  if(!_lstSw) return;
+  const sw = _lstSw; _lstSw = null;
+  if(sw.active){ _lstSwJust = Date.now(); _lstSwipeReset(true); }
+}
+document.addEventListener("touchstart", _lstSwipeStart, { passive: true, capture: true });
+document.addEventListener("touchmove", _lstSwipeMove, { passive: false, capture: true });
+document.addEventListener("touchend", _lstSwipeEnd, { passive: true, capture: true });
+document.addEventListener("touchcancel", _lstSwipeCancel, { passive: true, capture: true });
+document.addEventListener("click", ev => {
+  if(Date.now() - _lstSwJust < 380){
+    _lstSwJust = 0;
+    try{ ev.stopPropagation(); ev.preventDefault(); }catch(e){}
+  }
+}, true);
 
 /* ---------- 初始化绑定 ---------- */
 (function(){
