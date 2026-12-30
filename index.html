@@ -9205,7 +9205,8 @@ function migrateLst(st){
         it.cells = it.cells && typeof it.cells === "object" ? it.cells : {};
         Object.keys(it.cells).forEach(k => {
           const c = it.cells[k] || {};
-          it.cells[k] = { v: String(c.v == null ? "" : c.v), deep: !!(c.deep || c.hl) };
+          const _v = String(c.v == null ? "" : c.v);
+          it.cells[k] = { v: _v, deep: !!(c.deep || c.hl) && !lstCellNA(_v) };
         });
       });
     });
@@ -9413,12 +9414,12 @@ function lstCardHtml(l, st){
   l.sections.forEach((s, si) => {
     if(s.hidden) return;
     const vis = (s.items || []).filter(it => !it.hidden);
-    const secAll = vis.length > 0 && vis.every(it => ms.length > 0 && ms.every(m => ((it.cells || {})[m.id] || {}).deep));
+    const secAll = vis.length > 0 && ms.length > 0 && vis.every(it => ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; }));
     let h = '<div class="lst-sec' + (s.collapsed ? " collapsed" : "") + '"><div class="lst-sec-hd" style="--g:' + g + '">'
       + '<div class="lab" data-lp="sec" data-lid="' + l.id + '" data-si="' + si + '" onclick="lstSecToggle(\'' + l.id + '\',' + si + ')" oncontextmenu="return lstSecMenu(event,\'' + l.id + '\',' + si + ')"><span class="cv">▾</span><span class="nm' + (hit(s.name) ? " lst-marked" : "") + '">' + H(s.name) + "</span>"
       + '<span class="lst-dots">' + ms.map(m => '<i style="background:' + (m.color || lc) + '"></i>').join("") + "</span></div>";
     ms.forEach(m => {
-      const on = vis.length > 0 && vis.every(it => { const c = (it.cells || {})[m.id]; return c && c.deep; });
+      const on = vis.length > 0 && vis.every(it => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || !!c.deep; });
       const mc = m.color || lc;
       h += '<div class="lst-cell allbtn' + (on ? " deep" : "") + '" style="--lc:' + mc + ';' + (on ? "color:" + lstFg(mc) : "") + '" data-lp="colcel" onclick="lstColTap(\'' + l.id + '\',' + si + ',\'' + m.id + '\')" title="整列点亮/熄灭">' + (on ? "✓" : "全选") + "</div>";
     });
@@ -9427,7 +9428,7 @@ function lstCardHtml(l, st){
     if(!s.collapsed){
       (s.items || []).forEach((it, ii) => {
         if(it.hidden) return;
-        const rowAll = ms.length > 0 && ms.every(m => ((it.cells || {})[m.id] || {}).deep);
+        const rowAll = ms.length > 0 && ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; });
         h += '<div class="lst-tr' + (it.done ? " done" : "") + (hit(it.name) ? " lst-marked" : "") + '" style="--g:' + g + '">'
           + '<div class="nm" data-lp="row" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" onclick="lstNameTap(\'' + l.id + '\',' + si + "," + ii + ')" oncontextmenu="return lstRowMenu(event,\'' + l.id + '\',' + si + "," + ii + ')">' + H(it.name) + "</div>";
         ms.forEach(m => {
@@ -9435,11 +9436,13 @@ function lstCardHtml(l, st){
           const txt = String(c.v == null ? "" : c.v).trim();
           const mh = hit(txt);
           const mc = m.color || lc;
-          h += '<div class="lst-cell' + (c.deep ? " deep" : "") + (txt ? "" : " empty") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';' + (c.deep ? "color:" + lstFg(mc) : "") + '"'
+          const isNA = lstCellNA(txt);
+          const dk = !!(c.deep && !isNA);
+          h += '<div class="lst-cell' + (dk ? " deep" : "") + (txt ? "" : " empty") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
             + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '"'
             + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
             + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
-            + (txt ? H(txt) : (c.deep ? "✓" : "＋")) + "</div>";
+            + (txt ? H(txt) : (dk ? "✓" : "＋")) + "</div>";
         });
         h += '<button class="lst-rowck' + (rowAll ? " on" : "") + '" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button></div>';
       });
@@ -9681,11 +9684,16 @@ function lstInlineById(lid, f, anchorEl){
 }
 
 /* ---------- 格子 / 行 / 分类 ---------- */
+function lstCellNA(v){
+  const t = String(v == null ? "" : v).trim();
+  return t === "/" || t === "／";
+}
 function lstCellTap(lid, si, ii, mid, ev){
   if(ev && ev.target && ev.target.closest && ev.target.closest(".lst-cell-inp,.lst-cell.editing")) return;
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it) return;
   it.cells[mid] = it.cells[mid] || { v: "", deep: false };
+  if(lstCellNA(it.cells[mid].v)){ it.cells[mid].deep = false; saveLstState(st); lstRender(true); return; }
   it.cells[mid].deep = !it.cells[mid].deep;
   l.ts = Date.now();
   saveLstState(st); lstRender(true);
@@ -9713,7 +9721,8 @@ function lstCellStartEdit(lid, si, ii, mid){
   const save = () => {
     if(done) return; done = true;
     c.v = inp.value.trim();
-    if(c.v) c.deep = true;
+    if(lstCellNA(c.v)) c.deep = false;
+    else if(c.v) c.deep = true;
     l.ts = Date.now();
     saveLstState(st);
     lstRender(true);
@@ -9727,8 +9736,10 @@ function lstColTap(lid, si, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; if(!s) return;
   const vis = (s.items || []).filter(it => !it.hidden);
-  const all = vis.length > 0 && vis.every(it => (it.cells[mid] || {}).deep);
-  vis.forEach(it => { it.cells[mid] = it.cells[mid] || { v: "", deep: false }; it.cells[mid].deep = !all; });
+  const eligible = vis.filter(it => !lstCellNA(((it.cells || {})[mid] || {}).v));
+  if(!eligible.length) return;
+  const all = eligible.every(it => (it.cells[mid] || {}).deep);
+  eligible.forEach(it => { it.cells[mid] = it.cells[mid] || { v: "", deep: false }; it.cells[mid].deep = !all; });
   l.ts = Date.now();
   saveLstState(st); lstRender(true);
 }
@@ -9736,8 +9747,10 @@ function lstRowTog(lid, si, ii){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it) return;
   const ms = lstMembersOf(l, st);
-  const all = ms.length > 0 && ms.every(m => ((it.cells || {})[m.id] || {}).deep);
-  ms.forEach(m => { it.cells[m.id] = it.cells[m.id] || { v: "", deep: false }; it.cells[m.id].deep = !all; });
+  const ms2 = ms.filter(m => !lstCellNA(((it.cells || {})[m.id] || {}).v));
+  if(!ms2.length) return;
+  const all = ms2.every(m => ((it.cells || {})[m.id] || {}).deep);
+  ms2.forEach(m => { it.cells[m.id] = it.cells[m.id] || { v: "", deep: false }; it.cells[m.id].deep = !all; });
   l.ts = Date.now();
   saveLstState(st); lstRender(true);
 }
@@ -9747,8 +9760,14 @@ function lstSecAll(lid, si){
   const ms = lstMembersOf(l, st);
   const vis = (s.items || []).filter(it => !it.hidden);
   if(!vis.length || !ms.length) return;
-  const all = vis.every(it => ms.every(m => ((it.cells || {})[m.id] || {}).deep));
-  vis.forEach(it => ms.forEach(m => { it.cells[m.id] = it.cells[m.id] || { v: "", deep: false }; it.cells[m.id].deep = !all; }));
+  const pairs = [];
+  vis.forEach(it => ms.forEach(m => {
+    const c = (it.cells || {})[m.id] || {};
+    if(!lstCellNA(c.v)) pairs.push([it, m]);
+  }));
+  if(!pairs.length) return;
+  const all = pairs.every(([it, m]) => ((it.cells || {})[m.id] || {}).deep);
+  pairs.forEach(([it, m]) => { it.cells[m.id] = it.cells[m.id] || { v: "", deep: false }; it.cells[m.id].deep = !all; });
   l.ts = Date.now();
   saveLstState(st); lstRender(true);
 }
@@ -13766,7 +13785,8 @@ function renderCalDay(vis, idx){
               const cs = it.cells || {};
               if(_mems.length){
                 _mems.forEach(m => {
-                  if((cs[m.id] || {}).deep) return;
+                  const _c = cs[m.id] || {};
+                  if(_c.deep || lstCellNA(_c.v)) return;
                   unlitAll.push({ sid: sec.id, iid: it.id, name: it.name || "未命名", mid: m.id, mname: m.name || "", color: m.color || _lc0 });
                 });
               }else if(!it.done){
@@ -13845,7 +13865,7 @@ function calUiChoose(el){
     const _sec = (l.sections || []).find(x => x.id === sid);
     const _it = _sec && (_sec.items || []).find(x => x.id === iid);
     const _cs = (_it && _it.cells) || {};
-    const ms = msAll.filter(m => !((_cs[m.id] || {}).deep));
+    const ms = msAll.filter(m => { const c = _cs[m.id] || {}; return !c.deep && !lstCellNA(c.v); });
     const showMs = ms.length ? ms : msAll;
     let h = '<h5>选择用户点亮<span style="font-size:10.5px;color:#a6b1c1;margin-left:6px;">' + escapeHtml((el.textContent || "").trim()) + "</span></h5>";
     if(!msAll.length) h += '<div class="pnone">这个清单还没有用户</div>';
@@ -13866,6 +13886,7 @@ function calLstLightUser(lid, sid, iid, mid){
     const it = s && (s.items || []).find(x => x.id === iid); if(!it) return;
     it.cells = it.cells || {};
     it.cells[mid] = it.cells[mid] || { v: "", deep: false };
+    if(lstCellNA(it.cells[mid].v)) return;
     it.cells[mid].deep = true;
     saveLstState(st);
     if(typeof lstCloseAll === "function") lstCloseAll();
@@ -13882,7 +13903,7 @@ function calLstLight(lid, sid, iid, el){
     const it = s && (s.items || []).find(x => x.id === iid); if(!it) return;
     const ms = (typeof lstMembersOf === "function") ? lstMembersOf(l, st) : (l.members || []);
     it.cells = it.cells || {};
-    if(ms.length){ ms.forEach(m => { it.cells[m.id] = it.cells[m.id] || { v: "", deep: false }; it.cells[m.id].deep = true; }); }
+    if(ms.length){ ms.forEach(m => { it.cells[m.id] = it.cells[m.id] || { v: "", deep: false }; if(!lstCellNA(it.cells[m.id].v)) it.cells[m.id].deep = true; }); }
     else it.done = true;
     saveLstState(st);
     if(typeof lstOpenPageActive !== "undefined" && lstOpenPageActive){}
