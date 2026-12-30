@@ -1430,7 +1430,9 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-sheet2{background:#fff;border:1px solid color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(180,160,175,.09);}
 .lst-usrs,.lst-sec-hd,.lst-tr{display:grid;grid-template-columns:var(--g);align-items:stretch;}
 .lst-usrs{background:color-mix(in srgb, var(--lc,#ff9ab5) 14%, #fff);border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 26%, #fff);}
-.lst-u-lab{display:flex;align-items:center;gap:4px;padding:0 4px 0 10px;min-width:0;}
+.lst-u-lab{display:flex;align-items:center;gap:2px;padding:0 4px 0 4px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.lst-u-lab .cv{width:16px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:color-mix(in srgb,var(--lc,#ff7aa2) 45%,#b8c2d1);flex:none;transition:transform .15s;}
+.lst-u-lab .cv.rot{transform:rotate(-90deg);}
 .lst-u-lab b{font-size:11.5px;color:color-mix(in srgb, var(--lc,#ff7aa2) 70%, #3b4657);font-weight:700;letter-spacing:1px;}
 .lst-u-lab em{font-style:normal;font-size:10px;color:#fff;background:var(--lc,#ff7aa2);border-radius:7px;padding:0 5px;line-height:15px;flex:none;font-weight:700;}
 .lst-u{display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 2px;min-width:0;cursor:pointer;}
@@ -1451,6 +1453,7 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-cell.deep{background:color-mix(in srgb, var(--lc,#ff7aa2) 74%, #fff);color:#fff;font-weight:700;}
 .lst-cell.empty{color:color-mix(in srgb, var(--lc,#ff9ab5) 45%, #b4bfcd);}
 .lst-cell.deep.empty{color:#fff;}
+.lst-cell.lst-na{background:#f2f4f7;color:#9aa6b5;border-color:#e6ebf1;}
 /* 分类行顶部的“整列开关”格 */
 .lst-cell.allbtn{background:transparent;border:1px dashed color-mix(in srgb, var(--lc,#ff9ab5) 48%, #d9e0ea);color:color-mix(in srgb, var(--lc,#ff9ab5) 55%, #93a0b2);font-size:10px;min-height:26px;}
 .lst-cell.allbtn.deep{background:color-mix(in srgb, var(--lc,#ff7aa2) 74%, #fff);border:1px solid transparent;color:#fff;}
@@ -1460,8 +1463,12 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-rowck{margin:auto 4px;width:18px;height:18px;border-radius:6px;border:1.5px solid color-mix(in srgb, var(--lc,#ff9ab5) 45%, #ccd5e0);background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;padding:0;flex:none;}
 .lst-rowck.on{background:var(--lc,#ff7aa2);border-color:transparent;color:#fff;}
 .lst-xck{margin:auto 4px;width:18px;height:18px;}
-.lst-tr{border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 8%, #f5f6fa);}
+.lst-tr{border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 8%, #f5f6fa);position:relative;}
 .lst-tr:last-of-type{border-bottom:none;}
+.lst-tr.blocked .lst-cell{background:#f2f4f7;color:#9aa6b5;border-color:#e6ebf1;font-weight:400;}
+.lst-tr.blocked .lst-cell.empty{color:#aab4c1;}
+.lst-tr.blocked .lst-rowck{opacity:.35;pointer-events:none;}
+.lst-tr.blocked::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;border-radius:2px;background:#9aa6b5;transform:translateY(-50%);pointer-events:none;z-index:4;opacity:.9;}
 .lst-tr .nm{padding:7px 4px 7px 10px;font-size:12px;color:#3b4657;line-height:1.3;display:flex;align-items:center;min-width:0;word-break:break-word;cursor:pointer;}
 .lst-tr.done .nm{color:#38a97a;text-decoration:line-through;}
 .lst-tr.done .nm::after{content:"✓";margin-left:3px;font-size:10px;text-decoration:none;display:inline-block;}
@@ -1570,6 +1577,10 @@ body.dark .lst-tr .nm{color:#e2e8f1;}
 body.dark .lst-addrow{background:color-mix(in srgb,var(--lc,#ff9ab5) 8%,#1b202a);color:#9aa7b8;}
 body.dark .lst-addsec{background:color-mix(in srgb,var(--lc,#ff9ab5) 12%,#1f242e);border-color:color-mix(in srgb,var(--lc,#ff9ab5) 55%,#2b323d);color:color-mix(in srgb,var(--lc,#ff9ab5) 70%,#fff);}
 body.dark .lst-cell{background:color-mix(in srgb, var(--lc,#ff9ab5) 22%, #232935);color:#dde3ec;}
+body.dark .lst-cell.lst-na{background:#272d38;color:#8d99aa;border-color:#303744;}
+body.dark .lst-tr.blocked .lst-cell{background:#272d38;color:#8d99aa;border-color:#303744;}
+body.dark .lst-tr.blocked .lst-cell.empty{color:#7d8898;}
+body.dark .lst-tr.blocked::after{background:#7d8898;}
 body.dark .lst-cell.deep{background:color-mix(in srgb, var(--lc,#ff9ab5) 76%, #232935);color:#fff;}
 body.dark .lst-cell.deep,body.dark .lst-cell.allbtn.deep{color:#fff !important;}
 body.dark .lst-cell.allbtn{background:transparent;border-color:color-mix(in srgb, var(--lc,#ff9ab5) 45%, #39424f);color:#9aa7b8;}
@@ -9262,7 +9273,7 @@ function lstNoteOf(l, st){
   (l.sections || []).forEach(s => {
     if(s.hidden) return;
     const on = (s.items || []).filter(it => {
-      if(it.hidden) return false;
+      if(it.hidden || it.blocked) return false;
       const cells = it.cells || {};
       return it.done || Object.keys(cells).some(k => cells[k] && (cells[k].v || cells[k].deep));
     });
@@ -9397,6 +9408,8 @@ function lstCardHtml(l, st){
   const hit = t => q && String(t || "").toLowerCase().indexOf(q) >= 0;
   const g = "31% repeat(" + Math.max(1, ms.length) + ",minmax(0,1fr)) 28px";
   const lc = lstColor(l);
+  const visSecsForCv = l.sections.filter(s => !s.hidden);
+  const allSecCollapsed = visSecsForCv.length > 0 && visSecsForCv.every(s => s.collapsed);
 
   const dTxt = lstFmtDate(l);
   const bar = '<div class="lst-bar">'
@@ -9405,7 +9418,7 @@ function lstCardHtml(l, st){
     + '<span class="lst-chip place' + (l.place ? "" : " empt") + (hit(l.place) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="place" onclick="lstChipTap(event,\'' + l.id + '\',\'place\',this)"><i>地点</i><b>' + H(l.place || "未填") + '</b><s>▾</s></span>'
     + "</div>";
 
-  let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab"><b>用户</b>' + (days > 1 ? "<em>" + days + "天</em>" : "") + "</div>";
+  let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab" onclick="lstAllSecToggle(event,\'' + l.id + '\')" title="折叠/展开所有分类"><span class="cv' + (allSecCollapsed ? " rot" : "") + '">▾</span><b>用户</b>' + (days > 1 ? "<em>" + days + "天</em>" : "") + "</div>";
   ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + "</span></div>"; });
   if(!ms.length) usr += '<div class="lst-u" onclick="lstAddUserDrop(event,\'' + l.id + '\')"><span class="nm" style="color:#c3ccd8;">＋ 添加用户</span></div>';
   usr += '<div class="lst-u add" onclick="lstAddUserDrop(event,\'' + l.id + '\')" title="添加用户">＋</div></div>';
@@ -9414,12 +9427,13 @@ function lstCardHtml(l, st){
   l.sections.forEach((s, si) => {
     if(s.hidden) return;
     const vis = (s.items || []).filter(it => !it.hidden);
-    const secAll = vis.length > 0 && ms.length > 0 && vis.every(it => ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; }));
+    const visActive = vis.filter(it => !it.blocked);
+    const secAll = visActive.length > 0 && ms.length > 0 && visActive.every(it => ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; }));
     let h = '<div class="lst-sec' + (s.collapsed ? " collapsed" : "") + '"><div class="lst-sec-hd" style="--g:' + g + '">'
       + '<div class="lab" data-lp="sec" data-lid="' + l.id + '" data-si="' + si + '" onclick="lstSecToggle(\'' + l.id + '\',' + si + ')" oncontextmenu="return lstSecMenu(event,\'' + l.id + '\',' + si + ')"><span class="cv">▾</span><span class="nm' + (hit(s.name) ? " lst-marked" : "") + '">' + H(s.name) + "</span>"
       + '<span class="lst-dots">' + ms.map(m => '<i style="background:' + (m.color || lc) + '"></i>').join("") + "</span></div>";
     ms.forEach(m => {
-      const on = vis.length > 0 && vis.every(it => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || !!c.deep; });
+      const on = visActive.length > 0 && visActive.every(it => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || !!c.deep; });
       const mc = m.color || lc;
       h += '<div class="lst-cell allbtn' + (on ? " deep" : "") + '" style="--lc:' + mc + ';' + (on ? "color:" + lstFg(mc) : "") + '" data-lp="colcel" onclick="lstColTap(\'' + l.id + '\',' + si + ',\'' + m.id + '\')" title="整列点亮/熄灭">' + (on ? "✓" : "全选") + "</div>";
     });
@@ -9428,21 +9442,22 @@ function lstCardHtml(l, st){
     if(!s.collapsed){
       (s.items || []).forEach((it, ii) => {
         if(it.hidden) return;
-        const rowAll = ms.length > 0 && ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; });
-        h += '<div class="lst-tr' + (it.done ? " done" : "") + (hit(it.name) ? " lst-marked" : "") + '" style="--g:' + g + '">'
-          + '<div class="nm" data-lp="row" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" onclick="lstNameTap(\'' + l.id + '\',' + si + "," + ii + ')" oncontextmenu="return lstRowMenu(event,\'' + l.id + '\',' + si + "," + ii + ')">' + H(it.name) + "</div>";
+        const rowAll = !it.blocked && ms.length > 0 && ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; });
+        h += '<div class="lst-tr' + (it.blocked ? " blocked" : (it.done ? " done" : "")) + (hit(it.name) ? " lst-marked" : "") + '" style="--g:' + g + '">'
+          + '<div class="nm" data-lp="row" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" onclick="lstNameTap(\'' + l.id + '\',' + si + "," + ii + ',event)" oncontextmenu="return lstRowMenu(event,\'' + l.id + '\',' + si + "," + ii + ')">' + H(it.name) + "</div>";
         ms.forEach(m => {
           const c = (it.cells || {})[m.id] || {};
           const txt = String(c.v == null ? "" : c.v).trim();
           const mh = hit(txt);
           const mc = m.color || lc;
           const isNA = lstCellNA(txt);
-          const dk = !!(c.deep && !isNA);
-          h += '<div class="lst-cell' + (dk ? " deep" : "") + (txt ? "" : " empty") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
+          const bk = !!it.blocked;
+          const dk = !!(c.deep && !isNA && !bk);
+          h += '<div class="lst-cell' + (dk ? " deep" : "") + ((!txt && !bk) ? " empty" : "") + (isNA ? " lst-na" : "") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';' + (dk ? "color:" + lstFg(mc) : "") + '"'
             + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '"'
             + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
             + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
-            + (txt ? H(txt) : (dk ? "✓" : "＋")) + "</div>";
+            + (txt ? H(txt) : (bk ? "—" : (dk ? "✓" : "＋"))) + "</div>";
         });
         h += '<button class="lst-rowck' + (rowAll ? " on" : "") + '" onclick="lstRowTog(\'' + l.id + '\',' + si + ',' + ii + ')" title="整行全选">✓</button></div>';
       });
@@ -9692,7 +9707,7 @@ function lstCellNA(v){
 function lstCellTap(lid, si, ii, mid, ev){
   if(ev && ev.target && ev.target.closest && ev.target.closest(".lst-cell-inp,.lst-cell.editing")) return;
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
-  const it = (l.sections[si].items || [])[ii]; if(!it) return;
+  const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
   it.cells[mid] = it.cells[mid] || { v: "", deep: false };
   if(lstCellNA(it.cells[mid].v)){ it.cells[mid].deep = false; saveLstState(st); lstRender(true); return; }
   it.cells[mid].deep = !it.cells[mid].deep;
@@ -9706,7 +9721,7 @@ function lstCellEdit(ev, lid, si, ii, mid){
 }
 function lstCellStartEdit(lid, si, ii, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
-  const it = (l.sections[si].items || [])[ii]; if(!it) return;
+  const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
   const c = it.cells[mid] || (it.cells[mid] = { v: "", deep: false });
   const node = document.querySelector('.lst-card[data-card="' + lid + '"] .lst-cell[data-cell="' + si + "-" + ii + "-" + mid + '"]');
   if(!node || node.classList.contains("editing")) return;
@@ -9736,7 +9751,7 @@ function lstCellStartEdit(lid, si, ii, mid){
 function lstColTap(lid, si, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; if(!s) return;
-  const vis = (s.items || []).filter(it => !it.hidden);
+  const vis = (s.items || []).filter(it => !it.hidden && !it.blocked);
   const eligible = vis.filter(it => !lstCellNA(((it.cells || {})[mid] || {}).v));
   if(!eligible.length) return;
   const all = eligible.every(it => (it.cells[mid] || {}).deep);
@@ -9746,7 +9761,7 @@ function lstColTap(lid, si, mid){
 }
 function lstRowTog(lid, si, ii){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
-  const it = (l.sections[si].items || [])[ii]; if(!it) return;
+  const it = (l.sections[si].items || [])[ii]; if(!it || it.blocked) return;
   const ms = lstMembersOf(l, st);
   const ms2 = ms.filter(m => !lstCellNA(((it.cells || {})[m.id] || {}).v));
   if(!ms2.length) return;
@@ -9759,7 +9774,7 @@ function lstSecAll(lid, si){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; if(!s) return;
   const ms = lstMembersOf(l, st);
-  const vis = (s.items || []).filter(it => !it.hidden);
+  const vis = (s.items || []).filter(it => !it.hidden && !it.blocked);
   if(!vis.length || !ms.length) return;
   const pairs = [];
   vis.forEach(it => ms.forEach(m => {
@@ -9772,19 +9787,21 @@ function lstSecAll(lid, si){
   l.ts = Date.now();
   saveLstState(st); lstRender(true);
 }
-function lstNameTap(lid, si, ii){
-  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
-  const it = (l.sections[si].items || [])[ii]; if(!it) return;
-  it.done = !it.done; l.ts = Date.now();
-  saveLstState(st); lstRender(true);
+function lstNameTap(lid, si, ii, ev){
+  if(ev && ev.target && ev.target.closest && ev.target.closest("input,.lst-inline")) return;
+  lstNameEditById(lid, si, ii);
 }
 function lstNameEditById(lid, si, ii){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it) return;
   const node = document.querySelector('.lst-card[data-card="' + lid + '"] .nm[data-lp="row"][data-si="' + si + '"][data-ii="' + ii + '"]');
-  if(!node) return;
+  if(!node || node.querySelector("input")) return;
   node.innerHTML = '<input class="lst-inline" style="text-align:left;" value="' + escapeHtml(it.name) + '">';
-  const inp = node.querySelector("input"); inp.focus(); inp.select();
+  const inp = node.querySelector("input");
+  inp.onclick = e => e.stopPropagation();
+  inp.onmousedown = e => e.stopPropagation();
+  inp.ontouchstart = e => e.stopPropagation();
+  inp.focus(); inp.select();
   const prevName = String(it.name || "").trim();
   inp.onblur = () => {
     const v = inp.value.trim();
@@ -9801,6 +9818,14 @@ function lstSecToggle(lid, si){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; if(!s) return;
   s.collapsed = !s.collapsed; saveLstState(st); lstRender(true);
+}
+function lstAllSecToggle(ev, lid){
+  if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+  const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+  const vis = (l.sections || []).filter(s => !s.hidden);
+  const allCol = vis.length > 0 && vis.every(s => s.collapsed);
+  (l.sections || []).forEach(s => { s.collapsed = !allCol; });
+  l.ts = Date.now(); saveLstState(st); lstRender(true);
 }
 function lstAddRow(lid, si){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
@@ -9835,6 +9860,8 @@ function lstRowMenu(ev, lid, si, ii){
     + '<button class="lst-sheet-btn pri" onclick="lstRowSave(\'' + lid + '\',' + si + "," + ii + ')">保存名称</button>'
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'up\')">上移一行</button>'
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'down\')">下移一行</button>'
+    + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'addbelow\')">下加一行</button>'
+    + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'block\')">' + (it.blocked ? "取消屏蔽这一行" : "屏蔽这一行") + '</button>'
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'hide\')">隐藏这一行</button>'
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'clear\')">清空这一行</button>'
     + '<button class="lst-sheet-btn danger" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'del\')">删除这一行</button>');
@@ -9850,6 +9877,13 @@ function lstRowSave(lid, si, ii){
 function lstRowAct(lid, si, ii, act){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; const it = (s.items || [])[ii]; if(!it) return;
+  if(act === "addbelow"){
+    s.items.splice(ii + 1, 0, { id: lstUid(), name: "", done: false, hidden: false, cells: {} });
+    l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
+    setTimeout(() => lstNameEditById(lid, si, ii + 1), 40);
+    return;
+  }
+  if(act === "block") it.blocked = !it.blocked;
   if(act === "hide") it.hidden = true;
   if(act === "up" && ii > 0) s.items.splice(ii - 1, 0, s.items.splice(ii, 1)[0]);
   if(act === "down" && ii < s.items.length - 1) s.items.splice(ii + 1, 0, s.items.splice(ii, 1)[0]);
@@ -13782,7 +13816,7 @@ function renderCalDay(vis, idx){
           (_ls.sections || []).forEach(sec => {
             if(sec.hidden) return;
             (sec.items || []).forEach(it => {
-              if(it.hidden) return;
+              if(it.hidden || it.blocked) return;
               const cs = it.cells || {};
               if(_mems.length){
                 _mems.forEach(m => {
@@ -13884,7 +13918,7 @@ function calLstLightUser(lid, sid, iid, mid){
   try{
     const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
     const s = (l.sections || []).find(x => x.id === sid);
-    const it = s && (s.items || []).find(x => x.id === iid); if(!it) return;
+    const it = s && (s.items || []).find(x => x.id === iid); if(!it || it.blocked) return;
     it.cells = it.cells || {};
     it.cells[mid] = it.cells[mid] || { v: "", deep: false };
     if(lstCellNA(it.cells[mid].v)) return;
@@ -13901,7 +13935,7 @@ function calLstLight(lid, sid, iid, el){
   try{
     const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
     const s = (l.sections || []).find(x => x.id === sid);
-    const it = s && (s.items || []).find(x => x.id === iid); if(!it) return;
+    const it = s && (s.items || []).find(x => x.id === iid); if(!it || it.blocked) return;
     const ms = (typeof lstMembersOf === "function") ? lstMembersOf(l, st) : (l.members || []);
     it.cells = it.cells || {};
     if(ms.length){ ms.forEach(m => { it.cells[m.id] = it.cells[m.id] || { v: "", deep: false }; if(!lstCellNA(it.cells[m.id].v)) it.cells[m.id].deep = true; }); }
