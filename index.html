@@ -761,13 +761,13 @@ button{border-radius:12px;}
 /* ==================== 左上角抽屉 ==================== */
 .drawer-mask{position:fixed;inset:0;background:rgba(20,26,36,.36);z-index:99500;display:none;}
 .drawer-mask.open{display:block;}
-.drawer{position:fixed;left:0;top:0;bottom:0;width:238px;max-width:82vw;background:#fff;z-index:99600;transform:translateX(-104%);transition:transform .22s ease;box-shadow:8px 0 26px rgba(25,35,55,.16);padding:14px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:180px;max-width:64vw;background:#fff;z-index:99600;transform:translateX(-104%);transition:transform .22s ease;box-shadow:8px 0 26px rgba(25,35,55,.16);padding:12px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;-webkit-overflow-scrolling:touch;}
 .drawer.open{transform:none;}
 .dr-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px;}
 .dr-title{font-size:13px;color:#9aa6b8;letter-spacing:2px;}
 .dr-x{border:none;background:transparent;font-size:15px;color:#9aa6b8;cursor:pointer;padding:4px 6px;}
 .dr-sep{height:1px;background:#f1f4f9;margin:4px 2px;}
-.dr-btn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:12px 13px;border-radius:13px;border:1px solid #eef2f7;background:#fbfcfe;font-size:14px;color:#3f4a5c;cursor:pointer;position:relative;}
+.dr-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 11px;border-radius:12px;border:1px solid #eef2f7;background:#fbfcfe;font-size:13.5px;color:#3f4a5c;cursor:pointer;position:relative;}
 @media(hover:hover){.dr-btn:active{background:#f2f6fc;}}
 .dr-btn.dr-off{display:none;}
 .dr-btn .dr-ic svg{display:block;}
@@ -1367,8 +1367,9 @@ body.dark .lk-tip{color:#7c8494;}
 body.dark .acct-li .ablock{background:#3a2a30;border-color:#5b3a46;color:#ff9fbb;}
 
 /* ===== 移步：收藏 ===== */
-.fun-chip.fun-fav{background:#eef4ff;border-color:#c9dcff;color:#3b6fd4;font-weight:600;flex:none;}
-.fun-chip.fun-fav:hover{background:#e3edff;border-color:#a9c8ff;}
+.fun-chip.fun-fav{background:#fff;border-color:var(--line-soft);color:var(--on-tint);font-weight:600;flex:none;}
+.fun-chip.fun-fav:hover{background:var(--tint);border-color:var(--line);color:var(--on-tint);}
+body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,var(--line) 26%,#343843);color:#cfd3da;}
 
 
 /* ===== 移步：清单（Excel 表格式：用户列 × 分类行） ===== */
@@ -1776,6 +1777,17 @@ body.dark .link-buttons button,body.dark .add-buttons button,body.dark .img-edit
 body.dark .link-buttons button.success,body.dark .add-buttons button.success,body.dark .img-edit-buttons button.success{background:var(--line);color:#fff;border-color:transparent;}
 body.dark .link-buttons button.danger,body.dark .add-buttons button.danger,body.dark .img-edit-buttons button.danger{background:color-mix(in srgb,#ff5a6e 20%,#2a2d34);color:#ffb3bd;border-color:color-mix(in srgb,#ff5a6e 36%,#3a3e48);}
 
+
+/* —— v53 细节 —— */
+#sortDateBtn,#sortLocBtn{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:86px;}
+#sortDateBtn .sort-ar,#sortLocBtn .sort-ar{margin-left:auto;font-weight:700;line-height:1;}
+#panelFilter button.search-ico-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:36px;padding:0;}
+.hdr-search svg,.lst-ico svg{display:block;flex:none;}
+.th-tool svg{width:15px;height:15px;display:block;}
+.xz-foot-btn svg{width:17px;height:17px;display:block;}
+html{min-height:100vh;}
+body{min-height:100vh;}
+body.custom-bg{background-attachment:fixed;background-size:cover;background-position:center;background-repeat:no-repeat;}
 /* —— 更多通用容器 / 卡片 / 控件跟随线条色 —— */
 .card{background:linear-gradient(160deg,#fff 0%,color-mix(in srgb,var(--line) 6%,#fff) 100%);border-color:var(--line-soft);box-shadow:0 6px 22px var(--glow),0 2px 6px rgba(0,0,0,.04);}
 .fun-box{border-color:var(--line-soft);box-shadow:0 2px 10px var(--glow);}
@@ -1844,7 +1856,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
   </div>
 </div>
 
-<!-- 全局搜索（右上角 🔍）：文字 / 数字 / 日期 / 图标，点结果直接跳转 -->
+<!-- 全局搜索（右上角 放大镜）：文字 / 数字 / 日期 / 图标，点结果直接跳转 -->
 <div class="modal-overlay" id="gsModal" onclick="if(event.target===this) closeGlobalSearch()">
   <div class="modal-box" style="max-width:430px;max-height:76vh;display:flex;flex-direction:column;text-align:left;">
     <div class="modal-title" style="text-align:center;">搜索</div>
@@ -1869,7 +1881,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
     <span class="title-heart" id="titleHeartB"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.36C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.49L12 21.35z"/></svg></span>
   </div>
   </div>
-  <button type="button" class="hdr-ico hdr-search" onclick="openGlobalSearch()" aria-label="搜索" title="搜索网页里的一切文字、数字、图标">🔍</button>
+  <button type="button" class="hdr-ico hdr-search" onclick="openGlobalSearch()" aria-label="搜索" title="搜索网页里的一切文字、数字、图标"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><line x1="15.4" y1="15.4" x2="20.4" y2="20.4"/></svg></button>
   </div>
   <div class="anni-chips" id="anniChips" onclick="openAnniModal()"></div>
 </div>
@@ -2002,10 +2014,10 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
     <select id="locationSel" onchange="doSearch()"><option value="">全部地点</option></select>
     <input type="text" id="searchInput" placeholder="搜索时间/地点/描述" oninput="doSearch()">
     <span id="countTip" class="count-tip">0 条</span>
-    <button onclick="doSearch()">搜索</button>
+    <button class="search-ico-btn" onclick="doSearch()" aria-label="搜索" title="搜索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><line x1="15.4" y1="15.4" x2="20.4" y2="20.4"/></svg></button>
     <button onclick="resetAll()">重置</button>
-    <button id="sortDateBtn">时间↓晚-早</button>
-    <button id="sortLocBtn">地点↑A-Z</button>
+    <button id="sortDateBtn"><span>晚-早</span><span class="sort-ar">↓</span></button>
+    <button id="sortLocBtn"><span>A-Z</span><span class="sort-ar">↑</span></button>
     <button class="ju-edit" id="multiDelBtn" onclick="toggleMultiDelete()">选删</button>
     <button class="ju-edit" onclick="openAddCardModal()">新增</button>
   </div>
@@ -2020,7 +2032,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
       <div class="th-bar">
         <span class="th-title" onclick="thRepeatLast()" title="重复刚才弹出的弹幕">耳语</span>
         <span class="th-tools">
-          <span class="th-tool" onclick="thOpenSearch()" title="搜索弹幕">🔍<i class="th-brow"></i></span>
+          <span class="th-tool" onclick="thOpenSearch()" title="搜索弹幕"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><line x1="15.4" y1="15.4" x2="20.4" y2="20.4"/></svg><i class="th-brow"></i></span>
           <span class="th-tool" onclick="thAdd()" title="添加弹幕">＋<i class="th-brow"></i></span>
         </span>
         <span class="th-title th-x-title" onclick="thShuffle()" title="随机刷出不同的弹幕">树洞</span>
@@ -2043,7 +2055,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
         <div class="xz-search-res" id="xzSearchRes"></div>
       </div>
       <div class="xz-foot">
-        <span class="xz-foot-btn" onclick="xzOpenSearch()" title="搜索">🔍</span>
+        <span class="xz-foot-btn" onclick="xzOpenSearch()" title="搜索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><line x1="15.4" y1="15.4" x2="20.4" y2="20.4"/></svg></span>
         <span class="xz-foot-btn" onclick="xzAdd()" title="添加">＋</span>
       </div>
     </div>
@@ -2058,7 +2070,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
   <div class="lst-inner">
     <div class="lst-top">
       <button class="lst-back" onclick="closeLstPage()" aria-label="返回">‹</button>
-      <button class="lst-ico" onclick="lstOpenSearch()" aria-label="搜索">🔍</button>
+      <button class="lst-ico" onclick="lstOpenSearch()" aria-label="搜索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><line x1="15.4" y1="15.4" x2="20.4" y2="20.4"/></svg></button>
       <div class="lst-title">清单</div>
       <button class="lst-ico mlauto" onclick="lstMoreCur()" aria-label="更多">⋯</button>
       <button class="lst-ico" onclick="lstNew()" aria-label="新建">＋</button>
@@ -11061,16 +11073,19 @@ function bindNoteIndent(taId){
 bindNoteIndent("newCardDesc");
 
 /* ---------- 排序按钮 ---------- */
+function setSortBtnHtml(btn, txt, arr){
+  btn.innerHTML = '<span>' + txt + '</span><span class="sort-ar">' + arr + '</span>';
+}
 document.getElementById("sortDateBtn").addEventListener("click", function(){
   state.sortBy = "date";
   state.sortAsc = !state.sortAsc;
-  this.textContent = state.sortAsc ? "时间↑早-晚" : "时间↓晚-早";
+  setSortBtnHtml(this, state.sortAsc ? "早-晚" : "晚-早", state.sortAsc ? "↑" : "↓");
   renderAllCards();
 });
 document.getElementById("sortLocBtn").addEventListener("click", function(){
   state.sortBy = "location";
   state.sortAsc = !state.sortAsc;
-  this.textContent = state.sortAsc ? "地点↓Z-A" : "地点↑A-Z";
+  setSortBtnHtml(this, state.sortAsc ? "Z-A" : "A-Z", state.sortAsc ? "↓" : "↑");
   renderAllCards();
 });
 
@@ -11986,9 +12001,24 @@ function applyTheme(){
     document.documentElement.style.setProperty("--line", t.color);
     document.querySelectorAll(".title-heart").forEach(h => h.style.color = t.color);
   }
-  if(t.gradient) document.body.style.background = t.gradient;
-  else if(t.bgImage){ document.body.style.background = "url(" + t.bgImage + ") center/cover fixed no-repeat"; }
-  else document.body.style.background = "";
+  const bs = document.body.style;
+  bs.background = "";
+  document.body.classList.remove("custom-bg");
+  if(t.gradient){
+    bs.backgroundImage = t.gradient;
+    bs.backgroundAttachment = "fixed";
+    bs.backgroundSize = "cover";
+    bs.backgroundPosition = "center";
+    bs.backgroundRepeat = "no-repeat";
+    document.body.classList.add("custom-bg");
+  } else if(t.bgImage){
+    bs.backgroundImage = "url(\"" + t.bgImage + "\")";
+    bs.backgroundAttachment = "fixed";
+    bs.backgroundSize = "cover";
+    bs.backgroundPosition = "center";
+    bs.backgroundRepeat = "no-repeat";
+    document.body.classList.add("custom-bg");
+  }
 }
 /* ---------- 昼夜模式：黑夜(深色) / 白昼 / 自动(按时段) 循环 ---------- */
 const DAYNIGHT_KEY = "jlt_daynight";
@@ -12471,12 +12501,12 @@ function updateAcctPill(){
   if(!sel.length){
     showIco(false);
     if(cb) cb.className = "acct-cb none";
-    if(ico) ico.innerHTML = "";
+    if(ico){ ico.style.background = ""; ico.innerHTML = ""; }
     txt.textContent = "未选账户"; return;
   }
   if(sel.length === total){
     showIco(true);
-    if(ico){ ico.className = "acct-pill-ico all"; ico.innerHTML = ""; }
+    if(ico){ ico.className = "acct-pill-ico all"; ico.style.background = ""; ico.innerHTML = ""; }
     txt.textContent = "全部账户"; return;
   }
   if(sel.length === 1){
@@ -12492,7 +12522,7 @@ function updateAcctPill(){
   /* 多选：保持原来的复选框图标不变 */
   showIco(false);
   if(cb) cb.className = "acct-cb part";
-  if(ico) ico.innerHTML = "";
+  if(ico){ ico.style.background = ""; ico.innerHTML = ""; }
   txt.textContent = acctById(sel[0]).name + " 等" + sel.length + " 个";
 }
 function renderAcctPop(){
