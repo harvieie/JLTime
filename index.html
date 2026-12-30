@@ -1366,6 +1366,7 @@ body.dark .acct-li .ablock{background:#3a2a30;border-color:#5b3a46;color:#ff9fbb
 .lst-card{flex:0 0 100%;max-width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 24px);box-sizing:border-box;}
 /* 顶部三个可点胶囊：日期 / 标题 / 地点（颜色跟随列表色） */
 .lst-bar{display:flex;align-items:stretch;gap:5px;padding:2px 0 10px;}
+.lst-chip.editing{border-color:var(--primary)!important;box-shadow:0 0 0 2px rgba(255,125,169,.16);}
 .lst-chip{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 7px 5px 8px;border-radius:12px;background:#fff;border:1.5px solid color-mix(in srgb, var(--lc,#ff9ab5) 38%, #fff);box-shadow:0 2px 8px color-mix(in srgb, var(--lc,#ff9ab5) 14%, transparent);position:relative;cursor:pointer;}
 .lst-chip i{font-style:normal;font-size:9.5px;color:color-mix(in srgb, var(--lc,#b3a5b1) 55%, #8a7a88);letter-spacing:.5px;line-height:1.2;}
 .lst-chip b{font-size:11px;font-weight:700;color:#3b4657;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;min-height:15px;}
@@ -9096,9 +9097,9 @@ function lstCardHtml(l, st){
 
   const dTxt = lstFmtDate(l);
   const bar = '<div class="lst-bar">'
-    + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
-    + '<span class="lst-chip title' + (l.title ? "" : " empt") + (hit(l.title) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="title" onclick="lstInlineById(\'' + l.id + '\',\'title\',this)"><i>标题</i><b>' + H(l.title || "未填") + '</b><s>▾</s></span>'
-    + '<span class="lst-chip place' + (l.place ? "" : " empt") + (hit(l.place) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="place" onclick="lstInlineById(\'' + l.id + '\',\'place\',this)"><i>地点</i><b>' + H(l.place || "未填") + '</b><s>▾</s></span>'
+    + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date" onclick="lstChipTap(event,\'' + l.id + '\',\'date\',this)"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
+    + '<span class="lst-chip title' + (l.title ? "" : " empt") + (hit(l.title) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="title" onclick="lstChipTap(event,\'' + l.id + '\',\'title\',this)"><i>标题</i><b>' + H(l.title || "未填") + '</b><s>▾</s></span>'
+    + '<span class="lst-chip place' + (l.place ? "" : " empt") + (hit(l.place) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="place" onclick="lstChipTap(event,\'' + l.id + '\',\'place\',this)"><i>地点</i><b>' + H(l.place || "未填") + '</b><s>▾</s></span>'
     + "</div>";
 
   let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab"><b>用户</b>' + (days > 1 ? "<em>" + days + "天</em>" : "") + "</div>";
@@ -9134,7 +9135,7 @@ function lstCardHtml(l, st){
           const mc = m.color || lc;
           h += '<div class="lst-cell' + (c.deep ? " deep" : "") + (txt ? "" : " empty") + (mh ? " lst-mkcell" : "") + '" style="--lc:' + mc + ';' + (c.deep ? "color:" + lstFg(mc) : "") + '"'
             + ' data-lp="cell" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" data-mid="' + m.id + '" data-cell="' + si + "-" + ii + "-" + m.id + '"'
-            + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')"'
+            + ' onclick="lstCellTap(\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\',event)"'
             + ' oncontextmenu="return lstCellEdit(event,\'' + l.id + '\',' + si + "," + ii + ",'" + m.id + '\')">'
             + (txt ? H(txt) : (c.deep ? "✓" : "＋")) + "</div>";
         });
@@ -9342,18 +9343,26 @@ function lstSetField(lid, f, v){
   l[f] = v; l.ts = Date.now();
   saveLstState(st); lstCloseAll(); lstRender();
 }
-function lstInlineById(lid, f){
+function lstChipTap(ev, lid, f, el){
+  if(ev && ev.target && ev.target.closest && ev.target.closest("input,.lst-inline")) return;
+  if(el && el.classList && el.classList.contains("editing")) return;
+  lstPick(lid, f, el);
+}
+function lstInlineById(lid, f, anchorEl){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const card = document.querySelector('.lst-card[data-card="' + lid + '"]');
-  const chip = card ? card.querySelector('.lst-chip[data-f="' + f + '"]') : null;
-  if(!chip) return;
+  const chip = (anchorEl && anchorEl.classList && anchorEl.classList.contains("lst-chip")) ? anchorEl : (card ? card.querySelector('.lst-chip[data-f="' + f + '"]') : null);
+  if(!chip || chip.classList.contains("editing")) return;
   if(chip.querySelector(".lst-inline")){ try{ chip.querySelector(".lst-inline").focus(); }catch(e){} return; }
   lstPopCloseOnly();
+  chip.classList.add("editing");
   const isDate = f === "date";
   const cur = isDate ? (l.date || "") : (l[f] || "");
   chip.innerHTML = '<i>' + (isDate ? "日期" : f === "place" ? "地点" : "标题") + '</i><input class="lst-inline' + (isDate ? " dt" : "") + '" type="' + (isDate ? "date" : "text") + '" value="' + escapeHtml(cur) + '">';
   const inp = chip.querySelector("input");
   inp.onclick = e => e.stopPropagation();
+  inp.onmousedown = e => e.stopPropagation();
+  inp.ontouchstart = e => e.stopPropagation();
   try{ inp.focus(); if(!isDate) inp.select(); }catch(e){}
   let done = false;
   const commit = () => {
@@ -9370,7 +9379,8 @@ function lstInlineById(lid, f){
 }
 
 /* ---------- 格子 / 行 / 分类 ---------- */
-function lstCellTap(lid, si, ii, mid){
+function lstCellTap(lid, si, ii, mid, ev){
+  if(ev && ev.target && ev.target.closest && ev.target.closest(".lst-cell-inp,.lst-cell.editing")) return;
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it) return;
   it.cells[mid] = it.cells[mid] || { v: "", deep: false };
@@ -9709,7 +9719,7 @@ function lstNew(fromId){
   }
   let h = "<h4>" + (from ? "套用新建" : "新建清单") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>';
   h += '<div class="lst-sheet-row"><span class="lk">标题</span><input type="text" id="lstNTitle" maxlength="20" value="' + escapeHtml(from ? from.title : "") + '" placeholder="如：出行行李"></div>';
-  h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNDate" value="' + today + '"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstNEnd" value="' + today + '"></div>';
+  h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNDate" value="' + today + '" data-prev="' + today + '" onchange="lstNSyncEnd()"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstNEnd" value="' + today + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstNPlace" value="' + escapeHtml(from ? from.place : "") + '" placeholder="可空"></div>';
   h += '<div class="lst-sheet-tip">列表颜色</div><div class="acct-colors" id="lstNColors"></div>';
   h += '<div class="lst-sheet-tip">账户（可多选）</div>' + lstUserPickHtml(_lstNewSel);
@@ -9720,6 +9730,13 @@ function lstNew(fromId){
   h += '<button class="lst-sheet-btn pri" onclick="lstCreate()">创建</button>';
   lstCenterOpen(h);
   lstColorRow("lstNColors", _lstDraftColor, "lstNColorSet");
+}
+function lstNSyncEnd(){
+  const d = document.getElementById("lstNDate"), e = document.getElementById("lstNEnd");
+  if(!d || !e) return;
+  const old = d.dataset.prev || "";
+  if(!e.value || e.value === old || e.value < d.value) e.value = d.value;
+  d.dataset.prev = d.value;
 }
 function lstCreate(){
   const st = loadLstState();
@@ -9816,7 +9833,7 @@ function lstTplPick(id){
   const today = (typeof ymdOf === "function") ? ymdOf(new Date()) : new Date().toISOString().slice(0, 10);
   let h = "<h4>套用模板 · " + escapeHtml(t.name) + '<span class="x" onclick="lstCloseAll()">✕</span></h4>';
   h += '<div class="lst-sheet-row"><span class="lk">标题</span><input type="text" id="lstNTitle" maxlength="20" value="' + escapeHtml(t.name) + '"></div>';
-  h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNDate" value="' + today + '"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstNEnd" value="' + today + '"></div>';
+  h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNDate" value="' + today + '" data-prev="' + today + '" onchange="lstNSyncEnd()"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstNEnd" value="' + today + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstNPlace" placeholder="可空"></div>';
   h += '<div class="lst-sheet-tip">列表颜色</div><div class="acct-colors" id="lstNColors"></div>';
   h += '<div class="lst-sheet-tip">账户（可多选）</div>' + lstUserPickHtml(_lstNewSel);
@@ -9953,6 +9970,7 @@ function lstLpStart(ev){
   const el = ev.target && ev.target.closest ? ev.target.closest("[data-lp]") : null;
   if(!el) return;
   if(ev.button === 2) return;
+  if(el.closest && el.closest(".editing")) return;
   lstLpCancel();
   _lpEl = el;
   const t = ev.touches ? ev.touches[0] : ev;
@@ -9967,7 +9985,7 @@ function lstLpStart(ev){
     else if(act === "sec") lstSecMenu(null, lid, +el.getAttribute("data-si"));
     else if(act === "member") lstMemberMenu(lid, el.getAttribute("data-mid"));
     else if(act === "cell") lstCellStartEdit(lid, +el.getAttribute("data-si"), +el.getAttribute("data-ii"), el.getAttribute("data-mid"));
-    else if(act === "pick") lstPick(lid, el.getAttribute("data-f"), el);
+    else if(act === "pick") lstInlineById(lid, el.getAttribute("data-f"), el);
   }, 430);
 }
 function lstLpMove(ev){
@@ -13131,17 +13149,29 @@ function renderCalDay(vis, idx){
             lmems = _ls.members.map(m => '<span class="cr-memn"><span class="cr-lmav" style="background:' + (m.color || "#ffb74d") + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + (m.color || "#ffb74d") + '"></i>') + "</span>" + escapeHtml(m.name || "") + "</span>").join("");
           }
           const unlit = [];
+          const _mems = _ls.members || [];
+          const _lc0 = (typeof lstColor === "function") ? lstColor(_ls) : "#ff7597";
           (_ls.sections || []).forEach(sec => {
             if(sec.hidden) return;
             (sec.items || []).forEach(it => {
               if(it.hidden) return;
               const cs = it.cells || {};
-              const lit = (_ls.members || []).some(m => (cs[m.id] || {}).deep) || (!(_ls.members || []).length && it.done);
-              if(!lit) unlit.push({ sid: sec.id, iid: it.id, name: it.name || "未命名" });
+              if(_mems.length){
+                _mems.forEach(m => {
+                  if((cs[m.id] || {}).deep) return;
+                  unlit.push({ sid: sec.id, iid: it.id, name: it.name || "未命名", mid: m.id, mname: m.name || "", color: m.color || _lc0 });
+                });
+              }else if(!it.done){
+                unlit.push({ sid: sec.id, iid: it.id, name: it.name || "未命名", mid: "", mname: "", color: _lc0 });
+              }
             });
           });
           if(unlit.length){
-            noteHtml = '<span class="cr-unlit" ontouchmove="calUiUp()">' + unlit.map(u => '<button class="cr-uitem" data-ulid="' + r.lstId + '" data-usid="' + u.sid + '" data-uiid="' + u.iid + '" onclick="event.stopPropagation();calUiTap(\'' + r.lstId + '\',\'' + u.sid + '\',\'' + u.iid + '\',this)" onmousedown="calUiDown(event,this)" onmouseup="calUiUp()" onmouseleave="calUiUp()" ontouchstart="calUiDown(event,this)" ontouchend="calUiUp()" ontouchcancel="calUiUp()" oncontextmenu="return false">' + escapeHtml(u.name) + "</button>").join("") + "</span>";
+            noteHtml = '<span class="cr-unlit" ontouchmove="calUiUp()">' + unlit.map(u => {
+              const uc = String(u.color || _lc0);
+              const ubg = /^#[0-9a-fA-F]{6}$/.test(uc) ? uc + "1f" : "#fff5f8";
+              return '<button class="cr-uitem" data-ulid="' + r.lstId + '" data-usid="' + u.sid + '" data-uiid="' + u.iid + '" data-umid="' + escapeHtml(u.mid || "") + '" title="' + escapeHtml((u.mname ? u.mname + " · " : "") + u.name) + '" style="color:' + escapeHtml(uc) + ';border-color:' + escapeHtml(uc) + ';background:' + escapeHtml(ubg) + ';" onclick="event.stopPropagation();calUiTap(\'' + r.lstId + '\',\'' + u.sid + '\',\'' + u.iid + '\',this)" onmousedown="calUiDown(event,this)" onmouseup="calUiUp()" onmouseleave="calUiUp()" ontouchstart="calUiDown(event,this)" ontouchend="calUiUp()" ontouchcancel="calUiUp()" oncontextmenu="return false">' + escapeHtml(u.name) + "</button>";
+            }).join("") + "</span>";
           } else {
             noteHtml = '<span class="cr-unlit-none">全部已点亮</span>';
           }
@@ -13195,12 +13225,19 @@ function calUiChoose(el){
   try{
     const lid = el.getAttribute("data-ulid"), sid = el.getAttribute("data-usid"), iid = el.getAttribute("data-uiid");
     const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
-    const ms = (typeof lstMembersOf === "function") ? lstMembersOf(l, st) : (l.members || []);
+    const msAll = (typeof lstMembersOf === "function") ? lstMembersOf(l, st) : (l.members || []);
+    const _sec = (l.sections || []).find(x => x.id === sid);
+    const _it = _sec && (_sec.items || []).find(x => x.id === iid);
+    const _cs = (_it && _it.cells) || {};
+    const ms = msAll.filter(m => !((_cs[m.id] || {}).deep));
+    const showMs = ms.length ? ms : msAll;
     let h = '<h5>选择用户点亮<span style="font-size:10.5px;color:#a6b1c1;margin-left:6px;">' + escapeHtml((el.textContent || "").trim()) + "</span></h5>";
-    if(!ms.length) h += '<div class="pnone">这个清单还没有用户</div>';
-    ms.forEach(m => {
-      const av = m.avatar ? '<span style="display:inline-flex;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;font-size:10px;background:' + (m.color || "#ffb74d") + '22;">' + escapeHtml(m.avatar) + "</span>" : '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + (m.color || "#ffb74d") + ';"></span>';
-      h += '<div class="pit" data-mid="' + m.id + '" onclick="calLstLightUser(\'' + lid + '\',\'' + sid + '\',\'' + iid + '\',\'' + m.id + '\')">' + av + '<span class="plab">' + escapeHtml(m.name || "用户") + "</span></div>";
+    if(!msAll.length) h += '<div class="pnone">这个清单还没有用户</div>';
+    if(msAll.length && !ms.length) h += '<div class="pnone">这个物品已全部点亮</div>';
+    showMs.forEach(m => {
+      const mc = m.color || "#ffb74d";
+      const av = m.avatar ? '<span style="display:inline-flex;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;font-size:10px;background:' + mc + '22;">' + escapeHtml(m.avatar) + "</span>" : '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + mc + ';"></span>';
+      h += '<div class="pit" data-mid="' + m.id + '" onclick="calLstLightUser(\'' + lid + '\',\'' + sid + '\',\'' + iid + '\',\'' + m.id + '\')">' + av + '<span class="plab" style="color:' + escapeHtml(mc) + ';">' + escapeHtml(m.name || "用户") + "</span></div>";
     });
     if(typeof lstPopOpen === "function") lstPopOpen(h, el);
     setTimeout(() => { _calUiFired = false; }, 800);
