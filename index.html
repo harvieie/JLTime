@@ -813,11 +813,19 @@ button{border-radius:12px;}
 .tp-hero.on + .cal-card{border-radius:0 0 20px 20px;border-top:none;margin-top:0;}
 .cal-head{position:relative;display:flex;align-items:center;gap:6px;padding:0 2px 8px;}
 .cal-head .acct-pill{position:absolute;left:50%;transform:translateX(-50%);max-width:46%;}
-.cal-up-btn{margin-left:6px!important;padding:0 9px!important;font-size:14px;}
-.lst-up-banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:99960;display:flex;align-items:center;gap:8px;background:rgba(34,38,48,.94);color:#fff;font-size:12.5px;padding:8px 10px 8px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(20,20,30,.28);transition:transform .28s ease,opacity .28s ease;opacity:0;pointer-events:none;max-width:calc(100vw - 24px);box-sizing:border-box;}
+.cal-today-up{display:inline-flex;align-items:center;gap:3px;padding:0 11px!important;}
+.cal-up-arr{font-style:normal;font-size:13px;font-weight:700;color:#8a94a6;line-height:1;}
+.lst-up-banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:99960;display:flex;align-items:center;gap:10px;background:rgba(34,38,48,.94);color:#fff;font-size:12.5px;padding:8px 12px 8px 14px;border-radius:18px;box-shadow:0 8px 24px rgba(20,20,30,.28);transition:transform .28s ease,opacity .28s ease;opacity:0;pointer-events:none;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:nowrap;}
 .lst-up-banner.show{transform:translate(-50%,0);opacity:1;pointer-events:auto;}
-.lst-up-banner span{white-space:nowrap;}
-.lst-up-banner button{border:0;border-radius:9px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;}
+.lst-up-banner>span{white-space:nowrap;}
+.lst-up-banner .up-btns{display:flex;align-items:center;gap:8px;flex:none;}
+.lst-up-banner .up-no{position:relative;width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;}
+.lst-up-banner .up-no svg{position:absolute;inset:0;width:30px;height:30px;transform:rotate(-90deg);pointer-events:none;}
+.lst-up-banner .up-no circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2;}
+.lst-up-banner .up-no circle.ring{stroke:#ff9fbb;stroke-width:2;stroke-linecap:round;stroke-dasharray:81.68;stroke-dashoffset:0;}
+.lst-up-banner.show .up-no circle.ring{animation:upRing 6s linear forwards;}
+@keyframes upRing{from{stroke-dashoffset:0}to{stroke-dashoffset:81.68}}
+.lst-up-banner button{border:0;border-radius:50%;width:30px;height:30px;padding:0;font-size:12.5px;font-weight:700;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;}
 .lst-up-banner button.yes{background:#ff7da9;color:#fff;}
 .lst-up-banner button.no{background:rgba(255,255,255,.16);color:#e6eaf1;}
 .cal-today-btn{margin-left:auto;flex:none;height:28px;padding:0 12px;border-radius:11px;border:1px solid #eef2f7;background:#f5f8fc;color:#5b6b82;font-size:12.5px;font-weight:600;cursor:pointer;
@@ -1789,8 +1797,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
             <span class="acct-pill-tx" id="acctPillText">全部账户</span>
             <span class="acct-caret">▾</span>
           </div>
-          <button type="button" class="cal-today-btn" onclick="calBackToday()">今天</button>
-          <button type="button" class="cal-today-btn cal-up-btn" aria-label="长按上传" onmousedown="calUpDown(event)" onmouseup="calUpUp()" onmouseleave="calUpUp()" ontouchstart="calUpDown(event)" ontouchend="calUpUp()" ontouchcancel="calUpUp()" oncontextmenu="return false">⬆</button>
+          <button type="button" class="cal-today-btn cal-today-up" onclick="calBackToday()" onmousedown="calUpDown(event)" onmouseup="calUpUp()" onmouseleave="calUpUp()" ontouchstart="calUpDown(event)" ontouchend="calUpUp()" ontouchcancel="calUpUp()" oncontextmenu="return false">今天<i class="cal-up-arr">↑</i></button>
         </div>
         <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span><span class="sun">日</span></div>
         <div class="cal-grid" id="calGrid"></div>
@@ -8853,9 +8860,11 @@ function lstAskUpload(){
     b = document.createElement("div");
     b.id = "lstUpBanner";
     b.className = "lst-up-banner";
-    b.innerHTML = '<span>是否上传到云端？</span><button class="yes" onclick="lstUpYes()">是</button><button class="no" onclick="lstUpNo()">否</button>';
     document.body.appendChild(b);
   }
+  b.innerHTML = '<span>是否上传到云端？</span><span class="up-btns"><span class="up-no"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13"/><circle class="ring" cx="15" cy="15" r="13"/></svg><button class="no" onclick="lstUpNo()">否</button></span><button class="yes" onclick="lstUpYes()">是</button></span>';
+  b.classList.remove("show");
+  void b.offsetWidth;
   b.classList.add("show");
   if(_lstUpT) clearTimeout(_lstUpT);
   _lstUpT = setTimeout(() => { lstUpHide(); }, 6000);
@@ -8871,14 +8880,17 @@ function lstUpYes(){
 }
 function lstUpNo(){ lstUpHide(); }
 /* 日历右上角上传箭头：长按触发 */
-let _calUpTimer = null;
+let _calUpTimer = null, _calTodayLp = false;
 function calUpDown(ev){
   if(ev && ev.cancelable) ev.preventDefault();
   calUpUp();
+  _calTodayLp = false;
   _calUpTimer = setTimeout(() => {
     _calUpTimer = null;
+    _calTodayLp = true;
     try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
     try{ if(typeof wdUpload === "function") wdUpload(); }catch(e){}
+    setTimeout(() => { _calTodayLp = false; }, 900);
   }, 600);
 }
 function calUpUp(){
@@ -12631,6 +12643,7 @@ function calUpload(){
   wdUpload(null, true);   // 直接上传，不弹确认
 }
 function calBackToday(){
+  if(_calTodayLp){ _calTodayLp = false; return; }
   const t = new Date();
   calY = t.getFullYear(); calM = t.getMonth(); calSel = ymdOf(t);
   renderCalendar();
@@ -12968,7 +12981,7 @@ function renderCalDay(vis, idx){
             });
           });
           if(unlit.length){
-            noteHtml = '<span class="cr-unlit">' + unlit.map(u => '<button class="cr-uitem" onclick="event.stopPropagation();calLstLight(\'' + r.lstId + '\',\'' + u.sid + '\',\'' + u.iid + '\',this)">' + escapeHtml(u.name) + "</button>").join("") + "</span>";
+            noteHtml = '<span class="cr-unlit" ontouchmove="calUiUp()">' + unlit.map(u => '<button class="cr-uitem" data-ulid="' + r.lstId + '" data-usid="' + u.sid + '" data-uiid="' + u.iid + '" onclick="event.stopPropagation();calUiTap(\'' + r.lstId + '\',\'' + u.sid + '\',\'' + u.iid + '\',this)" onmousedown="calUiDown(event,this)" onmouseup="calUiUp()" onmouseleave="calUiUp()" ontouchstart="calUiDown(event,this)" ontouchend="calUiUp()" ontouchcancel="calUiUp()" oncontextmenu="return false">' + escapeHtml(u.name) + "</button>").join("") + "</span>";
           } else {
             noteHtml = '<span class="cr-unlit-none">全部已点亮</span>';
           }
@@ -12995,6 +13008,56 @@ function renderCalDay(vis, idx){
     box.innerHTML += '<div class="cal-cost-total"><span>当天</span><span>支出 <b>¥' + (Math.round(_dayCost * 100) / 100) + "</b>"
       + (_dayInc > 0 ? '　收入 <b style="color:#22a06b;">¥' + (Math.round(_dayInc * 100) / 100) + "</b>" : "") + "</span></div>";
   }
+}
+/* 未点亮物品：短按全部点亮，长按原位弹窗选择用户点亮 */
+let _calUiT = null, _calUiFired = false, _calUiEl = null;
+function calUiDown(ev, el){
+  if(ev && ev.button === 2) return;
+  _calUiEl = el;
+  calUiUp();
+  _calUiFired = false;
+  _calUiT = setTimeout(() => {
+    _calUiT = null; _calUiFired = true;
+    try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
+    calUiChoose(el);
+  }, 480);
+}
+function calUiUp(){
+  if(_calUiT){ clearTimeout(_calUiT); _calUiT = null; }
+}
+function calUiTap(lid, sid, iid, el){
+  if(_calUiFired){ _calUiFired = false; return; }
+  calLstLight(lid, sid, iid, el);
+}
+function calUiChoose(el){
+  try{
+    const lid = el.getAttribute("data-ulid"), sid = el.getAttribute("data-usid"), iid = el.getAttribute("data-uiid");
+    const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+    const ms = (typeof lstMembersOf === "function") ? lstMembersOf(l, st) : (l.members || []);
+    let h = '<h5>选择用户点亮<span style="font-size:10.5px;color:#a6b1c1;margin-left:6px;">' + escapeHtml((el.textContent || "").trim()) + "</span></h5>";
+    if(!ms.length) h += '<div class="pnone">这个清单还没有用户</div>';
+    ms.forEach(m => {
+      const av = m.avatar ? '<span style="display:inline-flex;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;font-size:10px;background:' + (m.color || "#ffb74d") + '22;">' + escapeHtml(m.avatar) + "</span>" : '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + (m.color || "#ffb74d") + ';"></span>';
+      h += '<div class="pit" data-mid="' + m.id + '" onclick="calLstLightUser(\'' + lid + '\',\'' + sid + '\',\'' + iid + '\',\'' + m.id + '\')">' + av + '<span class="plab">' + escapeHtml(m.name || "用户") + "</span></div>";
+    });
+    if(typeof lstPopOpen === "function") lstPopOpen(h, el);
+    setTimeout(() => { _calUiFired = false; }, 800);
+  }catch(e){}
+}
+function calLstLightUser(lid, sid, iid, mid){
+  try{
+    const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
+    const s = (l.sections || []).find(x => x.id === sid);
+    const it = s && (s.items || []).find(x => x.id === iid); if(!it) return;
+    it.cells = it.cells || {};
+    it.cells[mid] = it.cells[mid] || { v: "", deep: false };
+    it.cells[mid].deep = true;
+    saveLstState(st);
+    if(typeof lstCloseAll === "function") lstCloseAll();
+    const p = document.getElementById("lstPage");
+    if(p && p.classList.contains("open") && typeof lstRender === "function") lstRender(true);
+    renderCalendar();
+  }catch(e){}
 }
 /* 日历详情里快速点亮清单物品（所有成员该格点亮） */
 function calLstLight(lid, sid, iid, el){
