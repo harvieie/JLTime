@@ -825,7 +825,7 @@ button{border-radius:12px;}
 .lst-up-banner .up-no svg{position:absolute;inset:0;width:30px;height:30px;transform:rotate(-90deg);pointer-events:none;}
 .lst-up-banner .up-no circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2;}
 .lst-up-banner .up-no circle.ring{stroke:#ff9fbb;stroke-width:2;stroke-linecap:round;stroke-dasharray:81.68;stroke-dashoffset:0;}
-.lst-up-banner.show .up-no circle.ring{animation:upRing 6s linear forwards;}
+.lst-up-banner.show .up-no circle.ring{animation:upRing 4s linear forwards;}
 @keyframes upRing{from{stroke-dashoffset:0}to{stroke-dashoffset:81.68}}
 .lst-up-banner button{border:0;border-radius:50%;width:30px;height:30px;padding:0;font-size:12.5px;font-weight:700;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;}
 .lst-up-banner button.yes{background:#ff7da9;color:#fff;}
@@ -986,7 +986,8 @@ body.dark .cal-legend .lg-n{color:#ff9ec4;}
 .cal-add{border:none;background:#eef4ff;color:#2f80ed;border-radius:10px;font-size:12.5px;padding:6px 11px;cursor:pointer;font-weight:600;}
 .cal-daylist{min-width:0;}
 .cr-note{display:block;font-size:11px;color:#9aa6b8;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
-.cr-memn{display:inline-flex;align-items:center;gap:2px;margin-left:5px;vertical-align:middle;font-size:10.5px;color:#8b98ab;}
+.cr-memn{display:inline-flex;align-items:center;gap:2px;margin-left:5px;vertical-align:middle;font-size:10.5px;color:#8b98ab;border:1.4px solid transparent;border-radius:9px;padding:1px 5px 1px 2px;box-sizing:border-box;cursor:pointer;transition:border-color .15s,background .15s,opacity .15s;}
+.cr-memn.off{border-color:transparent!important;background:transparent!important;opacity:.72;}
 .cr-unlit{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;-webkit-overflow-scrolling:touch;margin-top:5px;padding:1px 0 2px;scrollbar-width:none;max-width:100%;}
 .cr-unlit::-webkit-scrollbar{display:none;}
 .cr-uitem{flex:none;border:1px solid #ffd0dd;background:#fff5f8;color:#ff5a72;font-size:10.5px;font-weight:600;border-radius:9px;padding:3px 9px;line-height:1.3;white-space:nowrap;cursor:pointer;}
@@ -9030,7 +9031,7 @@ function lstAskUpload(){
   void b.offsetWidth;
   b.classList.add("show");
   if(_lstUpT) clearTimeout(_lstUpT);
-  _lstUpT = setTimeout(() => { lstUpHide(); }, 6000);
+  _lstUpT = setTimeout(() => { lstUpHide(); }, 4000);
 }
 function lstUpHide(){
   const b = document.getElementById("lstUpBanner");
@@ -13150,9 +13151,13 @@ function renderCalDay(vis, idx){
         const _ls = (typeof lstFindList === "function") ? lstFindList(loadLstState(), r.lstId) : null;
         if(_ls){
           if(_ls.members && _ls.members.length){
-            lmems = _ls.members.map(m => '<span class="cr-memn"><span class="cr-lmav" style="background:' + (m.color || "#ffb74d") + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + (m.color || "#ffb74d") + '"></i>') + "</span>" + escapeHtml(m.name || "") + "</span>").join("");
+            lmems = _ls.members.map(m => {
+              const _mc = m.color || "#ffb74d";
+              const _off = !!_calMemOff[r.lstId + "|" + m.id];
+              return '<span class="cr-memn' + (_off ? " off" : "") + '" data-cmid="' + escapeHtml(m.id) + '" style="border-color:' + escapeHtml(_mc) + ';background:' + escapeHtml(/^#[0-9a-fA-F]{6}$/.test(_mc) ? _mc + "14" : "transparent") + ';" onclick="event.stopPropagation();calMemToggle(\'' + r.lstId + '\',\'' + m.id + '\')"><span class="cr-lmav" style="background:' + escapeHtml(_mc) + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + escapeHtml(_mc) + '"></i>') + "</span>" + escapeHtml(m.name || "") + "</span>";
+            }).join("");
           }
-          const unlit = [];
+          const unlitAll = [];
           const _mems = _ls.members || [];
           const _lc0 = (typeof lstColor === "function") ? lstColor(_ls) : "#ff7597";
           (_ls.sections || []).forEach(sec => {
@@ -13163,20 +13168,21 @@ function renderCalDay(vis, idx){
               if(_mems.length){
                 _mems.forEach(m => {
                   if((cs[m.id] || {}).deep) return;
-                  unlit.push({ sid: sec.id, iid: it.id, name: it.name || "未命名", mid: m.id, mname: m.name || "", color: m.color || _lc0 });
+                  unlitAll.push({ sid: sec.id, iid: it.id, name: it.name || "未命名", mid: m.id, mname: m.name || "", color: m.color || _lc0 });
                 });
               }else if(!it.done){
-                unlit.push({ sid: sec.id, iid: it.id, name: it.name || "未命名", mid: "", mname: "", color: _lc0 });
+                unlitAll.push({ sid: sec.id, iid: it.id, name: it.name || "未命名", mid: "", mname: "", color: _lc0 });
               }
             });
           });
+          const unlit = unlitAll.filter(u => !(u.mid && _calMemOff[r.lstId + "|" + u.mid]));
           if(unlit.length){
             noteHtml = '<span class="cr-unlit" ontouchmove="calUiUp()">' + unlit.map(u => {
               const uc = String(u.color || _lc0);
               const ubg = /^#[0-9a-fA-F]{6}$/.test(uc) ? uc + "1f" : "#fff5f8";
               return '<button class="cr-uitem" data-ulid="' + r.lstId + '" data-usid="' + u.sid + '" data-uiid="' + u.iid + '" data-umid="' + escapeHtml(u.mid || "") + '" title="' + escapeHtml((u.mname ? u.mname + " · " : "") + u.name) + '" style="color:' + escapeHtml(uc) + ';border-color:' + escapeHtml(uc) + ';background:' + escapeHtml(ubg) + ';" onclick="event.stopPropagation();calUiTap(\'' + r.lstId + '\',\'' + u.sid + '\',\'' + u.iid + '\',this)" onmousedown="calUiDown(event,this)" onmouseup="calUiUp()" onmouseleave="calUiUp()" ontouchstart="calUiDown(event,this)" ontouchend="calUiUp()" ontouchcancel="calUiUp()" oncontextmenu="return false">' + escapeHtml(u.name) + "</button>";
             }).join("") + "</span>";
-          } else {
+          } else if(!unlitAll.length){
             noteHtml = '<span class="cr-unlit-none">全部已点亮</span>';
           }
         }
@@ -13203,8 +13209,13 @@ function renderCalDay(vis, idx){
       + (_dayInc > 0 ? '　收入 <b style="color:#22a06b;">¥' + (Math.round(_dayInc * 100) / 100) + "</b>" : "") + "</span></div>";
   }
 }
-/* 未点亮物品：点按原位弹窗选择用户点亮，长按直接一行全点亮 */
-let _calUiT = null, _calUiFired = false, _calUiEl = null;
+/* 未点亮物品：点按直接点亮该颜色对应用户的格子，长按直接一行全点亮 */
+let _calUiT = null, _calUiFired = false, _calUiEl = null, _calMemOff = {};
+function calMemToggle(lid, mid){
+  const k = lid + "|" + mid;
+  if(_calMemOff[k]) delete _calMemOff[k]; else _calMemOff[k] = 1;
+  renderCalendar();
+}
 function calUiDown(ev, el){
   if(ev && ev.button === 2) return;
   _calUiEl = el;
@@ -13223,7 +13234,9 @@ function calUiUp(){
 }
 function calUiTap(lid, sid, iid, el){
   if(_calUiFired){ _calUiFired = false; return; }
-  calUiChoose(el);
+  const mid = (el && el.getAttribute) ? el.getAttribute("data-umid") : "";
+  if(mid) calLstLightUser(lid, sid, iid, mid);
+  else calLstLight(lid, sid, iid, el);
 }
 function calUiChoose(el){
   try{
@@ -13392,7 +13405,10 @@ function stFillAcctSel(){
   [{ k: "self", t: "自建" }, { k: "func", t: "功能" }, { k: "user", t: "用户" }].forEach(g => {
     const items = accts.filter(a => acctGroupOf(a) === g.k);
     if(!items.length) return;
-    h += '<optgroup label="' + g.t + '">' + items.map(a => '<option value="' + escapeHtml(a.id) + '">' + escapeHtml((a.avatar ? a.avatar + " " : "") + (a.name || "")) + "</option>").join("") + "</optgroup>";
+    h += '<optgroup label="' + g.t + '">' + items.map(a => {
+      const _av = (a.avatar && !/^(data:|https?:)/.test(a.avatar)) ? a.avatar : (typeof lstColorEmoji === "function" ? lstColorEmoji(a.color) : "⚪");
+      return '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(_av + " " + (a.name || "")) + "</option>";
+    }).join("") + "</optgroup>";
   });
   sel.innerHTML = h;
   if(_stAcct && !accts.some(a => a.id === _stAcct)) _stAcct = "";
