@@ -889,12 +889,14 @@ body.dark .ev-cost-del{background:#3a2430;color:#ff8fa8;}
 .st-sheet{max-height:86vh;display:flex;flex-direction:column;}
 .st-acct-sel{position:absolute;right:2px;top:50%;transform:translateY(-50%);max-width:118px;height:30px;border:1px solid #e8ecf3;border-radius:10px;background:#f7f8fc;color:#4a5568;font-size:12px;font-weight:600;padding:0 4px 0 8px;outline:none;text-overflow:ellipsis;}
 body.dark .st-acct-sel{background:#262b35;color:#dfe5ee;border-color:#3a4150;}
-.rep-head .st-acct-pill{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;width:auto;max-width:124px;height:30px;padding:0 8px 0 6px;border-radius:12px;background:var(--tint);border:1px solid var(--line-soft);color:var(--on-tint);font-size:12px;font-weight:600;line-height:1;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;}
-@media(max-width:340px){.rep-head .st-acct-pill{max-width:102px;}}
+.rep-head .st-acct-pill{position:absolute;left:50%;right:auto;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:4px;width:auto;max-width:156px;height:30px;padding:0 8px 0 6px;border-radius:12px;background:var(--tint);border:1px solid var(--line-soft);color:var(--on-tint);font-size:12px;font-weight:600;line-height:1;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+@media(max-width:340px){.rep-head .st-acct-pill{max-width:122px;}}
+.st-head .st-title{margin-left:auto;margin-right:2px;}
 .rep-head .st-acct-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;flex:none;overflow:hidden;font-size:11px;line-height:1;}
 .st-acct-ico img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
 .st-acct-ico.all{background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);}
 .st-acct-ico.one{border:1px solid color-mix(in srgb,var(--line) 30%,transparent);}
+.st-acct-ico.none{opacity:.35;}
 .rep-head .st-acct-tx{flex:1;width:auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;}
 .rep-head .st-acct-car{width:auto;font-size:9px;opacity:.55;flex:none;color:inherit;}
 body.dark .rep-head .st-acct-pill{background:var(--tint-d2);border-color:color-mix(in srgb,var(--line) 30%,#3a3e48);color:var(--line-d);}
@@ -2496,12 +2498,14 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
 <!-- 统计 -->
 <div class="modal-overlay" id="statModal">
   <div class="modal-box st-sheet" style="max-width:420px;">
-    <div class="rep-head"><button type="button" onclick="closeStatModal()">‹</button><b>统计</b><span></span>
+    <div class="rep-head st-head">
+      <button type="button" onclick="closeStatModal()">‹</button>
       <button type="button" id="stAcctPill" class="st-acct-pill" onclick="toggleStAcctPop(event)" aria-label="选择账户">
         <span class="st-acct-ico all" id="stAcctIco"></span>
         <span class="st-acct-tx" id="stAcctTx">全部账户</span>
         <span class="st-acct-car">▾</span>
       </button>
+      <b class="st-title">统计</b>
     </div>
     <div class="st-kinds">
       <button type="button" data-k="week" onclick="stSetKind('week')">周</button>
@@ -13988,38 +13992,64 @@ function openEventModal(id){
 
 
 /* ---- 统计 ---- */
-let _stKind = "month", _stRefDs = "", _stCusA = "", _stCusB = "", _stAcct = "";
+let _stKind = "month", _stRefDs = "", _stCusA = "", _stCusB = "", _stAcct = [];
 function stStatAccounts(){
   return (typeof visibleAccounts === "function" ? visibleAccounts() : loadAccounts()).filter(a => a.id !== "acct_anni" && a.type !== "anni" && a.type !== "period");
+}
+function stAcctIds(){ return stStatAccounts().map(a => a.id); }
+function stAcctSelClean(){
+  if(!Array.isArray(_stAcct)) _stAcct = [];
+  const ids = stAcctIds();
+  _stAcct = _stAcct.filter(id => ids.indexOf(id) >= 0);
+  return _stAcct;
+}
+function stAcctSetIcon(ico, a){
+  if(!a){ ico.className = "st-acct-ico none"; ico.style.background = ""; ico.innerHTML = ""; return; }
+  const av = String(a.avatar || "").trim();
+  ico.className = "st-acct-ico one";
+  ico.style.background = av ? ((a.color || "#9aa6b8") + "22") : (a.color || "#9aa6b8");
+  ico.innerHTML = av ? avaInner(a) : "";
 }
 function updateStAcctPill(){
   const ico = document.getElementById("stAcctIco"), tx = document.getElementById("stAcctTx");
   if(!ico || !tx) return;
   const accts = stStatAccounts();
-  const a = _stAcct ? accts.find(x => x.id === _stAcct) : null;
-  if(!a){
+  const ids = stAcctIds();
+  const sel = _stAcct.filter(id => ids.indexOf(id) >= 0);
+  if(!ids.length || sel.length === ids.length){
     ico.className = "st-acct-ico all";
     ico.style.background = ""; ico.innerHTML = "";
+    ico.style.opacity = "";
     tx.textContent = "全部账户";
     return;
   }
-  const av = String(a.avatar || "").trim();
-  ico.className = "st-acct-ico one";
-  ico.style.background = av ? ((a.color || "#9aa6b8") + "22") : (a.color || "#9aa6b8");
-  ico.innerHTML = av ? avaInner(a) : "";
-  tx.textContent = a.name || "账户";
+  if(!sel.length){
+    ico.className = "st-acct-ico none";
+    ico.style.background = "conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7)"; ico.innerHTML = "";
+    ico.style.opacity = "";
+    tx.textContent = "未选账户";
+    return;
+  }
+  const first = accts.find(a => a.id === sel[0]);
+  stAcctSetIcon(ico, first);
+  ico.style.opacity = "";
+  tx.textContent = sel.length === 1 ? (first && first.name || "账户") : ((first && first.name || "账户") + " 等" + sel.length + " 个");
 }
 function stFillAcctSel(){
-  const accts = stStatAccounts();
-  if(_stAcct && !accts.some(a => a.id === _stAcct)) _stAcct = "";
+  stAcctSelClean();
   updateStAcctPill();
 }
 function renderStAcctPop(){
   const pop = document.getElementById("stAcctPop"); if(!pop) return;
   const accts = stStatAccounts();
+  const ids = stAcctIds();
+  const sel = _stAcct.filter(id => ids.indexOf(id) >= 0);
+  const allOn = ids.length > 0 && sel.length === ids.length;
+  const oldSc = pop.querySelector(".ap-scroll");
+  const oldTop = oldSc ? oldSc.scrollTop : 0;
   let html = '<div class="ap-scroll">';
-  html += '<div class="ap-row' + (!_stAcct ? " on" : "") + '" onclick="stAcctPick(\'\')">'
-    + '<span class="ap-cb">' + (!_stAcct ? "✓" : "") + "</span>"
+  html += '<div class="ap-row' + (allOn ? " on" : "") + '" onclick="stAcctPick(\'__all__\')">'
+    + '<span class="ap-cb">' + (allOn ? "✓" : "") + "</span>"
     + '<span class="ap-dot" style="background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7)"></span>'
     + '<span class="ap-name">全部账户</span></div>';
   acctGroupsOrdered().forEach(k => {
@@ -14028,7 +14058,7 @@ function renderStAcctPop(){
     if(!items.length) return;
     html += '<div class="ap-group"><i></i>' + escapeHtml(g.t) + "</div>";
     items.forEach(a => {
-      const on = _stAcct === a.id;
+      const on = sel.indexOf(a.id) >= 0;
       html += '<div class="ap-row' + (on ? " on" : "") + '" onclick="stAcctPick(\'' + escapeHtml(a.id) + '\')">'
         + '<span class="ap-cb">' + (on ? "✓" : "") + "</span>"
         + (a.avatar ? '<span class="ap-ava">' + avaInner(a) + "</span>" : '<span class="ap-dot" style="background:' + (a.color || "#9aa6b8") + '"></span>')
@@ -14039,6 +14069,8 @@ function renderStAcctPop(){
   });
   html += "</div>";
   pop.innerHTML = html;
+  const sc = pop.querySelector(".ap-scroll");
+  if(sc) sc.scrollTop = oldTop;
 }
 function stPositionAcctPop(){
   const pop = document.getElementById("stAcctPop"), pill = document.getElementById("stAcctPill");
@@ -14046,7 +14078,7 @@ function stPositionAcctPop(){
   const r = pill.getBoundingClientRect();
   const w = Math.min(330, window.innerWidth - 20);
   pop.style.width = w + "px";
-  let left = r.right - w;
+  let left = r.left + r.width / 2 - w / 2;
   left = Math.max(10, Math.min(left, window.innerWidth - w - 10));
   pop.style.left = Math.round(left) + "px";
   pop.style.top = Math.round(r.bottom + 8) + "px";
@@ -14071,13 +14103,23 @@ function closeStAcctPop(){
   if(wasOpen) lockPageScroll(false);
 }
 function stAcctPick(id){
-  _stAcct = id || "";
+  const ids = stAcctIds();
+  let sel = stAcctSelClean().slice();
+  if(id === "__all__"){
+    sel = (sel.length === ids.length) ? [] : ids.slice();
+  }else{
+    if(!id) return;
+    if(sel.length === ids.length) sel = ids.filter(x => x !== id);
+    else if(sel.indexOf(id) >= 0) sel = sel.filter(x => x !== id);
+    else sel = sel.concat([id]);
+  }
+  _stAcct = sel;
   updateStAcctPill();
-  closeStAcctPop();
+  renderStAcctPop();
   renderStat();
 }
 function openStatModal(){
-  _stAcct = "";
+  _stAcct = stAcctIds();
   stFillAcctSel();
   _stRefDs = calSel || todayYmd();
   if(!_stCusA){ _stCusA = _stRefDs; _stCusB = _stRefDs; }
@@ -14157,9 +14199,12 @@ function renderStat(){
     }
     return accts[id];
   };
+  const stIds = stAcctIds();
+  const stSel = (Array.isArray(_stAcct) ? _stAcct : []).filter(id => stIds.indexOf(id) >= 0);
+  const stAll = stIds.length > 0 && stSel.length === stIds.length;
   // 事项
   loadEvents().forEach(function(e){
-    if(_stAcct && e.account !== _stAcct) return;
+    if(!stAll && stSel.indexOf(e.account) < 0) return;
     let hit = 0, d0 = parseYmd(e.date), d1 = parseYmd(e.end || e.date);
     if(!d0) return;
     if(!d1 || d1 < d0) d1 = d0;
@@ -14191,7 +14236,7 @@ function renderStat(){
     });
   });
   // 轨迹卡片
-  if(!_stAcct || _stAcct === ACCT_TRACK) loadCards().forEach(function(c){
+  if(stAll || stSel.indexOf(ACCT_TRACK) >= 0) loadCards().forEach(function(c){
     const d0 = parseYmd(c.date); if(!d0) return;
     const d1 = parseYmd(c.end || c.date) || d0;
     const dayMap = {};
