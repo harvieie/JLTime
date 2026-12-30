@@ -9041,9 +9041,11 @@ function lstUpYes(){
 }
 function lstUpNo(){ lstUpHide(); }
 /* 日历右上角上传箭头：长按触发 */
-let _calUpTimer = null, _calTodayLp = false;
+let _calUpTimer = null, _calTodayLp = false, _calTouchTs = 0;
 function calUpDown(ev){
-  if(ev && ev.cancelable) ev.preventDefault();
+  const _isTouch = !!(ev && ev.type === "touchstart");
+  if(_isTouch) _calTouchTs = Date.now();
+  else if(Date.now() - _calTouchTs < 900) return;   // 忽略触摸后浏览器补发的 mouse 事件
   calUpUp();
   _calTodayLp = false;
   _calUpTimer = setTimeout(() => {
