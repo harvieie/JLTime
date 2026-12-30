@@ -889,6 +889,19 @@ body.dark .ev-cost-del{background:#3a2430;color:#ff8fa8;}
 .st-sheet{max-height:86vh;display:flex;flex-direction:column;}
 .st-acct-sel{position:absolute;right:2px;top:50%;transform:translateY(-50%);max-width:118px;height:30px;border:1px solid #e8ecf3;border-radius:10px;background:#f7f8fc;color:#4a5568;font-size:12px;font-weight:600;padding:0 4px 0 8px;outline:none;text-overflow:ellipsis;}
 body.dark .st-acct-sel{background:#262b35;color:#dfe5ee;border-color:#3a4150;}
+.rep-head .st-acct-pill{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;width:auto;max-width:124px;height:30px;padding:0 8px 0 6px;border-radius:12px;background:var(--tint);border:1px solid var(--line-soft);color:var(--on-tint);font-size:12px;font-weight:600;line-height:1;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+@media(max-width:340px){.rep-head .st-acct-pill{max-width:102px;}}
+.rep-head .st-acct-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;flex:none;overflow:hidden;font-size:11px;line-height:1;}
+.st-acct-ico img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.st-acct-ico.all{background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7);}
+.st-acct-ico.one{border:1px solid color-mix(in srgb,var(--line) 30%,transparent);}
+.rep-head .st-acct-tx{flex:1;width:auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;}
+.rep-head .st-acct-car{width:auto;font-size:9px;opacity:.55;flex:none;color:inherit;}
+body.dark .rep-head .st-acct-pill{background:var(--tint-d2);border-color:color-mix(in srgb,var(--line) 30%,#3a3e48);color:var(--line-d);}
+body.dark .st-acct-ico.one{border-color:color-mix(in srgb,var(--line) 40%,#3a3e48);}
+.acct-pop.st-acct-pop{left:auto;transform:none;padding:8px;}
+.st-acct-pop .ap-scroll{height:min(38vh,320px);max-height:none;}
+.st-acct-pop .ap-foot{display:none;}
 .st-kinds{display:flex;gap:6px;padding:2px 2px 8px;}
 .st-kinds button{flex:1;height:32px;border:0;border-radius:10px;background:#f4f6fb;color:#6b7585;font-size:12.5px;font-weight:600;}
 .st-kinds button.on{background:#ffe8ef;color:#ff5a72;}
@@ -2218,6 +2231,8 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
 <!-- 账户切换（正上方中间，可多选/全部，选择会记住） -->
 <div class="acct-pop-mask" id="acctPopMask" onclick="closeAcctPop()"></div>
 <div class="acct-pop" id="acctPop"></div>
+<div class="acct-pop-mask" id="stAcctPopMask" onclick="closeStAcctPop()"></div>
+<div class="acct-pop st-acct-pop" id="stAcctPop"></div>
 
 <!-- 时光：新增 / 编辑事项（照小米日历的卡片样式：全天开关 / 开始 / 结束 / 重复） -->
 <div class="modal-overlay" id="evModal">
@@ -2481,7 +2496,13 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
 <!-- 统计 -->
 <div class="modal-overlay" id="statModal">
   <div class="modal-box st-sheet" style="max-width:420px;">
-    <div class="rep-head"><button type="button" onclick="closeStatModal()">‹</button><b>统计</b><span></span><select id="stAcctSel" class="st-acct-sel" onchange="stAcctChange()" aria-label="选择账户"><option value="">全部账户</option></select></div>
+    <div class="rep-head"><button type="button" onclick="closeStatModal()">‹</button><b>统计</b><span></span>
+      <button type="button" id="stAcctPill" class="st-acct-pill" onclick="toggleStAcctPop(event)" aria-label="选择账户">
+        <span class="st-acct-ico all" id="stAcctIco"></span>
+        <span class="st-acct-tx" id="stAcctTx">全部账户</span>
+        <span class="st-acct-car">▾</span>
+      </button>
+    </div>
     <div class="st-kinds">
       <button type="button" data-k="week" onclick="stSetKind('week')">周</button>
       <button type="button" data-k="month" onclick="stSetKind('month')">月</button>
@@ -10935,7 +10956,7 @@ function saveFunModal(){
    任何弹窗（含以后新加的）显示时：页面不加滚动条、手指拖不动背景、也点不到弹窗后面的内容。
    原理：监听 DOM 变化，发现可见弹窗就给 body 加 modal-open；弹窗全关掉自动解除。 */
 (function(){
-  const MODAL_SEL = ".modal-overlay,.link-modal,.lightbox,.note-modal,.add-modal,.img-edit-modal,.export-modal,.import-modal,.restore-modal,.title-modal,[id$='Modal']";
+  const MODAL_SEL = ".modal-overlay,.link-modal,.lightbox,.note-modal,.add-modal,.img-edit-modal,.export-modal,.import-modal,.restore-modal,.title-modal,.acct-pop,[id$='Modal']";
   function anyModalOpen(){
     const list = document.querySelectorAll(MODAL_SEL);
     for(let i = 0; i < list.length; i++){
@@ -13968,25 +13989,91 @@ function openEventModal(id){
 
 /* ---- 统计 ---- */
 let _stKind = "month", _stRefDs = "", _stCusA = "", _stCusB = "", _stAcct = "";
+function stStatAccounts(){
+  return (typeof visibleAccounts === "function" ? visibleAccounts() : loadAccounts()).filter(a => a.id !== "acct_anni" && a.type !== "anni" && a.type !== "period");
+}
+function updateStAcctPill(){
+  const ico = document.getElementById("stAcctIco"), tx = document.getElementById("stAcctTx");
+  if(!ico || !tx) return;
+  const accts = stStatAccounts();
+  const a = _stAcct ? accts.find(x => x.id === _stAcct) : null;
+  if(!a){
+    ico.className = "st-acct-ico all";
+    ico.style.background = ""; ico.innerHTML = "";
+    tx.textContent = "全部账户";
+    return;
+  }
+  const av = String(a.avatar || "").trim();
+  ico.className = "st-acct-ico one";
+  ico.style.background = av ? ((a.color || "#9aa6b8") + "22") : (a.color || "#9aa6b8");
+  ico.innerHTML = av ? avaInner(a) : "";
+  tx.textContent = a.name || "账户";
+}
 function stFillAcctSel(){
-  const sel = document.getElementById("stAcctSel"); if(!sel) return;
-  const accts = (typeof visibleAccounts === "function" ? visibleAccounts() : loadAccounts()).filter(a => a.id !== "acct_anni" && a.type !== "anni" && a.type !== "period");
-  let h = '<option value="">全部账户</option>';
+  const accts = stStatAccounts();
+  if(_stAcct && !accts.some(a => a.id === _stAcct)) _stAcct = "";
+  updateStAcctPill();
+}
+function renderStAcctPop(){
+  const pop = document.getElementById("stAcctPop"); if(!pop) return;
+  const accts = stStatAccounts();
+  let html = '<div class="ap-scroll">';
+  html += '<div class="ap-row' + (!_stAcct ? " on" : "") + '" onclick="stAcctPick(\'\')">'
+    + '<span class="ap-cb">' + (!_stAcct ? "✓" : "") + "</span>"
+    + '<span class="ap-dot" style="background:conic-gradient(#4fc3f7,#ff7597,#ffb74d,#7ed957,#b388ff,#4fc3f7)"></span>'
+    + '<span class="ap-name">全部账户</span></div>';
   acctGroupsOrdered().forEach(k => {
     const g = { k: k, t: acctGroupName(k) };
     const items = accts.filter(a => acctGroupOf(a) === g.k);
     if(!items.length) return;
-    h += '<optgroup label="' + escapeHtml(g.t) + '">' + items.map(a => {
-      const _av = (a.avatar && !/^(data:|https?:)/.test(a.avatar)) ? a.avatar : (typeof lstColorEmoji === "function" ? lstColorEmoji(a.color) : "⚪");
-      return '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(_av + " " + (a.name || "")) + "</option>";
-    }).join("") + "</optgroup>";
+    html += '<div class="ap-group"><i></i>' + escapeHtml(g.t) + "</div>";
+    items.forEach(a => {
+      const on = _stAcct === a.id;
+      html += '<div class="ap-row' + (on ? " on" : "") + '" onclick="stAcctPick(\'' + escapeHtml(a.id) + '\')">'
+        + '<span class="ap-cb">' + (on ? "✓" : "") + "</span>"
+        + (a.avatar ? '<span class="ap-ava">' + avaInner(a) + "</span>" : '<span class="ap-dot" style="background:' + (a.color || "#9aa6b8") + '"></span>')
+        + '<span class="ap-name">' + escapeHtml(a.name || "") + "</span>"
+        + (a.type === "track" || a.type === "list" ? '<span class="ap-tag">自动</span>' : "")
+        + "</div>";
+    });
   });
-  sel.innerHTML = h;
-  if(_stAcct && !accts.some(a => a.id === _stAcct)) _stAcct = "";
-  sel.value = _stAcct;
+  html += "</div>";
+  pop.innerHTML = html;
 }
-function stAcctChange(){
-  _stAcct = (document.getElementById("stAcctSel") || {}).value || "";
+function stPositionAcctPop(){
+  const pop = document.getElementById("stAcctPop"), pill = document.getElementById("stAcctPill");
+  if(!pop || !pill) return;
+  const r = pill.getBoundingClientRect();
+  const w = Math.min(330, window.innerWidth - 20);
+  pop.style.width = w + "px";
+  let left = r.right - w;
+  left = Math.max(10, Math.min(left, window.innerWidth - w - 10));
+  pop.style.left = Math.round(left) + "px";
+  pop.style.top = Math.round(r.bottom + 8) + "px";
+}
+function toggleStAcctPop(e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  const pop = document.getElementById("stAcctPop"), mask = document.getElementById("stAcctPopMask");
+  if(!pop) return;
+  if(pop.classList.contains("open")) return closeStAcctPop();
+  renderStAcctPop();
+  stPositionAcctPop();
+  pop.classList.add("open");
+  if(mask) mask.classList.add("open");
+  lockPageScroll(true);
+  setTimeout(stPositionAcctPop, 0);
+}
+function closeStAcctPop(){
+  const pop = document.getElementById("stAcctPop"), mask = document.getElementById("stAcctPopMask");
+  const wasOpen = !!(pop && pop.classList.contains("open"));
+  if(pop) pop.classList.remove("open");
+  if(mask) mask.classList.remove("open");
+  if(wasOpen) lockPageScroll(false);
+}
+function stAcctPick(id){
+  _stAcct = id || "";
+  updateStAcctPill();
+  closeStAcctPop();
   renderStat();
 }
 function openStatModal(){
@@ -14002,6 +14089,7 @@ function openStatModal(){
   renderStat();
 }
 function closeStatModal(){
+  closeStAcctPop();
   const m = document.getElementById("statModal");
   if(m) m.style.display = "none";
 }
