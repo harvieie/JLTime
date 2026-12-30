@@ -833,16 +833,16 @@ button{border-radius:12px;}
 .cal-head .acct-pill{position:absolute;left:50%;transform:translateX(-50%);max-width:46%;}
 .cal-today-up{display:inline-flex;align-items:center;gap:3px;padding:0 11px!important;}
 .cal-up-arr{font-style:normal;font-size:13px;font-weight:700;color:#8a94a6;line-height:1;}
-.lst-up-banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:99960;display:flex;align-items:center;gap:10px;background:rgba(34,38,48,.94);color:#fff;font-size:12.5px;padding:8px 12px 8px 14px;border-radius:18px;box-shadow:0 8px 24px rgba(20,20,30,.28);transition:transform .28s ease,opacity .28s ease;opacity:0;pointer-events:none;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:nowrap;}
+.lst-up-banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 56px);transform:translate(-50%,-140%);z-index:99960;display:flex;align-items:center;gap:10px;background:rgba(34,38,48,.94);color:#fff;font-size:12.5px;padding:8px 12px 8px 14px;border-radius:18px;box-shadow:0 8px 24px rgba(20,20,30,.28);transition:transform .28s ease,opacity .28s ease;opacity:0;pointer-events:none;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:nowrap;}
 .lst-up-banner.show{transform:translate(-50%,0);opacity:1;pointer-events:auto;}
 .lst-up-banner>span{white-space:nowrap;}
 .lst-up-banner .up-btns{display:flex;align-items:center;gap:8px;flex:none;}
 .lst-up-banner .up-no{position:relative;width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;}
 .lst-up-banner .up-no svg{position:absolute;inset:0;width:30px;height:30px;transform:rotate(-90deg);pointer-events:none;}
 .lst-up-banner .up-no circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2;}
-.lst-up-banner .up-no circle.ring{stroke:#ff9fbb;stroke-width:2;stroke-linecap:round;stroke-dasharray:81.68;stroke-dashoffset:0;}
+.lst-up-banner .up-no circle.ring{stroke:#ff9fbb;stroke-width:2;stroke-linecap:round;stroke-dasharray:81.68;stroke-dashoffset:81.68;}
 .lst-up-banner.show .up-no circle.ring{animation:upRing 4s linear forwards;}
-@keyframes upRing{from{stroke-dashoffset:0}to{stroke-dashoffset:81.68}}
+@keyframes upRing{from{stroke-dashoffset:81.68}to{stroke-dashoffset:0}}
 .lst-up-banner button{border:0;border-radius:50%;width:30px;height:30px;padding:0;font-size:12.5px;font-weight:700;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;}
 .lst-up-banner button.yes{background:#ff7da9;color:#fff;}
 .lst-up-banner button.no{background:rgba(255,255,255,.16);color:#e6eaf1;}
@@ -9685,8 +9685,9 @@ function lstInlineById(lid, f, anchorEl){
 
 /* ---------- 格子 / 行 / 分类 ---------- */
 function lstCellNA(v){
-  const t = String(v == null ? "" : v).trim();
-  return t === "/" || t === "／";
+  const t = String(v == null ? "" : v).replace(/[\s\uFE0F]/g, "");
+  if(!t) return false;
+  return /^[\/／xX×✕✖✗✘☓⨯╳❌ｘＸ]+$/.test(t);
 }
 function lstCellTap(lid, si, ii, mid, ev){
   if(ev && ev.target && ev.target.closest && ev.target.closest(".lst-cell-inp,.lst-cell.editing")) return;
