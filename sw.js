@@ -4,7 +4,7 @@
         - 后台用 ETag 条件请求校验（304 不耗流量），发现版本变了才给页面发消息，页面自己刷新一次
         - 图片等静态资源仍然缓存优先、只存 200
         - data/（云端备份）永不进缓存 */
-const CACHE = 'jltime-v46';
+const CACHE = 'jltime-v47';
 const ETAG_KEY = './__page_etag';
 
 self.addEventListener('install', e => {
