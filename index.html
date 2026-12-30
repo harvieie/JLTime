@@ -9923,9 +9923,11 @@ function lstInlineById(lid, f, anchorEl){
 
 /* ---------- 格子 / 行 / 分类 ---------- */
 function lstCellNA(v){
-  const t = String(v == null ? "" : v).replace(/[\s\uFE0F]/g, "");
+  const raw = String(v == null ? "" : v);
+  if(/[✕✖✗✘☓⨯╳❌]/.test(raw)) return true;
+  const t = raw.replace(/[\s\uFE0F]/g, "");
   if(!t) return false;
-  return /^[\/／xX×✕✖✗✘☓⨯╳❌ｘＸ]+$/.test(t);
+  return /^[\/／xX×ｘＸ]+$/.test(t);
 }
 function lstCellTap(lid, si, ii, mid, ev){
   if(ev && ev.target && ev.target.closest && ev.target.closest(".lst-cell-inp,.lst-cell.editing")) return;
@@ -10139,10 +10141,10 @@ function lstRowMenu(ev, lid, si, ii){
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'up\')">上移一行</button>'
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'down\')">下移一行</button>'
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'addbelow\')">下加一行</button>'
-    + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'block\')">' + (it.blocked ? "取消屏蔽这一行" : "屏蔽这一行") + '</button>'
-    + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'hide\')">隐藏这一行</button>'
-    + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'clear\')">清空这一行</button>'
-    + '<button class="lst-sheet-btn danger" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'del\')">删除这一行</button>');
+    + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'block\')">' + (it.blocked ? "取消屏蔽该行" : "屏蔽该行") + '</button>'
+    + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'hide\')">隐藏该行</button>'
+    + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'clear\')">清空该行</button>'
+    + '<button class="lst-sheet-btn danger" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'del\')">删除该行</button>');
   return false;
 }
 function lstRowSave(lid, si, ii){
@@ -10176,14 +10178,14 @@ function lstSecMenu(ev, lid, si){
   lstSheetOpen("<h4>分类设置 · " + escapeHtml(s.name) + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
     + '<div class="lst-sheet-row"><span class="lk">名称</span><input type="text" id="lstSecName" value="' + escapeHtml(s.name) + '"></div>'
     + '<button class="lst-sheet-btn pri" onclick="lstSecSave(\'' + lid + '\',' + si + ')">保存名称</button>'
-    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'addrow\')">在这一类加一行</button>'
+    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'addrow\')">在该类加一行</button>'
     + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'addsec\')">这类下加一类</button>'
-    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'up\')">这一行上移</button>'
-    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'down\')">这一行下移</button>'
-    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'hide\')">隐藏这一行</button>'
-    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'clear\')">清空这一列</button>'
+    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'up\')">该行上移</button>'
+    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'down\')">该行下移</button>'
+    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'hide\')">隐藏该行</button>'
+    + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'clear\')">清空该列</button>'
     + (si > 0 ? '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'merge\')">合并到上一行</button>' : "")
-    + '<button class="lst-sheet-btn danger" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'del\')">删除这一行</button>');
+    + '<button class="lst-sheet-btn danger" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'del\')">删除该行</button>');
   return false;
 }
 function lstSecSave(lid, si){
@@ -10221,8 +10223,8 @@ function lstMemberMenu(lid, mid){
     + '<button class="lst-sheet-btn" onclick="lstMemberHideToggle(\'' + lid + '\',\'' + mid + '\')">' + (m.hidden ? "显示该列" : "隐藏该列") + "</button>"
     + '<button class="lst-sheet-btn" onclick="lstMergeCol(\'' + lid + '\',\'' + mid + '\')">合并该列</button>'
     + (merged ? '<button class="lst-sheet-btn" onclick="lstSplitCol(\'' + lid + '\',\'' + mid + '\')">拆分该列</button>' : "")
-    + '<button class="lst-sheet-btn" onclick="lstClearCol(\'' + lid + '\',\'' + mid + '\')">清空这一列</button>'
-    + '<button class="lst-sheet-btn danger" onclick="lstDelUser(\'' + lid + '\',\'' + mid + '\')">删除这一列</button>');
+    + '<button class="lst-sheet-btn" onclick="lstClearCol(\'' + lid + '\',\'' + mid + '\')">清空该列</button>'
+    + '<button class="lst-sheet-btn danger" onclick="lstDelUser(\'' + lid + '\',\'' + mid + '\')">删除该列</button>');
 }
 function lstMemberMoveLeft(lid, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
