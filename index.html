@@ -871,6 +871,8 @@ body.dark .cal-cost-total{background:#2a1f26;color:#ff8fa8;}
 body.dark .cr-cost{color:#ff9db4;}
 body.dark .ev-cost-del{background:#3a2430;color:#ff8fa8;}
 .st-sheet{max-height:86vh;display:flex;flex-direction:column;}
+.st-acct-sel{position:absolute;right:2px;top:50%;transform:translateY(-50%);max-width:118px;height:30px;border:1px solid #e8ecf3;border-radius:10px;background:#f7f8fc;color:#4a5568;font-size:12px;font-weight:600;padding:0 4px 0 8px;outline:none;text-overflow:ellipsis;}
+body.dark .st-acct-sel{background:#262b35;color:#dfe5ee;border-color:#3a4150;}
 .st-kinds{display:flex;gap:6px;padding:2px 2px 8px;}
 .st-kinds button{flex:1;height:32px;border:0;border-radius:10px;background:#f4f6fb;color:#6b7585;font-size:12.5px;font-weight:600;}
 .st-kinds button.on{background:#ffe8ef;color:#ff5a72;}
@@ -1268,7 +1270,7 @@ body.dark #evNoteText,body.dark .ev-note-prev-box{background:#2b2e35;color:#e6e6
 .ev-noterow textarea{width:100%;border:none;background:transparent;outline:none;font-family:inherit;font-size:15px;color:#23272e;resize:none;height:44px;padding:8px 0;}
 /* 重复选择 */
 .rep-sheet{background:#f2f3f5;padding:10px 10px 14px;border-radius:22px;}
-.rep-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px;}
+.rep-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px;position:relative;}
 .rep-head b{font-size:16px;color:#23272e;}
 .rep-head button{width:32px;height:32px;border:none;background:transparent;font-size:20px;color:#23272e;cursor:pointer;line-height:1;}
 .rep-head span{width:32px;}
@@ -2229,7 +2231,7 @@ body.dark .fav-sel{background:#2a2d34;border-color:#3a3e48;color:#e6e6e6;}
 <!-- 统计 -->
 <div class="modal-overlay" id="statModal">
   <div class="modal-box st-sheet" style="max-width:420px;">
-    <div class="rep-head"><button type="button" onclick="closeStatModal()">‹</button><b>统计</b><span></span></div>
+    <div class="rep-head"><button type="button" onclick="closeStatModal()">‹</button><b>统计</b><span></span><select id="stAcctSel" class="st-acct-sel" onchange="stAcctChange()" aria-label="选择账户"><option value="">全部账户</option></select></div>
     <div class="st-kinds">
       <button type="button" data-k="week" onclick="stSetKind('week')">周</button>
       <button type="button" data-k="month" onclick="stSetKind('month')">月</button>
@@ -13382,8 +13384,27 @@ function openEventModal(id){
 
 
 /* ---- 统计 ---- */
-let _stKind = "month", _stRefDs = "", _stCusA = "", _stCusB = "";
+let _stKind = "month", _stRefDs = "", _stCusA = "", _stCusB = "", _stAcct = "";
+function stFillAcctSel(){
+  const sel = document.getElementById("stAcctSel"); if(!sel) return;
+  const accts = (typeof visibleAccounts === "function" ? visibleAccounts() : loadAccounts()).filter(a => a.id !== "acct_anni" && a.type !== "anni" && a.type !== "period");
+  let h = '<option value="">全部账户</option>';
+  [{ k: "self", t: "自建" }, { k: "func", t: "功能" }, { k: "user", t: "用户" }].forEach(g => {
+    const items = accts.filter(a => acctGroupOf(a) === g.k);
+    if(!items.length) return;
+    h += '<optgroup label="' + g.t + '">' + items.map(a => '<option value="' + escapeHtml(a.id) + '">' + escapeHtml((a.avatar ? a.avatar + " " : "") + (a.name || "")) + "</option>").join("") + "</optgroup>";
+  });
+  sel.innerHTML = h;
+  if(_stAcct && !accts.some(a => a.id === _stAcct)) _stAcct = "";
+  sel.value = _stAcct;
+}
+function stAcctChange(){
+  _stAcct = (document.getElementById("stAcctSel") || {}).value || "";
+  renderStat();
+}
 function openStatModal(){
+  _stAcct = "";
+  stFillAcctSel();
   _stRefDs = calSel || todayYmd();
   if(!_stCusA){ _stCusA = _stRefDs; _stCusB = _stRefDs; }
   const a = document.getElementById("stCusA"), b = document.getElementById("stCusB");
@@ -13463,6 +13484,7 @@ function renderStat(){
   };
   // 事项
   loadEvents().forEach(function(e){
+    if(_stAcct && e.account !== _stAcct) return;
     let hit = 0, d0 = parseYmd(e.date), d1 = parseYmd(e.end || e.date);
     if(!d0) return;
     if(!d1 || d1 < d0) d1 = d0;
@@ -13494,7 +13516,7 @@ function renderStat(){
     });
   });
   // 轨迹卡片
-  loadCards().forEach(function(c){
+  if(!_stAcct || _stAcct === ACCT_TRACK) loadCards().forEach(function(c){
     const d0 = parseYmd(c.date); if(!d0) return;
     const d1 = parseYmd(c.end || c.date) || d0;
     const dayMap = {};
