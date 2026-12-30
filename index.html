@@ -905,8 +905,8 @@ body.dark .ev-inc-del{background:#16281f;color:#5fd39b;}
 
 .cal-line.se{left:calc(50% - 12.5px);right:calc(50% - 12.5px);border-radius:2px;}
 .cal-line[data-n]{right:11px;}
-.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:-12px;bottom:0;width:12px;text-align:center;font-size:7.5px;line-height:9px;height:9px;color:#8f9cb0;font-weight:700;font-style:normal;}
-.cal-line.alt[data-n]::after{bottom:9px;}
+.cal-line[data-n]::after{content:attr(data-n);position:absolute;right:-12px;bottom:var(--nb,0);width:12px;text-align:center;font-size:7.5px;line-height:9px;height:9px;color:#8f9cb0;font-weight:700;font-style:normal;}
+
 .cal-cell.other{opacity:.45;}
 .cal-cell.sel{background:#eef4ff;box-shadow:inset 0 0 0 1.5px #b7cffd;}
 .cal-num{font-size:14.5px;width:25px;height:25px;line-height:25px;border-radius:8px;text-align:center;color:#3b4657;font-weight:600;flex:none;}
@@ -967,8 +967,8 @@ body.dark .cal-legend .lg-n{color:#ff9ec4;}
 .cal-add{border:none;background:#eef4ff;color:#2f80ed;border-radius:10px;font-size:12.5px;padding:6px 11px;cursor:pointer;font-weight:600;}
 .cal-daylist{min-width:0;}
 .cr-note{display:block;font-size:11px;color:#9aa6b8;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
-.cr-lmems{display:flex;flex-direction:row;flex-wrap:wrap;gap:2px;flex:none;width:32px;margin-top:3px;}
-.cr-lmav{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;line-height:1;overflow:hidden;}
+.cr-memn{display:inline-flex;align-items:center;gap:2px;margin-left:5px;vertical-align:middle;font-size:10.5px;color:#8b98ab;}
+.cr-lmav{width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8.5px;line-height:1;overflow:hidden;flex:none;}
 .cr-lmav i{width:6px;height:6px;border-radius:50%;display:block;}
 .cal-row{display:flex;align-items:flex-start;gap:9px;padding:8px 2px;border-bottom:1px dashed #f1f3f7;cursor:pointer;}
 .cal-row:last-child{border-bottom:none;}
@@ -1428,7 +1428,11 @@ mark.lst-hit{background:#ffd76a;color:#7a4d00;border-radius:3px;padding:0 1px;fo
 body.dark .lst-pop .lst-sortbtn{background:#33262e;color:#ff9fbb;}
 .lst-pop .pit{display:flex;align-items:center;gap:6px;padding:9px 9px;border-radius:11px;font-size:12.5px;color:#3b4657;background:#f8fafd;margin-bottom:5px;cursor:pointer;}
 .lst-pop .pit.cur{background:#ffe8ef;color:#ff5a72;font-weight:700;}
-.lst-pop .pit .sub{margin-left:auto;font-size:10.5px;color:#a6b1c1;flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lst-pop .pit .plab{flex:none;white-space:nowrap;}
+.lst-pop .pit .sub{margin-left:6px;flex:1;min-width:0;font-size:10.5px;color:#a6b1c1;overflow:hidden;white-space:nowrap;text-align:right;}
+.lst-pop .pit .sub .mq{display:inline-flex;white-space:nowrap;}
+.lst-pop .pit .sub .mq span{padding-left:24px;}
+.lst-pop .pit .sub .mq.run{animation:lstMq 5s linear infinite;}
 .lst-pop .pit.cur .sub{color:#ff9fbb;}
 .lst-pop .pit .tick{color:#ff5a72;font-size:12px;flex:none;}
 .lst-pop .pnone{text-align:center;color:#b6c0cf;font-size:12px;padding:12px;}
@@ -8932,10 +8936,18 @@ function lstRender(keepScroll){
     deck.innerHTML = '<div class="lst-empty"><div style="font-size:34px;">🗒</div><div>还没有清单</div><div style="font-size:11.5px;color:#c3ccd8;">点右上 ＋ 新建，或挑一个模板</div><button class="lst-sheet-btn pri" style="max-width:170px;" onclick="lstNew()">新建清单</button></div>';
     _lstCur = null; return;
   }
+  const oldSL = deck.scrollLeft;
+  const oldCard = deck.querySelector(".lst-card");
+  const oldST = oldCard ? oldCard.scrollTop : 0;
   deck.innerHTML = arr.map(l => lstCardHtml(l, st)).join("");
   if(!_lstCur || !arr.some(l => l.id === _lstCur)) _lstCur = arr[0].id;
   const idx = Math.max(0, arr.findIndex(l => l.id === _lstCur));
-  if(!keepScroll) requestAnimationFrame(() => { deck.scrollLeft = idx * deck.clientWidth; });
+  if(keepScroll){
+    deck.scrollLeft = idx * deck.clientWidth;
+    const c2 = deck.querySelector('.lst-card[data-card="' + _lstCur + '"]');
+    if(c2) c2.scrollTop = oldST;
+    requestAnimationFrame(() => { deck.scrollLeft = idx * deck.clientWidth; });
+  } else requestAnimationFrame(() => { deck.scrollLeft = idx * deck.clientWidth; });
   lstApplyMarquee();
 }
 function lstApplyMarquee(){
@@ -9043,12 +9055,24 @@ function lstPick(lid, f, anchorEl){
   h += '<div class="lst-pop-list">';
   if(!items.length) h += '<div class="pnone">还没有可选项</div>';
   items.forEach(it => {
-    h += '<div class="pit' + (it.cur ? " cur" : "") + '" data-cur="' + (it.cur ? 1 : 0) + '" data-lid="' + lid + '" data-f="' + f + '" data-val="' + escapeHtml(it.val) + '" data-end="' + escapeHtml(it.end || "") + '" onclick="lstPickApply(this)">' + escapeHtml(it.label) + '<span class="sub">' + escapeHtml(it.sub) + "</span>" + (it.cur ? '<span class="tick">✓</span>' : "") + "</div>";
+    h += '<div class="pit' + (it.cur ? " cur" : "") + '" data-cur="' + (it.cur ? 1 : 0) + '" data-lid="' + lid + '" data-f="' + f + '" data-val="' + escapeHtml(it.val) + '" data-end="' + escapeHtml(it.end || "") + '" onclick="lstPickApply(this)"><span class="plab">' + escapeHtml(it.label) + '</span><span class="sub">' + escapeHtml(it.sub) + "</span>" + (it.cur ? '<span class="tick">✓</span>' : "") + "</div>";
   });
   h += "</div>";
   if(f !== "date") h += '<div style="text-align:center;font-size:11px;color:#b6c0cf;padding:4px 0 0;" onclick="lstPopCloseOnly();lstInlineById(\'' + lid + '\',\'' + f + '\')">✎ 在原位置手动输入</div>';
   lstPopOpen(h, anchorEl || document.querySelector('.lst-card[data-card="' + lid + '"] .lst-chip[data-f="' + f + '"]'));
-  setTimeout(() => { const c = document.querySelector("#lstPop .pit[data-cur='1']"); if(c && c.scrollIntoView) c.scrollIntoView({ block: "center" }); }, 60);
+  setTimeout(() => { const c = document.querySelector("#lstPop .pit[data-cur='1']"); if(c && c.scrollIntoView) c.scrollIntoView({ block: "center" }); lstPitMarquee(); }, 60);
+}
+function lstPitMarquee(){
+  document.querySelectorAll("#lstPop .pit .sub").forEach(sb => {
+    if(sb.querySelector(".mq")) return;
+    const t = sb.textContent || "";
+    if(!t) return;
+    const w = sb.scrollWidth;
+    if(w <= sb.clientWidth + 2) return;
+    sb.innerHTML = '<span class="mq run"><span>' + escapeHtml(t) + '</span><span>' + escapeHtml(t) + '</span></span>';
+    const mq = sb.firstChild;
+    if(mq) mq.style.animationDuration = Math.max(4, w / 22) + "s";
+  });
 }
 function lstPickSortToggle(lid, f){
   if(!window._lstPickSort) window._lstPickSort = {};
@@ -9109,8 +9133,8 @@ function lstInlineById(lid, f){
     if(done) return; done = true;
     const v = inp.value.trim();
     if(isDate){
-      if(v){ l.date = v; if(!l.end || l.end < l.date) l.end = l.date; l.ts = Date.now(); saveLstState(st); }
-    } else { l[f] = v; l.ts = Date.now(); saveLstState(st); }
+      if(v){ l.date = v; if(!l.end || l.end < l.date) l.end = l.date; saveLstState(st); }
+    } else { l[f] = v; saveLstState(st); }
     lstRender(true);
   };
   inp.onblur = commit;
@@ -12677,9 +12701,11 @@ function renderCalendar(){
       cls.push(mk || "pd-safe");
     }
     let lines = "";
-    (lineMap[ds] || []).forEach(L => {
-      lines += '<i class="cal-line ' + L.cls + (L.lane % 2 ? " alt" : "") + '"' + (L.n > 1 ? ' data-n="' + L.n + '"' : "")
-        + ' style="background:' + L.color + ';bottom:' + (2 + L.lane * 4) + 'px"></i>';
+    const cLines = (lineMap[ds] || []).slice().sort((a, b) => a.lane - b.lane);
+    const cN = cLines.length;
+    cLines.forEach((L, r) => {
+      lines += '<i class="cal-line ' + L.cls + '"' + (L.n > 1 ? ' data-n="' + L.n + '"' : "")
+        + ' style="background:' + L.color + ';bottom:' + (2 + (cN - 1 - r) * 4) + 'px;--nb:' + (-9 * r) + 'px"></i>';
     });
     // 地点拼音首字母：竖排在连线天数数字的上方（同一天多处地点合并成一列）
     let locHtml = "";
@@ -12716,7 +12742,8 @@ function renderCalendar(){
     const hd = holOf(ds);
     const holBadge = hd ? '<span class="cal-hol ' + (hd.off > 0 ? "off" : "work") + '">' + (hd.off > 0 ? "休" : "班") + "</span>" : "";
     const lunTxt = lunarLabel(ds);
-    html += '<div class="' + cls.join(" ") + '" data-date="' + ds + '" onclick="calPickDay(\'' + ds + '\')">'
+    const cellStyle = cN > 1 ? ' style="min-height:calc(56px + ' + ((cN - 1) * 4) + 'px);"' : "";
+    html += '<div class="' + cls.join(" ") + '" data-date="' + ds + '"' + cellStyle + ' onclick="calPickDay(\'' + ds + '\')">'
       + holBadge
       + '<span class="cal-num">' + d.getDate() + "</span>"
       + (lunTxt ? '<span class="cal-lunar">' + lunTxt + "</span>" : "")
@@ -12879,13 +12906,13 @@ function renderCalDay(vis, idx){
       try{
         const _ls = (typeof lstFindList === "function") ? lstFindList(loadLstState(), r.lstId) : null;
         if(_ls && _ls.members && _ls.members.length){
-          lmems = '<span class="cr-lmems">' + _ls.members.map(m => '<span class="cr-lmav" style="background:' + (m.color || "#ffb74d") + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + (m.color || "#ffb74d") + '"></i>') + "</span>").join("") + "</span>";
+          lmems = _ls.members.map(m => '<span class="cr-memn"><span class="cr-lmav" style="background:' + (m.color || "#ffb74d") + '22;">' + (m.avatar ? escapeHtml(m.avatar) : '<i style="background:' + (m.color || "#ffb74d") + '"></i>') + "</span>" + escapeHtml(m.name || "") + "</span>").join("");
         }
       }catch(e){}
     }
     return '<div class="cal-row" onclick="calOpenItem(\'' + r.kind + '\',\'' + r.id + '\')">'
-      + av + lmems + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
-      + '<span class="cr-sub">' + escapeHtml(r.sub || "") + "</span>"
+      + av + '<span class="cr-main"><span class="cr-title">' + escapeHtml(r.title) + "</span>"
+      + '<span class="cr-sub">' + escapeHtml(r.sub || "") + lmems + "</span>"
       + noteHtml
       + (evCostsTotal(r.costs) > 0 ? '<span class="cr-cost">支出 ¥' + (Math.round(evCostsTotal(r.costs) * 100) / 100) + (evCostsBrief(r.costs) ? " · " + escapeHtml(evCostsBrief(r.costs)) : "") + "</span>" : "")
       + (evCostsTotal(r.incomes) > 0 ? '<span class="cr-inc">收入 ¥' + (Math.round(evCostsTotal(r.incomes) * 100) / 100) + (evCostsBrief(r.incomes) ? " · " + escapeHtml(evCostsBrief(r.incomes)) : "") + "</span>" : "")
