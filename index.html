@@ -12864,6 +12864,8 @@ function updateAcctPill(){
 function renderAcctPop(){
   const pop = document.getElementById("acctPop");
   if(!pop) return;
+  const oldSc = pop.querySelector(".ap-scroll");
+  const oldTop = oldSc ? oldSc.scrollTop : 0;
   const accts = visibleAccounts(), sel = loadAcctSel();
   const allOn = allAcctSelected();
   let html = '<div class="ap-scroll"><div class="ap-row' + (allOn ? " on" : "") + '" onclick="toggleAcctRow(\'__all__\')">'
@@ -12888,6 +12890,8 @@ function renderAcctPop(){
   html += '</div><div class="ap-foot"><button onclick="closeAcctPop();openAcctModal()">账户管理</button>'
     + '<button onclick="closeAcctPop();openEventModal()">＋ 新增事项</button></div>';
   pop.innerHTML = html;
+  const sc = pop.querySelector(".ap-scroll");
+  if(sc) sc.scrollTop = oldTop;
 }
 function toggleAcctPop(e){
   if(e && e.stopPropagation) e.stopPropagation();
