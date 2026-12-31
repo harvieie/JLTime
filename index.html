@@ -1408,12 +1408,12 @@ body.dark .lk-tip{color:#7c8494;}
 @media(hover:hover){.cal-head .cal-up-btn:active{background:#ffe3ee;}}
 /* 今天按钮：手动无背景 / 自动、不在今天时有背景 */
 #calTodayBtn{min-width:66px;justify-content:center;}
-#calTodayBtn.cal-today-manual{background:transparent!important;border-color:transparent!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
-#calTodayBtn.cal-today-manual:hover,#calTodayBtn.cal-today-manual:focus,#calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:transparent!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
+#calTodayBtn.cal-today-manual{background:transparent!important;border-color:var(--line-soft,#ffd9e6)!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
+#calTodayBtn.cal-today-manual:hover,#calTodayBtn.cal-today-manual:focus,#calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:var(--line-mid,#ffb6cc)!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
 #calTodayBtn.cal-today-on{background:var(--tint,#fff0f6)!important;border-color:var(--line-soft,#ffd9e6)!important;color:var(--on-tint,#d4407a)!important;}
 #calTodayBtn.cal-today-on:hover,#calTodayBtn.cal-today-on:focus,#calTodayBtn.cal-today-on:active{background:var(--tint-2,#ffe3ee)!important;border-color:var(--line-mid,#ffd9e6)!important;color:var(--on-tint,#d4407a)!important;}
-body.dark #calTodayBtn.cal-today-manual{background:transparent!important;border-color:transparent!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
-body.dark #calTodayBtn.cal-today-manual:hover,body.dark #calTodayBtn.cal-today-manual:focus,body.dark #calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:transparent!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
+body.dark #calTodayBtn.cal-today-manual{background:transparent!important;border-color:color-mix(in srgb,var(--line) 30%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
+body.dark #calTodayBtn.cal-today-manual:hover,body.dark #calTodayBtn.cal-today-manual:focus,body.dark #calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:color-mix(in srgb,var(--line) 42%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
 body.dark #calTodayBtn.cal-today-on{background:var(--tint-d2,#3a2a30)!important;border-color:color-mix(in srgb,var(--line) 30%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;}
 body.dark #calTodayBtn.cal-today-on:hover,body.dark #calTodayBtn.cal-today-on:focus,body.dark #calTodayBtn.cal-today-on:active{background:var(--tint-d,#4a2b36)!important;border-color:color-mix(in srgb,var(--line) 40%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;}
 #calTodayBtn .cal-up-arr.down{font-size:12px;}
@@ -1457,22 +1457,21 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-deck::-webkit-scrollbar{display:none;}
 .lst-card{flex:0 0 100%;max-width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 24px);box-sizing:border-box;}
 /* 顶部三个可点胶囊：日期 / 标题 / 地点（颜色跟随列表色） */
-.lst-bar{display:flex;align-items:stretch;gap:5px;padding:2px 0 10px;}
+.lst-bar{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);align-items:stretch;gap:5px;padding:2px 0 10px;}
 .lst-chip.editing{border-color:var(--primary)!important;box-shadow:0 0 0 2px rgba(255,125,169,.16);}
-.lst-chip{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 7px 5px 8px;border-radius:12px;background:#fff;border:1.5px solid color-mix(in srgb, var(--lc,#ff9ab5) 38%, #fff);box-shadow:0 2px 8px color-mix(in srgb, var(--lc,#ff9ab5) 14%, transparent);position:relative;cursor:pointer;}
+.lst-chip{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 7px 5px 8px;border-radius:12px;background:#fff;border:1.5px solid color-mix(in srgb, var(--lc,#ff9ab5) 38%, #fff);box-shadow:0 2px 8px color-mix(in srgb, var(--lc,#ff9ab5) 14%, transparent);position:relative;cursor:pointer;}
 .lst-chip i{font-style:normal;font-size:9.5px;color:color-mix(in srgb, var(--lc,#b3a5b1) 55%, #8a7a88);letter-spacing:.5px;line-height:1.2;}
 .lst-chip b{font-size:11px;font-weight:700;color:#3b4657;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;min-height:15px;}
 .lst-chip.empt b{color:#c3ccd8;font-weight:400;}
 .lst-chip s{position:absolute;right:4px;top:4px;font-size:9px;color:color-mix(in srgb, var(--lc,#c9d2de) 50%, #b8c2d1);text-decoration:none;}
-.lst-chip.date{flex:1.62;}
-.lst-chip.title{flex:1.02;}
-.lst-chip.title b{overflow:hidden;}
-.lst-chip.title b .lst-mq{display:inline-block;white-space:nowrap;}
-.lst-chip.title b .lst-mq{display:inline-flex;white-space:nowrap;}
-.lst-chip.title b .lst-mq span{padding-right:26px;}
-.lst-chip.title b .lst-mq.run{animation:lstMq 6s linear infinite;}
-@keyframes lstMq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.lst-chip.place{flex:0.9;}
+.lst-chip.title,.lst-chip.date{min-width:0;}
+.lst-chip b{overflow:hidden;}
+.lst-chip b .lst-mq{display:inline-flex;white-space:nowrap;}
+.lst-chip b .lst-mq span{padding-right:26px;}
+.lst-chip b .lst-mq.run{animation:lstMq 6s linear infinite;}
+@keyframes lstMq{0%,14%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.lst-chip.place{align-items:center;text-align:center;}
+.lst-chip.place i,.lst-chip.place b{text-align:center;width:100%;}
 .lst-chip .lst-inline{font-size:11.5px;font-weight:700;}
 /* 表格 */
 .lst-sheet2{background:#fff;border:1px solid color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(180,160,175,.09);}
@@ -9415,8 +9414,17 @@ function lstDays(l){
 }
 function lstFmtDate(l){
   if(!l || !l.date) return "";
-  const e = (l.end && l.end !== l.date) ? l.end : "";
-  return e ? (l.date + " → " + e) : l.date;
+  const s = String(l.date).slice(0, 10);
+  const base = s.replace(/-/g, ".");
+  const end = l.end ? String(l.end).slice(0, 10) : "";
+  if(!end || end === s) return base;
+  const a = s.split("-"), b = end.split("-");
+  let tail;
+  if(a[0] !== b[0]) tail = end.replace(/-/g, ".");
+  else if(a[1] !== b[1]) tail = b[1] + "." + b[2];
+  else tail = b[2];
+  const days = lstDays(l);
+  return base + "-" + tail + (days > 1 ? "（" + days + "天）" : "");
 }
 function lstMembersOf(l, st){
   const src = (l.members && l.members.length) ? l.members : ((st && st.members) || []);
@@ -9632,7 +9640,7 @@ function lstCardHtml(l, st){
     + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date" onclick="lstChipTap(event,\'' + l.id + '\',\'date\',this)"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
     + "</div>";
 
-  let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab" onclick="lstAllSecToggle(event,\'' + l.id + '\')" title="折叠/展开所有分类"><span class="cv' + (allSecCollapsed ? " rot" : "") + '">▾</span><b>用户</b>' + (days > 1 ? "<em>" + days + "天</em>" : "") + "</div>";
+  let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab" onclick="lstAllSecToggle(event,\'' + l.id + '\')" title="折叠/展开所有分类"><span class="cv' + (allSecCollapsed ? " rot" : "") + '">▾</span><b>用户</b></div>';
   ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + "</span></div>"; });
   if(!ms.length) usr += '<div class="lst-u" onclick="lstAddUserDrop(event,\'' + l.id + '\')"><span class="nm" style="color:#c3ccd8;">＋ 添加用户</span></div>';
   usr += '<div class="lst-u add" onclick="lstAddUserDrop(event,\'' + l.id + '\')" title="添加用户">＋</div></div>';
@@ -9878,7 +9886,7 @@ function lstRender(keepScroll){
   lstApplyMarquee();
 }
 function lstApplyMarquee(){
-  document.querySelectorAll(".lst-card .lst-chip.title b").forEach(b => {
+  document.querySelectorAll(".lst-card .lst-chip b").forEach(b => {
     if(!b || b.querySelector(".lst-inline")) return;
     const t = b.textContent || "";
     b.innerHTML = '<span class="lst-mq"><span>' + escapeHtml(t) + '</span><span>' + escapeHtml(t) + "</span></span>";
@@ -9887,7 +9895,7 @@ function lstApplyMarquee(){
     const w = sp.firstChild ? sp.firstChild.getBoundingClientRect().width : sp.scrollWidth / 2;
     if(w > b.clientWidth + 2){
       sp.classList.add("run");
-      sp.style.animationDuration = Math.max(4.5, w / 22) + "s";
+      sp.style.animationDuration = Math.max(5, w / 22 + 1.3) + "s";
     } else {
       b.textContent = t;
     }
@@ -11009,7 +11017,7 @@ function lstSearchRun(){
     const days = lstDays(l);
     const ms = lstMembersOf(l, st).map(m => m.name).join(" ");
     return '<div class="lst-si" onclick="lstJump(\'' + l.id + '\',' + (secHits[0] ? "'" + secHits[0].replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'" : "null") + ')">'
-      + '<div class="lst-si-l"><div class="lst-si-d">' + lstHl(d, q) + (days > 1 ? "<i>" + days + "天</i>" : "") + (l.place ? '<em>' + lstHl(l.place, q) + "</em>" : "") + "</div>"
+      + '<div class="lst-si-l"><div class="lst-si-d">' + lstHl(d, q) + (l.place ? '<em>' + lstHl(l.place, q) + "</em>" : "") + "</div>"
       + '<div class="lst-si-t">' + lstHl(l.title || "清单", q) + "</div>"
       + (ms ? '<div class="lst-si-u">' + lstHl(ms, q) + "</div>" : "")
       + (snips.length ? '<div class="lst-si-s">' + snips.slice(0, 3).map(x => lstHl(x, q)).join(" · ") + "</div>" : "") + "</div>"
@@ -14606,7 +14614,7 @@ function renderCalTodayBtn(){
   btn.classList.toggle("cal-today-on", !on || auto);
   if(on){
     if(auto){
-      btn.innerHTML = '<span>自动</span>';
+      btn.innerHTML = '<span>自动</span><i class="cal-up-arr">↑</i>';
       btn.setAttribute("aria-label", "自动上传已开启，点按切换为手动");
     }else{
       btn.innerHTML = '<span>手动</span><i class="cal-up-arr">↑</i>';
