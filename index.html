@@ -3124,7 +3124,7 @@ function editAmapKey(){
 <div class="restore-modal" id="restoreModal">
   <div class="restore-box">
     <h3>恢复云端数据（最近 → 最远）</h3>
-    <p style="color:#b45309;font-size:13px;margin-bottom:10px;">⚠️ 恢复会<strong>覆盖</strong>本地现有卡片及大标题，云端最多保留最近 10 个时间节点。</p>
+    <p style="color:#b45309;font-size:13px;margin-bottom:10px;">⚠️ 恢复会<strong>覆盖</strong>本地现有卡片及大标题，云端最多保留最近 10 个时间节点，且至少保留最近 3 个不同日期的版本。</p>
     <div class="restore-current" id="restoreCurrent">当前载入：本地数据</div>
     <div class="restore-list" id="restoreList"><div class="restore-tip">加载中…</div></div>
     <div class="link-buttons">
@@ -6258,20 +6258,27 @@ async function syncNodesIndex(files){
   }catch(e){ _nodesSyncSig = ""; /* 写失败：清掉签名，下次还会重试 */ }
 }
 
-// 超期清理：保留最近 maxNodes 个，但至少保留一个「不同日期」的版本，
-// 防止同一天反复误操作把历史版本全覆盖掉
+// 超期清理：保留最近 maxNodes 个，同时至少保留最近 3 个「不同日期」的版本（每个日期保留最新一份），
+// 防止同一天反复误操作把历史版本全覆盖掉；如果云端本身不足 3 个日期，就全部保护
 function nodesToDelete(files){
+  if(!Array.isArray(files) || !files.length) return [];
   const overflow = files.length - GH.maxNodes;
   if(overflow <= 0) return [];
-  const today = files[0].ts.slice(0, 8);
+  const keepDays = 3;
+  const protectedNames = new Set();
+  const seenDays = new Set();
+  for(const f of files){
+    const d = String(f.ts || "").slice(0, 8);
+    if(!d) continue;
+    if(!seenDays.has(d)){
+      seenDays.add(d);
+      protectedNames.add(f.name);
+      if(seenDays.size >= keepDays) break;
+    }
+  }
   const del = [];
   for(let i = files.length - 1; i >= 1 && del.length < overflow; i--){
-    const d = files[i].ts.slice(0, 8);
-    if(d !== today){
-      // 删了它之后，剩下的全是今天的 → 它是最后一个跨日版本，保留不删
-      const rest = files.slice(0, i).concat(files.slice(i + 1));
-      if(rest.every(f => f.ts.slice(0, 8) === today)) continue;
-    }
+    if(protectedNames.has(files[i].name)) continue;
     del.push(files[i]);
   }
   return del;
