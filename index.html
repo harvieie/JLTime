@@ -1483,12 +1483,12 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-u-lab .cv.rot{transform:rotate(-90deg);}
 .lst-u-lab b{font-size:11.5px;color:color-mix(in srgb, var(--lc,#ff7aa2) 70%, #3b4657);font-weight:700;letter-spacing:1px;}
 .lst-u-lab em{font-style:normal;font-size:10px;color:#fff;background:var(--lc,#ff7aa2);border-radius:7px;padding:0 5px;line-height:15px;flex:none;font-weight:700;}
-.lst-u-lab .lst-ucnt{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--lc,#ff7aa2) 76%,#3b4657);line-height:1;flex:none;padding:0 2px;}
+.lst-u-lab .lst-ucnt{margin-left:1px;font-style:normal;font-size:9.5px;font-weight:700;color:color-mix(in srgb,var(--lc,#ff7aa2) 76%,#3b4657);line-height:1;flex:none;background:transparent!important;padding:0!important;border-radius:0!important;transform:translateY(3px);}
 .lst-u{display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 2px;min-width:0;cursor:pointer;}
 .lst-u .av{width:16px;height:16px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;overflow:hidden;}
 .lst-u .av img{width:100%;height:100%;object-fit:cover;}
 .lst-u .nm{font-size:11.5px;color:#3b4657;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
-.lst-u .lst-ucnt{font-style:normal;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--lc,#ff7aa2) 72%,#3b4657);line-height:1;flex:none;}
+.lst-u .lst-ucnt{font-style:normal;font-size:9.5px;font-weight:700;color:color-mix(in srgb,var(--lc,#ff7aa2) 72%,#3b4657);line-height:1;flex:none;background:transparent!important;padding:0!important;border-radius:0!important;transform:translateY(3px);}
 .lst-u.add{color:color-mix(in srgb, var(--lc,#ff7aa2) 55%, #aab4c2);font-size:17px;font-weight:700;padding:0;}
 .lst-sec + .lst-sec{border-top:8px solid color-mix(in srgb, var(--lc,#ff9ab5) 7%, #f6f7fb);}
 .lst-sec-hd{background:color-mix(in srgb, var(--lc,#ff9ab5) 8%, #fbfcff);border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 18%, #f1f3f8);}
@@ -2000,6 +2000,18 @@ body.dark .lst-user-drop .lst-sheet-btn.pri{background:linear-gradient(135deg,#f
 .lst-udrop .urow .av img{width:100%;height:100%;object-fit:cover;}
 .lst-udrop .unm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .lst-udrop .ucdot,.lst-usel .ucdot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.06);}
+.lst-udrop .ucdot.lst-ncolor-btn{width:12px;height:12px;cursor:pointer;}
+.lst-ncolor-box{padding:0 1px 3px;}
+.lst-ncolor-box .acct-colors{margin:0;gap:6px;padding:3px 2px 4px;touch-action:pan-x;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;}
+.lst-ncolor-box .acct-colors span{width:22px;height:22px;}
+.lst-cf{margin:5px 0 1px;padding:7px 8px 5px;}
+.lst-cf .cf-top{font-size:11px;gap:6px;}
+.lst-cf .cf-bar{height:21px;margin:5px 0;}
+.lst-cf .cf-bar.cf-h{background:linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000);}
+.lst-cf .cf-bar.cf-s{background:linear-gradient(90deg,#cfd6e2,var(--cfc,#4fc3f7));}
+.lst-cf .cf-bar.cf-l{background:linear-gradient(90deg,#15181d,var(--cfc,#4fc3f7),#ffffff);}
+.lst-cf .cf-btns{margin-top:4px;gap:6px;}
+.lst-cf .cf-btns button{padding:4px 10px;font-size:11.5px;border-radius:8px;}
 .lst-udrop .urow .ck{margin-left:2px;width:16px;height:16px;border-radius:50%;border:1.5px solid #d6dde8;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;}
 .lst-udrop .urow.on .ck{background:#ff7aa2;border-color:transparent;color:#fff;}
 .lst-usel{display:none;flex-wrap:wrap;gap:5px;margin-top:6px;}
@@ -9372,7 +9384,7 @@ function seedFun(){
 let funEditActive = false, funRandomTimer = null;
 /* ===== 移步：清单（Excel 表格式：用户列 × 分类行） ===== */
 const LST_KEY = "jlt_lists";
-let _lstCur = null, _lstTplFrom = null, _lstDraftColor = "", _lstHLQ = "", _lstNewSel = [], _lstOpenRaw = "";
+let _lstCur = null, _lstTplFrom = null, _lstDraftColor = "", _lstHLQ = "", _lstNewSel = [], _lstNewColors = {}, _lstOpenRaw = "";
 
 function lstUid(){ return "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
@@ -10705,7 +10717,7 @@ function lstUserFormHtml(lid, mid, cur, withTitle){
   }
   h += '<div class="lst-sheet-row"><span class="lk">头像</span><input type="text" id="lstUAv" maxlength="4" value="' + escapeHtml(cur ? (cur.avatar || "") : "") + '" placeholder="emoji（可空，用颜色圆点）"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">用户名</span><input type="text" id="lstUName" maxlength="10" value="' + escapeHtml(cur ? cur.name : "") + '" placeholder="名字"></div>';
-  h += '<div class="lst-sheet-tip">颜色</div>';
+  h += '<div class="lst-sheet-tip">格子色</div>';
   h += '<div class="acct-colors" id="lstUColors"></div>';
   h += '<button class="lst-sheet-btn pri" onclick="lstUserSave(\'' + lid + '\',\'' + (mid || "") + '\')">保存</button>';
   return h;
@@ -10834,25 +10846,113 @@ function lstUserSave(lid, mid){
 /* ---------- 颜色行（与账户管理里的调色板一致） ---------- */
 function lstColorRow(boxId, cur, cb){
   const box = document.getElementById(boxId); if(!box) return;
-  const c = String(cur || "").toLowerCase();
+  const c0 = cur || "#ff9ab5";
+  box.dataset.cur = c0;
+  const c = String(c0).toLowerCase();
   box.innerHTML = ACCT_PALETTE.map(x => '<span data-c="' + x + '" class="' + (x.toLowerCase() === c ? "on" : "") + '" style="background:' + x + '" onclick="lstColorPick(\'' + cb + '\',\'' + x + '\')"></span>').join("")
     + '<span class="cfree" onclick="lstColorFree(\'' + boxId + '\',\'' + cb + '\')" title="色盘：任意颜色"></span>';
   setTimeout(() => lstColorScrollOn(box), 0);
 }
-function lstColorPick(cb, c){ _lstDraftColor = c; if(window[cb]) window[cb](c); }
+function lstColorPick(cb, c){
+  _lstDraftColor = c;
+  document.querySelectorAll(".lst-cf").forEach(p => { p.style.display = "none"; });
+  const i = String(cb || "").indexOf("|");
+  if(i >= 0){
+    const fn = window[cb.slice(0, i)];
+    if(typeof fn === "function") fn(cb.slice(i + 1), c);
+  } else if(typeof window[cb] === "function") window[cb](c);
+}
+function _lstCfHexToHsl(hex){
+  let h = String(hex || "").replace("#", "");
+  if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  if(!/^[0-9a-f]{6}$/i.test(h)) return [330, 72, 58];
+  const r = parseInt(h.slice(0,2),16)/255, g = parseInt(h.slice(2,4),16)/255, b = parseInt(h.slice(4,6),16)/255;
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx - mn;
+  let hh = 0;
+  if(d){ hh = mx === r ? ((g-b)/d)%6 : (mx === g ? (b-r)/d + 2 : (r-g)/d + 4); hh *= 60; if(hh < 0) hh += 360; }
+  const l = (mx+mn)/2, sa = d ? d/(1-Math.abs(2*l-1)) : 0;
+  return [Math.round(hh), Math.round(sa*100), Math.round(l*100)];
+}
+function lstCfPreview(boxId){
+  const panel = document.getElementById(boxId + "__cf"); if(!panel) return;
+  const H = panel.querySelector(".cf-h"), S = panel.querySelector(".cf-s"), L = panel.querySelector(".cf-l");
+  if(!H || !S || !L) return;
+  const c = hslToHex(+H.value, +S.value, +L.value);
+  panel.dataset.color = c;
+  panel.style.setProperty("--cfc", c);
+  const i = panel.querySelector(".cf-top i"); if(i) i.style.background = c;
+  const b = panel.querySelector(".cf-top b"); if(b) b.textContent = c.toUpperCase();
+}
+function lstCfCancel(boxId){ const panel = document.getElementById(boxId + "__cf"); if(panel) panel.style.display = "none"; }
+function lstCfOk(boxId){
+  const box = document.getElementById(boxId), panel = document.getElementById(boxId + "__cf");
+  if(!box || !panel) return;
+  lstCfPreview(boxId);
+  const c = panel.dataset.color, cb = panel.dataset.cb || box.dataset.cb || "";
+  panel.style.display = "none";
+  if(c && cb) lstColorPick(cb, c);
+}
 function lstColorFree(boxId, cb){
-  const inp = document.createElement("input");
-  inp.type = "color"; inp.value = _lstDraftColor || "#ff9ab5";
-  inp.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
-  document.body.appendChild(inp);
-  inp.oninput = () => { _lstDraftColor = inp.value; if(window[cb]) window[cb](inp.value); };
-  inp.onchange = () => setTimeout(() => inp.remove(), 300);
-  inp.click();
+  const box = document.getElementById(boxId); if(!box) return;
+  let panel = document.getElementById(boxId + "__cf");
+  if(panel && panel.style.display !== "none"){ panel.style.display = "none"; return; }
+  document.querySelectorAll(".lst-cf").forEach(p => { p.style.display = "none"; });
+  if(!panel){
+    panel = document.createElement("div");
+    panel.id = boxId + "__cf";
+    panel.className = "cf-wrap lst-cf";
+    panel.innerHTML = '<div class="cf-top"><i></i><b></b><span>拖动取任意颜色</span></div>'
+      + '<input type="range" class="cf-bar cf-h" min="0" max="360" value="330" oninput="lstCfPreview(\'' + boxId + '\')">'
+      + '<input type="range" class="cf-bar cf-s" min="15" max="100" value="72" oninput="lstCfPreview(\'' + boxId + '\')">'
+      + '<input type="range" class="cf-bar cf-l" min="22" max="88" value="58" oninput="lstCfPreview(\'' + boxId + '\')">'
+      + '<div class="cf-btns"><button class="btn-sec" type="button" onclick="lstCfCancel(\'' + boxId + '\')">取消</button><button class="btn-pri" type="button" onclick="lstCfOk(\'' + boxId + '\')">用这个颜色</button></div>';
+    box.parentNode.insertBefore(panel, box.nextSibling);
+  }
+  panel.dataset.cb = cb || "";
+  const hsl = _lstCfHexToHsl(box.dataset.cur || _lstDraftColor || "#ff9ab5");
+  const H = panel.querySelector(".cf-h"), S = panel.querySelector(".cf-s"), L = panel.querySelector(".cf-l");
+  if(H) H.value = hsl[0]; if(S) S.value = hsl[1]; if(L) L.value = hsl[2];
+  panel.style.display = "";
+  lstCfPreview(boxId);
+  try{ panel.scrollIntoView({ block: "nearest" }); }catch(e){}
 }
 function lstNColorSet(c){ _lstDraftColor = c; lstColorRow("lstNColors", c, "lstNColorSet"); }
 function lstMColorSet(c){ _lstDraftColor = c; lstColorRow("lstMColors", c, "lstMColorSet"); }
 
 /* ---------- 用户多选（新建/套用）：折叠下拉，点开才显示账户；行内展示头像/用户名/颜色 ---------- */
+function lstNAcctColor(a){
+  if(!a) return "#9aa6b8";
+  return (_lstNewColors && _lstNewColors[a.id]) || a.color || "#9aa6b8";
+}
+function lstNCellPick(aid, c){
+  if(!_lstNewColors) _lstNewColors = {};
+  _lstNewColors[aid] = c;
+  document.querySelectorAll("#lstNUserList .urow").forEach(row => {
+    if(row.getAttribute("data-uid") !== aid) return;
+    const dot = row.querySelector(".ucdot"); if(dot) dot.style.background = c;
+    const box = row.nextElementSibling;
+    if(box && box.classList && box.classList.contains("lst-ncolor-box")){ box.style.display = "none"; box.innerHTML = ""; }
+  });
+  lstNUserSummary();
+}
+function lstNColorEdit(ev, el){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const row = el && el.closest ? el.closest(".urow") : null; if(!row) return;
+  const aid = row.getAttribute("data-uid");
+  const a = (typeof acctById === "function") ? acctById(aid) : null;
+  if(!a) return;
+  const box = row.nextElementSibling;
+  if(!box || !box.classList || !box.classList.contains("lst-ncolor-box")) return;
+  const wasOpen = box.style.display !== "none" && box.style.display !== "";
+  document.querySelectorAll(".lst-ncolor-box").forEach(b => { if(b !== box){ b.style.display = "none"; b.innerHTML = ""; } });
+  document.querySelectorAll(".lst-cf").forEach(p => { p.style.display = "none"; });
+  if(wasOpen){ box.style.display = "none"; box.innerHTML = ""; return; }
+  const boxId = "lstNAcctCol_" + aid;
+  box.innerHTML = '<div class="acct-colors" id="' + boxId + '"></div>';
+  box.style.display = "";
+  lstColorRow(boxId, lstNAcctColor(a), "lstNCellPick|" + aid);
+  try{ box.scrollIntoView({ block: "nearest" }); }catch(e){}
+}
 function lstUserPickHtml(sel){
   const groups = lstAccountGroups();
   let h = '<div class="lst-udrop" id="lstUserPick">'
@@ -10869,8 +10969,9 @@ function lstUserPickHtml(sel){
       h += '<div class="urow' + (on ? " on" : "") + '" data-uid="' + a.id + '" onclick="lstNToggle(this)">'
         + lstAvatarHtml(a)
         + '<span class="unm">' + escapeHtml(a.name) + "</span>"
-        + '<span class="ucdot" style="background:' + (a.color || "#9aa6b8") + ';"></span>'
-        + '<span class="ck">✓</span></div>';
+        + '<span class="ucdot lst-ncolor-btn" style="background:' + lstNAcctColor(a) + ';" onclick="lstNColorEdit(event,this)" title="点按修改格子色"></span>'
+        + '<span class="ck">✓</span></div>'
+        + '<div class="lst-ncolor-box" style="display:none;"></div>';
     });
   });
   if(!any) h += '<div class="lst-uselk-lab">还没有可选账户</div>';
@@ -10893,7 +10994,7 @@ function lstNUserSummary(){
   if(sum) sum.textContent = chosen.length ? ("已选 " + chosen.length + " 个账户") : "选择账户";
   if(selBox){
     selBox.innerHTML = chosen.length ? chosen.map(a =>
-      '<span class="lst-usel-chip">' + lstAvatarHtml(a) + '<span class="unm">' + escapeHtml(a.name) + '</span><span class="ucdot" style="background:' + (a.color || "#9aa6b8") + ';"></span></span>'
+      '<span class="lst-usel-chip">' + lstAvatarHtml(a) + '<span class="unm">' + escapeHtml(a.name) + '</span><span class="ucdot" style="background:' + lstNAcctColor(a) + ';"></span></span>'
     ).join("") : "";
     selBox.style.display = chosen.length ? "flex" : "none";
   }
@@ -10913,6 +11014,7 @@ function lstNew(fromId, anchorEl){
   _lstTplFrom = from || null;
   _lstDraftColor = from ? lstColor(from) : ACCT_PALETTE[Math.floor(Math.random() * 8)];
   _lstNewSel = [];
+  _lstNewColors = {};
   const today = (typeof ymdOf === "function") ? ymdOf(new Date()) : new Date().toISOString().slice(0, 10);
   const selNames = (from && from.members || []).map(m => m.name);
   if(selNames.length){
@@ -10922,7 +11024,7 @@ function lstNew(fromId, anchorEl){
   h += '<div class="lst-sheet-row"><span class="lk">标题</span><input type="text" id="lstNTitle" maxlength="20" value="' + escapeHtml(from ? from.title : "") + '" placeholder="如：出行行李"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNDate" value="' + today + '" data-prev="' + today + '" onchange="lstNSyncEnd()"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstNEnd" value="' + today + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstNPlace" value="' + escapeHtml(from ? from.place : "") + '" placeholder="可空"></div>';
-  h += '<div class="lst-sheet-tip">列表颜色</div><div class="acct-colors" id="lstNColors"></div>';
+  h += '<div class="lst-sheet-tip">列表色</div><div class="acct-colors" id="lstNColors"></div>';
   h += '<div class="lst-sheet-tip">账户（可多选）</div>' + lstUserPickHtml(_lstNewSel);
   if(st.temps && st.temps.length){
     h += '<div class="lst-sheet-tip">模板（点选套用，✕ 删除）</div><div class="lst-chips">'
@@ -10952,7 +11054,7 @@ function lstCreate(){
   const members = [];
   _lstNewSel.forEach(id => {
     const a = (typeof acctById === "function") ? acctById(id) : null;
-    if(a) members.push({ id: lstUid(), name: a.name, avatar: a.avatar || "", color: a.color || "#ff9ab5" });
+    if(a) members.push({ id: lstUid(), name: a.name, avatar: a.avatar || "", color: (typeof lstNAcctColor === "function" ? lstNAcctColor(a) : (a.color || "#ff9ab5")) });
   });
   const l = {
     id: lstUid(), ts: Date.now(), title: title || "清单", date: date, end: end, place: place,
@@ -11046,12 +11148,13 @@ function lstTplPick(id){
   _lstTplFrom = { id: "", ts: 0, title: t.name, date: "", end: "", place: "", members: [], sections: JSON.parse(JSON.stringify(t.sections || [])) };
   _lstDraftColor = ACCT_PALETTE[Math.floor(Math.random() * 8)];
   _lstNewSel = [];
+  _lstNewColors = {};
   const today = (typeof ymdOf === "function") ? ymdOf(new Date()) : new Date().toISOString().slice(0, 10);
   let h = "<h4>套用模板 · " + escapeHtml(t.name) + '<span class="x" onclick="lstCloseAll()">✕</span></h4>';
   h += '<div class="lst-sheet-row"><span class="lk">标题</span><input type="text" id="lstNTitle" maxlength="20" value="' + escapeHtml(t.name) + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstNDate" value="' + today + '" data-prev="' + today + '" onchange="lstNSyncEnd()"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstNEnd" value="' + today + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstNPlace" placeholder="可空"></div>';
-  h += '<div class="lst-sheet-tip">列表颜色</div><div class="acct-colors" id="lstNColors"></div>';
+  h += '<div class="lst-sheet-tip">列表色</div><div class="acct-colors" id="lstNColors"></div>';
   h += '<div class="lst-sheet-tip">账户（可多选）</div>' + lstUserPickHtml(_lstNewSel);
   h += '<button class="lst-sheet-btn pri" onclick="lstCreate()">创建</button>';
   lstCenterOpen(h);
@@ -11067,7 +11170,7 @@ function lstEditMeta(lid){
   h += '<div class="lst-sheet-row"><span class="lk">标题</span><input type="text" id="lstMTitle" value="' + escapeHtml(l.title) + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">日期</span><input type="date" id="lstMDate" value="' + (l.date || "") + '"><span style="color:#c3ccd8;flex:none;">至</span><input type="date" id="lstMEnd" value="' + (l.end || l.date || "") + '"></div>';
   h += '<div class="lst-sheet-row"><span class="lk">地点</span><input type="text" id="lstMPlace" value="' + escapeHtml(l.place) + '"></div>';
-  h += '<div class="lst-sheet-tip">列表颜色</div><div class="acct-colors" id="lstMColors"></div>';
+  h += '<div class="lst-sheet-tip">列表色</div><div class="acct-colors" id="lstMColors"></div>';
   h += '<div class="lst-sheet-tip">分类（✕ 删除）</div>';
   h += '<div class="lst-chips">' + l.sections.map((s, si) => '<span class="lst-chip2' + (s.hidden ? "" : " on") + '">' + escapeHtml(s.name) + '<span class="x2" onclick="lstSecDel(\'' + lid + '\',' + si + ')">✕</span></span>').join("") + "</div>";
   h += '<div class="lst-sheet-row"><span class="lk">加分类</span><input type="text" id="lstMSec" placeholder="如：药品"></div>';
