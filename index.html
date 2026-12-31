@@ -10300,32 +10300,16 @@ function lstCellStartEdit(lid, si, ii, mid){
       vtargets.forEach((itx, vi) => {
         itx.cells = itx.cells || {};
         const cc = itx.cells[mid] || (itx.cells[mid] = { v: "", deep: false });
-        if(vi === 0){
-          cc.v = nv;
-          if(lstCellNA(nv)) cc.deep = false;
-          else if(nv) cc.deep = true;
-        } else {
-          cc.v = "";
-          cc.deep = false;
-        }
+        cc.v = vi === 0 ? nv : "";
       });
     } else if(mg){
       mids.forEach((id, mi2) => {
         const cc = it.cells[id] || (it.cells[id] = { v: "", deep: false });
-        if(mi2 === 0){
-          cc.v = nv;
-          if(lstCellNA(nv)) cc.deep = false;
-          else if(nv) cc.deep = true;
-        } else {
-          cc.v = "";
-          cc.deep = false;
-        }
+        cc.v = mi2 === 0 ? nv : "";
       });
     } else {
       const cc = it.cells[mid] || (it.cells[mid] = { v: "", deep: false });
       cc.v = nv;
-      if(lstCellNA(nv)) cc.deep = false;
-      else if(nv) cc.deep = true;
     }
     l.ts = Date.now();
     saveLstState(st);
