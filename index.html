@@ -9831,7 +9831,7 @@ function lstCardHtml(l, st){
       if(_ncnt > 0){
         const pushH = (rr, sC, eC, cnt) => {
           const _full = sC === 2 && eC === _ncnt + 1 && _ncnt >= 2;
-          if(cnt < 2 && !_full) return;
+          if(cnt < 2) return;
           if(_full) _naL.push('<div class="lst-naline na-hline na-toleft" style="grid-column:1 / span ' + (_ncnt + 2) + ';grid-row:' + rr + ';"></div>');
           else _naL.push('<div class="lst-naline na-hline" style="grid-column:' + sC + ' / span ' + (eC - sC + 1) + ';grid-row:' + rr + ';"></div>');
         };
@@ -9851,8 +9851,7 @@ function lstCardHtml(l, st){
           if(stC >= 0) pushH(rr, stC, _ncnt + 1, cells.length);
         }
         const _pushV = (cc, stR, endR, cnt) => {
-          const _full = stR === 1 && endR === placed.length && placed.length >= 2;
-          if(cnt < 2 && !_full) return;
+          if(cnt < 2) return;
           _naL.push('<div class="lst-naline na-vline" style="grid-column:' + cc + ';grid-row:' + stR + ' / span ' + (endR - stR + 1) + ';"></div>');
         };
         for(let cc = 2; cc <= _ncnt + 1; cc++){
@@ -9875,10 +9874,13 @@ function lstCardHtml(l, st){
           const _cc = _mi + 2;
           let _all = placed.length >= 2;
           if(_all){
+            const _uniq = [];
             for(let rr = 1; rr <= placed.length; rr++){
               const inf = naCover[rr + "|" + _cc];
               if(!(inf && inf.na)){ _all = false; break; }
+              if(_uniq.indexOf(inf) < 0) _uniq.push(inf);
             }
+            if(_all && _uniq.length < 2) _all = false;   // 合并后的整个单元格只算一个格子，不连屏蔽线
           }
           if(_all && lstColBlocked(s, ms[_mi])) _all = false;
           h = h.replace("__LCKON" + _mi + "__", _all ? "" : " on")
