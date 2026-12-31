@@ -9426,6 +9426,7 @@ function migrateLst(st){
     });
     if(!l.sections.length) l.sections = lstDefaultSections();
   });
+  st.acctColors = (st.acctColors && typeof st.acctColors === "object" && !Array.isArray(st.acctColors)) ? st.acctColors : {};
   st.v = 3;
   return st;
 }
@@ -10904,13 +10905,31 @@ function lstNColorSet(c){ _lstDraftColor = c; lstColorRow("lstNColors", c, "lstN
 function lstMColorSet(c){ _lstDraftColor = c; lstColorRow("lstMColors", c, "lstMColorSet"); }
 
 /* ---------- 用户多选（新建/套用）：折叠下拉，点开才显示账户；行内展示头像/用户名/颜色 ---------- */
+function lstAcctSavedColor(aid){
+  try{
+    const raw = localStorage.getItem(LST_KEY);
+    if(!raw) return "";
+    const st = JSON.parse(raw);
+    return (st && st.acctColors && st.acctColors[aid]) || "";
+  }catch(e){ return ""; }
+}
 function lstNAcctColor(a){
   if(!a) return "#9aa6b8";
-  return (_lstNewColors && _lstNewColors[a.id]) || a.color || "#9aa6b8";
+  return (_lstNewColors && _lstNewColors[a.id]) || lstAcctSavedColor(a.id) || a.color || "#9aa6b8";
 }
 function lstNCellPick(aid, c){
   if(!_lstNewColors) _lstNewColors = {};
   _lstNewColors[aid] = c;
+  try{
+    const raw = localStorage.getItem(LST_KEY);
+    const st = migrateLst(raw ? JSON.parse(raw) : null);
+    st.acctColors = st.acctColors || {};
+    st.acctColors[aid] = c;
+    const nraw = JSON.stringify(st);
+    localStorage.setItem(LST_KEY, nraw);
+    const lp = document.getElementById("lstPage");
+    if(lp && lp.classList.contains("open")) _lstOpenRaw = nraw;
+  }catch(e){}
   document.querySelectorAll("#lstNUserList .urow").forEach(row => {
     if(row.getAttribute("data-uid") !== aid) return;
     const dot = row.querySelector(".ucdot"); if(dot) dot.style.background = c;
