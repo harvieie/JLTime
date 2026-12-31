@@ -13228,8 +13228,24 @@ function delAnni(id){
   renderAnniList();
 }
 /* 纪念日当天彩蛋：打开页面时若今天是某个纪念日，放烟花并提醒 */
+/* 同一浏览器/设备代表同一个人，一天最多弹出两次纪念日祝福 */
+const ANNI_GREET_KEY = "jlt_anni_greet_day";
+function anniGreetDayKey(d){
+  const t = d || new Date();
+  return t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+}
+function anniGreetConsume(){
+  const day = anniGreetDayKey();
+  try{
+    let rec = null;
+    try{ rec = JSON.parse(localStorage.getItem(ANNI_GREET_KEY) || "null"); }catch(e){ rec = null; }
+    const n = (rec && rec.d === day) ? (Number(rec.n) || 0) : 0;
+    if(n >= 2) return false;
+    localStorage.setItem(ANNI_GREET_KEY, JSON.stringify({ d: day, n: n + 1 }));
+    return true;
+  }catch(e){ return true; }
+}
 function checkAnniToday(){
-  if(sessionStorage.getItem("anni_celebrated")) return;
   const today = new Date();
   const md = (today.getMonth()+1) + "-" + String(today.getDate()).padStart(2,"0");
   const hit = loadAnniversaries().find(a => {
@@ -13237,7 +13253,7 @@ function checkAnniToday(){
     return (d.getMonth()+1) + "-" + String(d.getDate()).padStart(2,"0") === md;
   });
   if(hit){
-    sessionStorage.setItem("anni_celebrated", "1");
+    if(!anniGreetConsume()) return;
     setTimeout(() => launchFireworks(innerWidth/2, innerHeight*0.4, 60), 800);
     const sweetWords = [
       "遇见你，是我这辈子最幸运的事。",
