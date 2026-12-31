@@ -1406,6 +1406,19 @@ body.dark .lk-tip{color:#7c8494;}
 .cal-head .cal-today-btn{margin-left:auto;}
 .cal-head .cal-up-btn{margin-left:0;background:#fff0f6;border-color:#ffd9e6;color:#d4407a;}
 @media(hover:hover){.cal-head .cal-up-btn:active{background:#ffe3ee;}}
+/* 今天按钮：手动无背景 / 自动、不在今天时有背景 */
+#calTodayBtn{min-width:66px;justify-content:center;}
+#calTodayBtn.cal-today-manual{background:transparent!important;border-color:transparent!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
+#calTodayBtn.cal-today-manual:hover,#calTodayBtn.cal-today-manual:focus,#calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:transparent!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
+#calTodayBtn.cal-today-on{background:var(--tint,#fff0f6)!important;border-color:var(--line-soft,#ffd9e6)!important;color:var(--on-tint,#d4407a)!important;}
+#calTodayBtn.cal-today-on:hover,#calTodayBtn.cal-today-on:focus,#calTodayBtn.cal-today-on:active{background:var(--tint-2,#ffe3ee)!important;border-color:var(--line-mid,#ffd9e6)!important;color:var(--on-tint,#d4407a)!important;}
+body.dark #calTodayBtn.cal-today-manual{background:transparent!important;border-color:transparent!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
+body.dark #calTodayBtn.cal-today-manual:hover,body.dark #calTodayBtn.cal-today-manual:focus,body.dark #calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:transparent!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
+body.dark #calTodayBtn.cal-today-on{background:var(--tint-d2,#3a2a30)!important;border-color:color-mix(in srgb,var(--line) 30%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;}
+body.dark #calTodayBtn.cal-today-on:hover,body.dark #calTodayBtn.cal-today-on:focus,body.dark #calTodayBtn.cal-today-on:active{background:var(--tint-d,#4a2b36)!important;border-color:color-mix(in srgb,var(--line) 40%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;}
+#calTodayBtn .cal-up-arr.down{font-size:12px;}
+/* 自动上传模式：隐藏各弹窗里的手动上传按钮（侧边栏上传按钮不动） */
+body.auto-up .cloud-up-btn{display:none!important;}
 
 /* ===== 账户管理：屏蔽 ===== */
 .acct-li .ablock{background:#fff3f6;border:1px solid #ffd9e4;color:#e0567a;font-size:12px;line-height:1;padding:5px 7px;border-radius:9px;}
@@ -1429,7 +1442,13 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-swipe-hint .arr{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--primary,#ff7597);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;line-height:1;padding-bottom:3px;box-sizing:border-box;box-shadow:0 4px 14px rgba(180,130,150,.25);transition:transform .12s,background .12s,color .12s;}
 .lst-swipe-hint.ready .arr{background:var(--primary,#ff7597);color:#fff;transform:scale(1.06);}
 .lst-swipe-hint .tx{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--primary,#ff7597) 82%,#4a3a42);white-space:nowrap;letter-spacing:.5px;}
+.lst-swipe-bg.lst-swipe-rbg{left:auto;right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--primary,#ff7597) 30%,#fff) 0%,color-mix(in srgb,var(--primary,#ff7597) 14%,#fff) 62%,rgba(255,255,255,0) 100%);}
+.lst-swipe-hint.lst-swipe-rhint{left:auto;right:14px;}
+.lst-swipe-rhint .arr{font-size:22px;padding-bottom:0;}
+.lst-swipe-rhint.ready .arr{transform:scale(1.06) rotate(180deg);}
 .lst-tr .nm,.lst-sec-hd .lab{touch-action:pan-y;}
+.lst-sheet2{touch-action:pan-y;}
+.lst-rowck{touch-action:pan-y;}
 .lst-top{position:relative;display:flex;align-items:center;gap:8px;flex:none;padding:2px 12px 6px;min-height:40px;}
 .lst-back,.lst-ico{width:34px;height:34px;border:0;border-radius:12px;background:#fff;color:#5b6678;font-size:17px;line-height:1;box-shadow:0 2px 8px rgba(180,160,175,.14);flex:none;display:flex;align-items:center;justify-content:center;padding:0;}
 .lst-ico.mlauto{margin-left:auto;}
@@ -1617,6 +1636,7 @@ body.dark .lst-swipe-bg{background:linear-gradient(90deg,color-mix(in srgb,var(-
 body.dark .lst-swipe-hint .arr{background:#28303c;color:#ffb6cc;box-shadow:0 4px 14px rgba(0,0,0,.28);}
 body.dark .lst-swipe-hint.ready .arr{background:var(--primary,#ff9ab5);color:#fff;}
 body.dark .lst-swipe-hint .tx{color:#ffd3e0;}
+body.dark .lst-swipe-bg.lst-swipe-rbg{background:linear-gradient(270deg,color-mix(in srgb,var(--primary,#ff9ab5) 26%,#232935) 0%,color-mix(in srgb,var(--primary,#ff9ab5) 10%,#1b1f27) 62%,rgba(21,25,32,0) 100%);}
 body.dark .lst-back,body.dark .lst-ico{background:#28303c;color:#c3ccd9;box-shadow:none;}
 body.dark .lst-title{color:#e6eaf1;}
 body.dark .lst-chip{background:#1f242e;border-color:color-mix(in srgb,var(--lc,#ff9ab5) 50%,#2b323d);box-shadow:none;}
@@ -2154,7 +2174,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
             <span class="acct-pill-tx" id="acctPillText">全部账户</span>
             <span class="acct-caret">▾</span>
           </div>
-          <button type="button" class="cal-today-btn cal-today-up" onclick="calBackToday()" onmousedown="calUpDown(event)" onmouseup="calUpUp()" onmouseleave="calUpUp()" ontouchstart="calUpDown(event)" ontouchend="calUpUp()" ontouchcancel="calUpUp()" oncontextmenu="return false">今天<i class="cal-up-arr">↑</i></button>
+          <button type="button" id="calTodayBtn" class="cal-today-btn cal-today-up" onclick="calBackToday()" onmousedown="calUpDown(event)" onmouseup="calUpUp()" onmouseleave="calUpUp()" ontouchstart="calUpDown(event)" ontouchend="calUpUp()" ontouchcancel="calUpUp()" oncontextmenu="return false">手动<i class="cal-up-arr">↑</i></button>
         </div>
         <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span><span class="sun">日</span></div>
         <div class="cal-grid" id="calGrid"></div>
@@ -2249,6 +2269,8 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
   </div>
   <div class="lst-swipe-bg" id="lstSwipeBg"></div>
   <div class="lst-swipe-hint" id="lstSwipeHint"><span class="arr">‹</span><span class="tx">返回</span></div>
+  <div class="lst-swipe-bg lst-swipe-rbg" id="lstSwipeRBg"></div>
+  <div class="lst-swipe-hint lst-swipe-rhint" id="lstSwipeRHint"><span class="arr">⇆</span><span class="tx">切换</span></div>
 </div>
 <div class="lst-popmask" id="lstPopMask" onclick="lstCloseAll()"></div>
 <div class="lst-pop" id="lstPop"></div>
@@ -2424,7 +2446,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
     </div>
     <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:12px;">
       <button class="btn-pri" onclick="saveEventModal()" style="min-width:74px;height:36px;padding:0 16px;border-radius:20px;font-size:13px;white-space:nowrap;">保存</button>
-      <button class="success" id="evCloudBtn" onclick="if(saveEventModal(false)!==false) wdUpload('事项', true);" style="min-width:74px;height:36px;padding:0 16px;border-radius:20px;font-size:13px;white-space:nowrap;">上传</button>
+      <button class="success cloud-up-btn" id="evCloudBtn" onclick="if(saveEventModal(false)!==false) wdUpload('事项', true);" style="min-width:74px;height:36px;padding:0 16px;border-radius:20px;font-size:13px;white-space:nowrap;">上传</button>
       <button class="btn-danger" id="evDelBtn" onclick="delEvent()" style="display:none;padding:8px 14px;font-size:13px;white-space:nowrap;">删除</button>
       <button class="btn-sec" onclick="closeEventModal()" style="padding:8px 14px;font-size:13px;white-space:nowrap;">关闭</button>
     </div>
@@ -2688,7 +2710,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
     <div class="th-quick" id="thQuickNames"></div>
     <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:12px;">
       <button class="btn-pri" id="thSaveBtn" onclick="saveThModal()" style="padding:6px 10px;font-size:13px;white-space:nowrap;">保存本地</button>
-      <button class="success" id="thCloudBtn" onclick="if(saveThModal()!==false) wdUpload('树洞', true);" style="padding:6px 10px;font-size:13px;white-space:nowrap;">上传云端</button>
+      <button class="success cloud-up-btn" id="thCloudBtn" onclick="if(saveThModal()!==false) wdUpload('树洞', true);" style="padding:6px 10px;font-size:13px;white-space:nowrap;">上传云端</button>
       <button class="btn-danger" id="thDelBtn" onclick="thDelModal()" style="display:none;padding:6px 10px;font-size:13px;white-space:nowrap;">删除</button>
       <button class="btn-sec" onclick="closeThModal()" style="padding:6px 10px;font-size:13px;white-space:nowrap;">关闭</button>
     </div>
@@ -2713,7 +2735,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
     <div class="th-quick thd-quick-users" id="thdQuickUsers"></div>
     <div class="thd-btns">
       <button class="btn-pri" onclick="thdSaveLocal()">保存本地</button>
-      <button class="success" onclick="thdUpload()">上传云端</button>
+      <button class="success cloud-up-btn" onclick="thdUpload()">上传云端</button>
       <button class="danger" id="thdDelBarBtn" onclick="thdDelBarrage()">删除</button>
       <button class="btn-sec" onclick="thdClose()">关闭</button>
     </div>
@@ -2757,7 +2779,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
     </div>
     <div class="btn-row" style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin-top:10px;">
       <button class="btn-pri" onclick="xzSave()" style="padding:6px 12px;font-size:13px;">保存</button>
-      <button class="success" onclick="xzSave();wdUpload('心喜簿', true)" style="padding:6px 12px;font-size:13px;">上传</button>
+      <button class="success cloud-up-btn" onclick="xzSave();wdUpload('心喜簿', true)" style="padding:6px 12px;font-size:13px;">上传</button>
       <button class="btn-danger" id="xzDelBtn" onclick="xzDel()" style="display:none;padding:6px 12px;font-size:13px;">删除</button>
       <button class="btn-sec" onclick="closeXzModal()" style="padding:6px 12px;font-size:13px;">关闭</button>
     </div>
@@ -6315,9 +6337,12 @@ function nowStamp(){
 }
 
 // 上传：本地数据 → 云端新节点（保留最近 10 个，最旧自动删除）
-async function wdUpload(note, silent){
-  if(isCloudLocked()) return showToast("云端连接已断开：请点击「清缓」，输入暗号「进入」恢复", 4);
-  const btn = event && event.currentTarget;
+async function wdUpload(note, silent, auto){
+  if(isCloudLocked()){
+    showToast((auto ? "自动上传失败：" : "") + "云端连接已断开：请点击「清缓」，输入暗号「进入」恢复", 4);
+    return false;
+  }
+  const btn = (typeof event !== "undefined" && event && event.currentTarget) || null;
   // 上传前确认：简要列出本次将上传的内容
   let files = [];
   try{ files = await wdList(); }catch(e){ /* 目录读取失败时按空处理 */ }
@@ -6326,7 +6351,7 @@ async function wdUpload(note, silent){
   const pendings = getPendingDeletes();
   const name = `jltime_${nowStamp()}_${note ? note + "_" : ""}${deviceTag()}.json`;
   const ts = name.slice(7, 21);  // jltime_ 后 14 位时间戳
-  if(!silent){
+  if(!silent && !auto){
     const modified = dirtyList();
     const lines = [
       "确认上传云端数据？",
@@ -6347,7 +6372,7 @@ async function wdUpload(note, silent){
       "",
       "点「确定」开始上传"
     ].filter(l => l !== "");
-    if(!confirm(lines.join("\n"))) return;
+    if(!confirm(lines.join("\n"))) return false;
   }
   if(btn){ btn.disabled = true; btn.textContent = "上传中…"; }
   showCloudLoading(true, 5, "正在准备上传…", true);
@@ -6374,14 +6399,61 @@ async function wdUpload(note, silent){
     try{ await syncNodesIndex(_nlist); }catch(e){}
     cloudUpdatePrompted = false;
     pushLoginLog("上传：" + (note || "主数据"));
-    if(silent){ showToast("已上传云端", 2); }
+    if(auto){ /* 自动上传：成功不提醒，只保留进度条 */ }
+    else if(silent){ showToast("已上传云端", 2); }
     else { alert(`已上传至云端（${formatNodeTime(ts)}），云端保留最近 ${GH.maxNodes} 个节点`); }
+    return true;
   }catch(err){
-    alert("上传失败：" + err.message);
+    if(auto) showToast("自动上传失败：" + (err.message || err), 5);
+    else alert("上传失败：" + err.message);
+    return false;
   }finally{
     setTimeout(()=>showCloudLoading(false), 400);
     if(btn){ btn.disabled = false; btn.textContent = "上传"; }
   }
+}
+
+/* ---------- 自动上传模式（日历右上角 手动/自动 切换，默认手动） ---------- */
+const AUTO_UP_KEY = "jlt_autoupload";
+let _autoUpTimer = null, _autoUpRunning = false, _autoUpPending = false, _autoUpReady = false;
+function isAutoUpload(){ return localStorage.getItem(AUTO_UP_KEY) === "1"; }
+function scheduleAutoUpload(delay, note){
+  if(!isAutoUpload() || !_autoUpReady) return;
+  if(typeof viewMode !== "undefined" && viewMode !== "full") return;
+  if(_autoUpTimer) clearTimeout(_autoUpTimer);
+  _autoUpTimer = setTimeout(() => {
+    _autoUpTimer = null;
+    autoUploadNow(note || "自动");
+  }, typeof delay === "number" ? delay : 1200);
+}
+async function autoUploadNow(note){
+  if(!isAutoUpload()) return false;
+  if(typeof viewMode !== "undefined" && viewMode !== "full") return false;
+  if(_autoUpRunning){ _autoUpPending = true; return false; }
+  if(typeof isCloudLocked === "function" && isCloudLocked()){
+    showToast("自动上传失败：云端连接已断开，请点「清缓」输入暗号「进入」恢复", 4);
+    return false;
+  }
+  _autoUpRunning = true;
+  let ok = false;
+  try{ ok = await wdUpload(note || "自动", true, true); }
+  catch(e){ showToast("自动上传失败：" + (e && e.message ? e.message : e), 5); ok = false; }
+  _autoUpRunning = false;
+  if(ok && _autoUpPending){ _autoUpPending = false; scheduleAutoUpload(900, note || "自动"); }
+  else if(!ok){ _autoUpPending = false; }
+  return ok;
+}
+function flushAutoUpload(note){
+  if(!isAutoUpload()) return;
+  if(_autoUpTimer){ clearTimeout(_autoUpTimer); _autoUpTimer = null; }
+  if(_autoUpRunning){ _autoUpPending = true; return; }
+  if(typeof dirtyFlags !== "undefined" && Object.keys(dirtyFlags).length) autoUploadNow(note || "自动");
+}
+function applyAutoUploadUI(){
+  const on = isAutoUpload();
+  document.body.classList.toggle("auto-up", on);
+  if(!on && _autoUpTimer){ clearTimeout(_autoUpTimer); _autoUpTimer = null; }
+  if(typeof renderCalTodayBtn === "function") renderCalTodayBtn();
 }
 
 // 下载：拉取云端最新节点并覆盖本地
@@ -8874,7 +8946,7 @@ function closeGlobalSearch(){ const m = document.getElementById("gsModal"); if(m
 const GS_SOURCES = [];
 function registerGlobalSearchSource(src){ if(src && typeof src.collect === "function") GS_SOURCES.push(src); }
 window.registerGlobalSearchSource = registerGlobalSearchSource;
-const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_groups","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_pd_days","jlt_pd_set","jlt_pd_sym","jlt_treehole","jlt_xinze","jlt_lists","jlt_fun","jlt_fav","jlt_trash","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed","jlt_fav_folders","jlt_full_order","jlt_pending_full","jlt_img_src","jlt_nodes_cache","jlt_holidays","jlt_ev_locs","anniversaries","timeline_cards"];
+const GS_KNOWN_KEYS = ["jlt_accounts","jlt_acct_groups","jlt_acct_sel","jlt_cal_events","jlt_period","jlt_pd_days","jlt_pd_set","jlt_pd_sym","jlt_treehole","jlt_xinze","jlt_lists","jlt_fun","jlt_fav","jlt_trash","jlt_th_quick","jlt_th_recent_avatars","jlt_login_log","jlt_mode","jlt_theme","jlt_amap_key","jlt_daynight","jlt_autoupload","jlt_cloud_seen_ts","jlt_dev_name","jlt_th_first_done","jlt_xinze_seed","jlt_fav_folders","jlt_full_order","jlt_pending_full","jlt_img_src","jlt_nodes_cache","jlt_holidays","jlt_ev_locs","anniversaries","timeline_cards"];
 function gsScanUnknown(hit, out){
   for(let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i) || "";
@@ -9270,7 +9342,7 @@ function seedFun(){
 let funEditActive = false, funRandomTimer = null;
 /* ===== 移步：清单（Excel 表格式：用户列 × 分类行） ===== */
 const LST_KEY = "jlt_lists";
-let _lstCur = null, _lstTplFrom = null, _lstDraftColor = "", _lstHLQ = "", _lstNewSel = [];
+let _lstCur = null, _lstTplFrom = null, _lstDraftColor = "", _lstHLQ = "", _lstNewSel = [], _lstOpenRaw = "";
 
 function lstUid(){ return "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
@@ -9411,23 +9483,33 @@ function syncLstCal(st){
 function openLstPage(){
   const p = document.getElementById("lstPage");
   if(!p) return;
+  const wasOpen = p.classList.contains("open");
+  if(!wasOpen) _lstOpenRaw = localStorage.getItem(LST_KEY) || "";
   p.classList.add("open");
   document.body.style.overflow = "hidden";
   _lstHLQ = "";
+  try{ if(typeof _lstSwipeReset === "function") _lstSwipeReset(false); if(typeof _lstSwipeRReset === "function") _lstSwipeRReset(false); }catch(e){}
   syncLstCal();
   lstRender();
 }
 function closeLstPage(){
-  try{ if(typeof _lstSwipeReset === "function") _lstSwipeReset(false); }catch(e){}
+  try{ if(typeof _lstSwipeReset === "function") _lstSwipeReset(false); if(typeof _lstSwipeRReset === "function") _lstSwipeRReset(false); }catch(e){}
   const p = document.getElementById("lstPage");
+  const wasOpen = !!(p && p.classList.contains("open"));
+  const changed = wasOpen && ((localStorage.getItem(LST_KEY) || "") !== _lstOpenRaw);
   if(p) p.classList.remove("open");
   document.body.style.overflow = "";
   lstCloseAll();
-  if(typeof lstAskUpload === "function") lstAskUpload();
+  _lstOpenRaw = "";
+  if(changed){
+    if(isAutoUpload()){ flushAutoUpload("清单"); }
+    else if(typeof lstAskUpload === "function") lstAskUpload();
+  }
 }
 /* 退出清单后的顶部「是否上传」轻提示：不遮浏览、几秒后自动消失 */
 let _lstUpT = null;
 function lstAskUpload(){
+  if(isAutoUpload()) return;
   let b = document.getElementById("lstUpBanner");
   if(!b){
     b = document.createElement("div");
@@ -9463,8 +9545,10 @@ function calUpDown(ev){
   _calUpTimer = setTimeout(() => {
     _calUpTimer = null;
     _calTodayLp = true;
-    try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
-    try{ if(typeof wdUpload === "function") wdUpload("", true); }catch(e){}
+    if(!isAutoUpload()){
+      try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
+      try{ if(typeof wdUpload === "function") wdUpload("", true); }catch(e){}
+    }
     setTimeout(() => { _calTodayLp = false; }, 900);
   }, 600);
 }
@@ -9477,6 +9561,7 @@ function lstOpenById(id){
   const st = loadLstState();
   if(!lstFindList(st, id)) return;
   if(p && !p.classList.contains("open")){
+    _lstOpenRaw = localStorage.getItem(LST_KEY) || "";
     p.classList.add("open");
     document.body.style.overflow = "hidden";
   }
@@ -11387,6 +11472,115 @@ document.addEventListener("touchstart", _lstSwipeStart, { passive: true, capture
 document.addEventListener("touchmove", _lstSwipeMove, { passive: false, capture: true });
 document.addEventListener("touchend", _lstSwipeEnd, { passive: true, capture: true });
 document.addEventListener("touchcancel", _lstSwipeCancel, { passive: true, capture: true });
+
+/* ---------- 清单最右侧列左滑：随机切换到另一份清单（滑回可撤回） ---------- */
+let _lstSwR = null;
+function _lstRandomOther(){
+  const arr = lstSorted(loadLstState());
+  if(arr.length < 2){ showToast("还没有其他清单", 2); return; }
+  const cur = _lstCur || (arr[0] && arr[0].id);
+  const others = arr.filter(l => l.id !== cur);
+  const pick = others[Math.floor(Math.random() * others.length)];
+  _lstCur = pick.id;
+  lstRender();
+}
+function _lstSwipeRReset(animate){
+  const inner = document.querySelector("#lstPage .lst-inner");
+  const hint = document.getElementById("lstSwipeRHint");
+  const bg = document.getElementById("lstSwipeRBg");
+  const pg = document.getElementById("lstPage");
+  if(inner){
+    inner.style.transition = animate === false ? "none" : "";
+    inner.style.transform = "";
+    inner.style.boxShadow = "";
+  }
+  if(hint){ hint.classList.remove("show", "ready"); hint.style.opacity = ""; hint.style.transform = ""; const txEl = hint.querySelector(".tx"); if(txEl) txEl.textContent = "切换"; }
+  if(bg) bg.style.opacity = "";
+  if(pg) pg.classList.remove("swiping-r", "rand-ready");
+}
+function _lstSwipeRVisual(dx){
+  const pg = document.getElementById("lstPage"), inner = pg && pg.querySelector(".lst-inner");
+  const hint = document.getElementById("lstSwipeRHint"), bg = document.getElementById("lstSwipeRBg");
+  const d = Math.max(0, -dx);
+  const tx = Math.min(96, d * 0.55);
+  const p = Math.min(1, d / 72);
+  if(inner){
+    inner.style.transition = "none";
+    inner.style.transform = tx > 0 ? "translateX(-" + tx.toFixed(1) + "px)" : "";
+    inner.style.boxShadow = tx > 0 ? "10px 0 24px rgba(120,85,105,.12)" : "";
+  }
+  if(bg) bg.style.opacity = tx > 0 ? String(Math.min(.95, p * .95)) : "0";
+  if(hint){
+    const ready = d >= 72;
+    hint.classList.toggle("show", tx > 0);
+    hint.classList.toggle("ready", ready);
+    hint.style.opacity = tx > 0 ? String(Math.min(1, .3 + p * .7)) : "0";
+    hint.style.transform = "translateY(-50%)";
+    const txEl = hint.querySelector(".tx");
+    if(txEl) txEl.textContent = ready ? "松手切换" : "切换";
+  }
+  if(pg) pg.classList.toggle("rand-ready", d >= 72);
+}
+function _lstSwipeRStart(ev){
+  if(!ev.touches || ev.touches.length !== 1) return;
+  const pg = document.getElementById("lstPage");
+  if(!pg || !pg.classList.contains("open")) return;
+  if(lstIsField(ev.target)) return;
+  if(ev.target && ev.target.closest && ev.target.closest("input,textarea,.editing,.lst-cell.editing")) return;
+  if(document.querySelector("#lstPop.open,#lstCenter.open,#lstSheet.open,#lstPopMask.open,#lstCMask.open,#lstMask.open,.lst-user-drop.open,.lst-udrop-mask.open")) return;
+  if(loadLstState().lists.length < 2) return;
+  const card = ev.target && ev.target.closest ? ev.target.closest(".lst-card") : null;
+  if(!card) return;
+  const sheet = card.querySelector(".lst-sheet2");
+  const sr = sheet ? sheet.getBoundingClientRect() : card.getBoundingClientRect();
+  if(sr.width <= 0) return;
+  const t = ev.touches[0];
+  if(t.clientX < sr.right - 42 || t.clientX > sr.right + 3) return;
+  _lstSwR = { pg: pg, id: t.identifier, sx: t.clientX, sy: t.clientY, dx: 0, active: false };
+}
+function _lstSwipeRMove(ev){
+  if(!_lstSwR) return;
+  const t = ev.touches && ev.touches[0]; if(!t) return;
+  const dx = t.clientX - _lstSwR.sx, dy = t.clientY - _lstSwR.sy;
+  if(!_lstSwR.active){
+    if(Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+    if(dx < -9 && Math.abs(dx) > Math.abs(dy) * 1.15){
+      if(document.querySelector("#lstPop.open,#lstCenter.open,#lstSheet.open")){ _lstSwR = null; return; }
+      _lstSwR.active = true;
+      try{ lstLpCancel(); }catch(e){}
+      _lstSwR.pg.classList.add("swiping-r");
+    } else if(Math.abs(dy) >= Math.abs(dx) || dx > 0){
+      _lstSwR = null; return;
+    } else return;
+  }
+  if(ev.cancelable){ try{ ev.preventDefault(); }catch(e){} }
+  try{ ev.stopPropagation(); }catch(e){}
+  _lstSwR.dx = dx;
+  _lstSwipeRVisual(dx);
+}
+function _lstSwipeREnd(ev){
+  if(!_lstSwR) return;
+  const sw = _lstSwR; _lstSwR = null;
+  if(!sw.active) return;
+  _lstSwJust = Date.now();
+  try{ ev.stopPropagation(); }catch(e){}
+  const ok = sw.dx <= -72;
+  if(ok){
+    _lstSwipeRReset(false);
+    _lstRandomOther();
+  } else {
+    _lstSwipeRReset(true);
+  }
+}
+function _lstSwipeRCancel(ev){
+  if(!_lstSwR) return;
+  const sw = _lstSwR; _lstSwR = null;
+  if(sw.active){ _lstSwJust = Date.now(); _lstSwipeRReset(true); }
+}
+document.addEventListener("touchstart", _lstSwipeRStart, { passive: true, capture: true });
+document.addEventListener("touchmove", _lstSwipeRMove, { passive: false, capture: true });
+document.addEventListener("touchend", _lstSwipeREnd, { passive: true, capture: true });
+document.addEventListener("touchcancel", _lstSwipeRCancel, { passive: true, capture: true });
 document.addEventListener("click", ev => {
   if(Date.now() - _lstSwJust < 380){
     _lstSwJust = 0;
@@ -13134,10 +13328,17 @@ function bindFootLongPress(){
 /* ---------- 上传红点：仅编辑模式下有改动时，上传按钮显示红点 ---------- */
 /* ---------- 上传红点：本次页面打开后有改动才显示（内存标记，不跨会话残留）----------
    标记带组件类型，上传弹窗据此列出具体修改了哪些部分 */
-const DIRTY_LABEL = { cards: "轨迹", title: "大标题", theme: "主题", anni: "纪念日", fun: "移步", music: "背景音乐", treehole: "树洞", xinze: "心喜簿", fav: "收藏", cal: "事项", accounts: "账户", acctSel: "账户选择", period: "生理期", pdDays: "生理期记录", pdSet: "生理期设置" };
+const DIRTY_LABEL = { cards: "轨迹", title: "大标题", theme: "主题", anni: "纪念日", fun: "移步", music: "背景音乐", treehole: "树洞", xinze: "心喜簿", fav: "收藏", cal: "事项", accounts: "账户", acctSel: "账户选择", period: "生理期", pdDays: "生理期记录", pdSet: "生理期设置", lists: "清单" };
 let dirtyFlags = {};
-function markDirty(type){ dirtyFlags[type] = true; updateDirtyDot(); }
-function clearDirty(){ dirtyFlags = {}; updateDirtyDot(); }
+function markDirty(type){
+  dirtyFlags[type] = true; updateDirtyDot();
+  if(typeof scheduleAutoUpload === "function") scheduleAutoUpload(800, "自动");
+}
+function clearDirty(){
+  dirtyFlags = {};
+  if(_autoUpTimer){ clearTimeout(_autoUpTimer); _autoUpTimer = null; }
+  updateDirtyDot();
+}
 function dirtyList(){
   return Object.keys(DIRTY_LABEL).filter(k => dirtyFlags[k]).map(k => DIRTY_LABEL[k]);
 }
@@ -14393,8 +14594,37 @@ function calUpload(){
   if(isCloudLocked()) return showToast("云端未连接：请点「清缓」输入暗号「进入」", 4);
   wdUpload(null, true);   // 直接上传，不弹确认
 }
+function calOnToday(){
+  const t = new Date();
+  return calY === t.getFullYear() && calM === t.getMonth() && calSel === ymdOf(t);
+}
+function renderCalTodayBtn(){
+  const btn = document.getElementById("calTodayBtn");
+  if(!btn) return;
+  const on = calOnToday(), auto = isAutoUpload();
+  btn.classList.toggle("cal-today-manual", on && !auto);
+  btn.classList.toggle("cal-today-on", !on || auto);
+  if(on){
+    if(auto){
+      btn.innerHTML = '<span>自动</span>';
+      btn.setAttribute("aria-label", "自动上传已开启，点按切换为手动");
+    }else{
+      btn.innerHTML = '<span>手动</span><i class="cal-up-arr">↑</i>';
+      btn.setAttribute("aria-label", "手动上传，点按切换为自动，长按上传");
+    }
+  }else{
+    btn.innerHTML = '<span>今天</span><i class="cal-up-arr down">↓</i>';
+    btn.setAttribute("aria-label", "回到今天");
+  }
+}
 function calBackToday(){
   if(_calTodayLp){ _calTodayLp = false; return; }
+  if(calOnToday()){
+    const nextAuto = !isAutoUpload();
+    localStorage.setItem(AUTO_UP_KEY, nextAuto ? "1" : "0");
+    applyAutoUploadUI();
+    return;
+  }
   const t = new Date();
   calY = t.getFullYear(); calM = t.getMonth(); calSel = ymdOf(t);
   renderCalendar();
@@ -14452,6 +14682,7 @@ function renderCalendar(){
     dEl.textContent = dd ? (dd.getDate() + "日 · " + relDayText(calSel)) : "";
   }
   updateAcctPill();
+  renderCalTodayBtn();
 
   // 先把 42 格的日期算出来，连线条要跨格对齐
   const cells = [];
@@ -16161,7 +16392,7 @@ function renderPeriodPanel(){
   const rowOn = endMode ? !!(endLog && endLog.end === ds) : startedToday;
   const tempVal = day.temp ? String(day.temp) : "";
   let html = '<div class="pd-actions">' + (isFunEditMode() ? '<button onclick="openPdManage()">经期管理</button>' : "")
-      + '<button onclick="openPdStats()">统计</button><button onclick="pdUpload()">上传</button></div>'
+      + '<button onclick="openPdStats()">统计</button><button class="cloud-up-btn" onclick="pdUpload()">上传</button></div>'
     + '<div class="pd-card">'
     + '<div class="pd-q"><span class="pd-q-ic">' + (endMode ? "✅" : "🩸") + '</span><span class="pd-q-t">' + rowLabel + "</span>"
     + '<span class="pd-seg"><b class="' + (rowOn ? "on" : "") + '" onclick="pdArriveYes(\'' + ds + '\')">是</b>'
@@ -16749,6 +16980,7 @@ function init(){
   bindGalleryKeys();
   applySeason();
   applyTheme();
+  applyAutoUploadUI();
   bindBackTop();
   updateDirtyDot();
   applyDayNight(); updateDayNightBtn(); updateThemeFab();
@@ -16781,6 +17013,7 @@ function init(){
     setTimeout(() => { try{ checkCloudUpdate(); }catch(e){} }, 3000);
     startCloudWatcher();
   }
+  _autoUpReady = true;
 }
 if(document.readyState === "loading"){
   document.addEventListener("DOMContentLoaded", init);
