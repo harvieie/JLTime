@@ -1597,6 +1597,35 @@ body.dark .lst-pop .lst-sortbtn{background:#33262e;color:#ff9fbb;}
 .lst-cbox .lst-sheet-row input[type=text],.lst-cbox .lst-sheet-row input[type=date],.lst-cbox .lst-sheet-row select{flex:1;min-width:0;height:34px;border:0;border-radius:10px;background:#f4f6fb;padding:0 8px;font-size:12.5px;color:#2c3444;outline:none;}
 .lst-cbox .lst-sheet-tip{font-size:11px;color:#aab4c2;text-align:left;margin:8px 2px 2px;}
 .lst-cbox .lst-sheet-btn{height:42px;margin-top:8px;}
+
+/* ===== 清单原位弹出：紧凑菜单 / 表单 ===== */
+#lstPop.lst-menu-pop{padding:8px 8px 7px;border-radius:14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#lstPop.lst-menu-pop h4{position:relative;margin:0 0 6px;padding:0 20px 0 2px;font-size:12px;line-height:1.3;color:#3b4657;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#lstPop.lst-menu-pop h4 .x{position:absolute;right:0;top:-2px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#b9c3d1;font-size:13px;}
+#lstPop.lst-menu-pop .lst-sheet-btn{height:30px;margin-top:4px;border-radius:9px;font-size:11.5px;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;}
+#lstPop.lst-menu-pop .lst-sheet-btn.pri{box-shadow:0 4px 10px rgba(255,122,162,.24);}
+#lstPop.lst-menu-pop .lst-sheet-row{padding:4px 1px;gap:5px;font-size:11.5px;border-bottom:1px solid #f2f4f7;}
+#lstPop.lst-menu-pop .lst-sheet-row .lk{flex:none;width:28px;color:#8f9cb0;font-size:10.5px;}
+#lstPop.lst-menu-pop .lst-sheet-row input[type=text]{flex:1;min-width:0;height:28px;border:0;border-radius:8px;background:#f4f6fb;padding:0 6px;font-size:11.5px;color:#2c3444;outline:none;}
+#lstPop.lst-anchor-form{padding:12px 12px 10px;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#lstPop.lst-anchor-form h4{position:relative;margin:0 0 8px;padding:0 22px;font-size:13.5px;line-height:1.4;color:#2c3444;text-align:center;font-weight:700;}
+#lstPop.lst-anchor-form h4 .x{position:absolute;right:0;top:-1px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#b9c3d1;font-size:15px;}
+#lstPop.lst-anchor-form .lst-sheet-row{display:flex;align-items:center;gap:6px;padding:5px 1px;border-bottom:1px solid #f2f4f7;font-size:12px;color:#3b4657;}
+#lstPop.lst-anchor-form .lst-sheet-row .lk{flex:none;width:30px;color:#8f9cb0;font-size:11.5px;}
+#lstPop.lst-anchor-form .lst-sheet-row input[type=text],#lstPop.lst-anchor-form .lst-sheet-row input[type=date],#lstPop.lst-anchor-form .lst-sheet-row select{flex:1;min-width:0;height:31px;border:0;border-radius:9px;background:#f4f6fb;padding:0 7px;font-size:11.5px;color:#2c3444;outline:none;}
+#lstPop.lst-anchor-form .lst-sheet-tip{font-size:10.5px;color:#aab4c2;text-align:left;margin:7px 1px 2px;}
+#lstPop.lst-anchor-form .lst-sheet-btn{height:36px;margin-top:7px;border-radius:11px;font-size:12.5px;}
+#lstPop.lst-anchor-form .acct-colors{gap:6px;margin:5px 0;padding:1px 0 3px;}
+#lstPop.lst-anchor-form .acct-colors span{width:21px;height:21px;}
+#lstPop.lst-anchor-form .lst-udrop-btn{height:31px;font-size:11.5px;border-radius:9px;}
+#lstPop.lst-anchor-form .lst-udrop-list{max-height:150px;}
+body.dark #lstPop.lst-menu-pop h4,body.dark #lstPop.lst-anchor-form h4{color:#e6eaf1;}
+body.dark #lstPop.lst-menu-pop .lst-sheet-row,body.dark #lstPop.lst-anchor-form .lst-sheet-row{color:#c3ccd9;border-color:#2a303b;}
+body.dark #lstPop.lst-menu-pop .lst-sheet-row input[type=text],body.dark #lstPop.lst-anchor-form .lst-sheet-row input[type=text],body.dark #lstPop.lst-anchor-form .lst-sheet-row input[type=date],body.dark #lstPop.lst-anchor-form .lst-sheet-row select{background:#28303c;color:#eef1f6;}
+body.dark #lstPop.lst-menu-pop .lst-sheet-btn,body.dark #lstPop.lst-anchor-form .lst-sheet-btn{background:#28303c;color:#c3ccd9;}
+body.dark #lstPop.lst-menu-pop .lst-sheet-btn.pri,body.dark #lstPop.lst-anchor-form .lst-sheet-btn.pri{background:linear-gradient(135deg,#ff9ab5,#ff7aa2);color:#fff;}
+body.dark #lstPop.lst-menu-pop .lst-sheet-btn.danger,body.dark #lstPop.lst-anchor-form .lst-sheet-btn.danger{background:#3a2530;color:#ff8fa8;}
+
 .lst-uselk{display:flex;flex-direction:column;gap:5px;margin:4px 0 6px;max-height:190px;overflow-y:auto;}
 .lst-uselk-lab{font-size:10.5px;color:#a6b1c1;margin:4px 2px 1px;}
 .lst-uselk .urow{display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:11px;background:#f8fafd;font-size:12.5px;color:#3b4657;cursor:pointer;}
@@ -2260,8 +2289,8 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
       <button class="lst-back" onclick="closeLstPage()" aria-label="返回">‹</button>
       <button class="lst-ico" onclick="lstOpenSearch()" aria-label="搜索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><line x1="15.4" y1="15.4" x2="20.4" y2="20.4"/></svg></button>
       <div class="lst-title">清单</div>
-      <button class="lst-ico mlauto" onclick="lstMoreCur()" aria-label="更多">⋯</button>
-      <button class="lst-ico" onclick="lstNew()" aria-label="新建">＋</button>
+      <button class="lst-ico mlauto" onclick="lstMoreCur(this)" aria-label="更多">⋯</button>
+      <button class="lst-ico" onclick="lstNew(null,this)" aria-label="新建">＋</button>
     </div>
     <div class="lst-deck" id="lstDeck"></div>
   </div>
@@ -2270,7 +2299,7 @@ body.dark .pd-flow span.on,body.dark .pd-chips span.on,body.dark .pd-moods span.
   <div class="lst-swipe-bg lst-swipe-rbg" id="lstSwipeRBg"></div>
   <div class="lst-swipe-hint lst-swipe-rhint" id="lstSwipeRHint"><span class="arr">⇆</span><span class="tx">切换</span></div>
 </div>
-<div class="lst-popmask" id="lstPopMask" onclick="lstCloseAll()"></div>
+<div class="lst-popmask" id="lstPopMask" onclick="lstPopMaskTap()"></div>
 <div class="lst-pop" id="lstPop"></div>
 <div class="lst-cmask" id="lstCMask" onclick="lstCloseAll()"></div>
 <div class="lst-center" id="lstCenter"><div class="lst-cbox" id="lstCenterBox"></div></div>
@@ -9715,13 +9744,13 @@ function lstCardHtml(l, st){
     + "</div>";
 
   let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab" onclick="lstAllSecToggle(event,\'' + l.id + '\')" title="折叠/展开所有分类"><span class="cv' + (allSecCollapsed ? " rot" : "") + '">▾</span><b>用户</b></div>';
-  ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + "</span></div>"; });
+  ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\',this)">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + "</span></div>"; });
   if(!ms.length) usr += '<div class="lst-u" onclick="lstAddUserDrop(event,\'' + l.id + '\')"><span class="nm" style="color:#c3ccd8;">＋ 添加用户</span></div>';
   usr += '<div class="lst-u add" onclick="lstAddUserDrop(event,\'' + l.id + '\')" title="添加用户">＋</div></div>';
   let hcols = "";
   if(hiddenMs.length){
     hcols = '<div class="lst-hcols"><span class="lst-hcols-lab">隐藏列</span>'
-      + hiddenMs.map(m => '<span class="lst-hcol" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\')">' + lstAvatarHtml(m) + '<span>' + escapeHtml(m.name || "") + "</span></span>").join("")
+      + hiddenMs.map(m => '<span class="lst-hcol" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\',this)">' + lstAvatarHtml(m) + '<span>' + escapeHtml(m.name || "") + "</span></span>").join("")
       + "</div>";
   }
 
@@ -9968,8 +9997,14 @@ function lstCloseAll(){
   });
 }
 function lstCloseSheet(){ lstCloseAll(); }
-function lstSheetOpen(html){
-  lstCenterOpen(html);
+let _lstSheetGuardUntil = 0;
+function lstPopMaskTap(){
+  if(Date.now() < _lstSheetGuardUntil){ _lstSheetGuardUntil = 0; return; }
+  lstCloseAll();
+}
+function lstSheetOpen(html, anchor, opts){
+  _lstSheetGuardUntil = Date.now() + 650;   // 吞掉长按松手后浏览器补发的点击，避免弹窗刚开就被遮罩关掉
+  lstPopOpen(html, anchor || null, Object.assign({ menu: true, width: 180 }, opts || {}));
 }
 function lstPopCloseOnly(){
   const p = document.getElementById("lstPop"), mk = document.getElementById("lstPopMask");
@@ -9981,29 +10016,38 @@ function lstCenterCloseOnly(){
   if(c) c.classList.remove("open");
   if(mk) mk.classList.remove("open");
 }
-function lstPopOpen(html, anchor){
+function lstPopOpen(html, anchor, opts){
+  opts = opts || {};
   const p = document.getElementById("lstPop"), mk = document.getElementById("lstPopMask");
   if(!p || !mk) return;
+  lstCenterCloseOnly();
+  p.classList.toggle("lst-menu-pop", !!opts.menu);
+  p.classList.toggle("lst-anchor-form", !!opts.form);
   p.innerHTML = html;
   mk.classList.add("open"); p.classList.add("open");
   p.style.visibility = "hidden";
   const vw = window.innerWidth, vh = window.innerHeight;
-  const w = Math.min(vw - 20, 330);
+  const w = Math.min(vw - 16, opts.width || 330);
   p.style.width = w + "px";
-  p.style.left = "10px"; p.style.top = "80px";
+  if(opts.form) p.style.maxHeight = Math.min(vh - 24, Math.round(vh * 0.74)) + "px";
+  else if(opts.menu) p.style.maxHeight = Math.min(vh - 24, Math.round(vh * 0.62)) + "px";
+  else p.style.maxHeight = "";
+  p.style.left = "8px"; p.style.top = "8px";
   const h = p.offsetHeight;
-  let top = 80;
+  let top = 8;
   if(anchor && anchor.getBoundingClientRect){
     const r = anchor.getBoundingClientRect();
     let left = Math.min(Math.max(8, r.left), vw - w - 8);
-    top = r.bottom + 6;
-    if(top + h > vh - 10){
-      const up = r.top - h - 6;
-      top = up > 8 ? up : Math.max(8, vh - h - 10);
+    top = r.bottom + 5;
+    if(top + h > vh - 8){
+      const up = r.top - h - 5;
+      top = up > 8 ? up : Math.max(8, vh - h - 8);
     }
     p.style.left = left + "px";
   } else {
     p.style.left = Math.round((vw - w) / 2) + "px";
+    top = Math.round((vh - h) / 2);
+    if(top < 8) top = 8;
   }
   p.style.top = top + "px";
   p.style.visibility = "";
@@ -10368,10 +10412,11 @@ function lstNewSecSave(lid){
 }
 
 /* ---------- 行设置 / 分类设置（底部） ---------- */
-function lstRowMenu(ev, lid, si, ii){
+function lstRowMenu(ev, lid, si, ii, anchorEl){
   if(ev){ ev.preventDefault(); ev.stopPropagation(); }
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const it = (l.sections[si].items || [])[ii]; if(!it) return;
+  const _anchor = anchorEl || (ev && (ev.currentTarget || ev.target)) || document.querySelector('.lst-card[data-card="' + lid + '"] .nm[data-lp="row"][data-si="' + si + '"][data-ii="' + ii + '"]');
   lstSheetOpen("<h4>行设置 · " + escapeHtml(it.name || "未命名") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
     + '<div class="lst-sheet-row"><span class="lk">名称</span><input type="text" id="lstRowName" value="' + escapeHtml(it.name) + '"></div>'
     + '<button class="lst-sheet-btn pri" onclick="lstRowSave(\'' + lid + '\',' + si + "," + ii + ')">保存名称</button>'
@@ -10381,7 +10426,7 @@ function lstRowMenu(ev, lid, si, ii){
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'block\')">' + (it.blocked ? "取消屏蔽该行" : "屏蔽该行") + '</button>'
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'hide\')">隐藏该行</button>'
     + '<button class="lst-sheet-btn" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'clear\')">清空该行</button>'
-    + '<button class="lst-sheet-btn danger" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'del\')">删除该行</button>');
+    + '<button class="lst-sheet-btn danger" onclick="lstRowAct(\'' + lid + '\',' + si + "," + ii + ',\'del\')">删除该行</button>', _anchor);
   return false;
 }
 function lstRowSave(lid, si, ii){
@@ -10408,10 +10453,11 @@ function lstRowAct(lid, si, ii, act){
   if(act === "del") s.items.splice(ii, 1);
   l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
 }
-function lstSecMenu(ev, lid, si){
+function lstSecMenu(ev, lid, si, anchorEl){
   if(ev){ ev.preventDefault(); ev.stopPropagation(); }
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; if(!s) return;
+  const _anchor = anchorEl || (ev && (ev.currentTarget || ev.target)) || document.querySelector('.lst-card[data-card="' + lid + '"] [data-lp="sec"][data-si="' + si + '"]');
   lstSheetOpen("<h4>分类设置 · " + escapeHtml(s.name) + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
     + '<div class="lst-sheet-row"><span class="lk">名称</span><input type="text" id="lstSecName" value="' + escapeHtml(s.name) + '"></div>'
     + '<button class="lst-sheet-btn pri" onclick="lstSecSave(\'' + lid + '\',' + si + ')">保存名称</button>'
@@ -10422,7 +10468,7 @@ function lstSecMenu(ev, lid, si){
     + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'hide\')">隐藏该行</button>'
     + '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'clear\')">清空该列</button>'
     + (si > 0 ? '<button class="lst-sheet-btn" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'merge\')">合并到上一行</button>' : "")
-    + '<button class="lst-sheet-btn danger" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'del\')">删除该行</button>');
+    + '<button class="lst-sheet-btn danger" onclick="lstSecAct(\'' + lid + '\',' + si + ',\'del\')">删除该行</button>', _anchor);
   return false;
 }
 function lstSecSave(lid, si){
@@ -10447,11 +10493,12 @@ function lstSecAct(lid, si, act){
 }
 
 /* ---------- 用户列 ---------- */
-function lstMemberMenu(lid, mid){
+function lstMemberMenu(lid, mid, anchorEl){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const own = lstOwnMembers(l, st);
   const m = own.find(x => x.id === mid) || lstMembersOf(l, st).find(x => x.id === mid); if(!m) return;
   const merged = lstHasMergedCol(l, mid);
+  const _anchor = anchorEl || document.querySelector('.lst-card[data-card="' + lid + '"] [data-lp="member"][data-mid="' + mid + '"]');
   lstSheetOpen("<h4>用户 · " + escapeHtml(m.name) + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
     + '<button class="lst-sheet-btn" onclick="lstAddUser(\'' + lid + '\',\'' + mid + '\')">编辑这个用户</button>'
     + '<button class="lst-sheet-btn" onclick="lstMemberMoveLeft(\'' + lid + '\',\'' + mid + '\')">左移一列</button>'
@@ -10461,7 +10508,7 @@ function lstMemberMenu(lid, mid){
     + '<button class="lst-sheet-btn" onclick="lstMergeCol(\'' + lid + '\',\'' + mid + '\')">合并该列</button>'
     + (merged ? '<button class="lst-sheet-btn" onclick="lstSplitCol(\'' + lid + '\',\'' + mid + '\')">拆分该列</button>' : "")
     + '<button class="lst-sheet-btn" onclick="lstClearCol(\'' + lid + '\',\'' + mid + '\')">清空该列</button>'
-    + '<button class="lst-sheet-btn danger" onclick="lstDelUser(\'' + lid + '\',\'' + mid + '\')">删除该列</button>');
+    + '<button class="lst-sheet-btn danger" onclick="lstDelUser(\'' + lid + '\',\'' + mid + '\')">删除该列</button>', _anchor);
 }
 function lstMemberMoveLeft(lid, mid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
@@ -10542,18 +10589,19 @@ function lstColBlockToggle(lid, si, mid){
   if(i >= 0) s.blockedCols.splice(i, 1); else s.blockedCols.push(mid);
   l.ts = Date.now(); saveLstState(st); lstCloseAll(); lstRender(true);
 }
-function lstColMenu(ev, lid, si, mid){
+function lstColMenu(ev, lid, si, mid, anchorEl){
   if(ev){ ev.preventDefault(); ev.stopPropagation(); }
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const s = l.sections[si]; if(!s) return;
   const m = lstMembersOf(l, st).find(x => x.id === mid); if(!m) return;
   const blocked = lstSecColBlocked(s, mid);
   const merged = lstHasMergedCol(l, mid, si);
+  const _anchor = anchorEl || (ev && (ev.currentTarget || ev.target)) || document.querySelector('.lst-card[data-card="' + lid + '"] [data-lp="colcel"][data-si="' + si + '"][data-mid="' + mid + '"]');
   lstSheetOpen("<h4>" + escapeHtml(s.name || "类型") + " · " + escapeHtml(m.name || "用户") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
     + '<button class="lst-sheet-btn" onclick="lstColBlockToggle(\'' + lid + '\',' + si + ',\'' + mid + '\')">' + (blocked ? "取消屏蔽该列" : "屏蔽该列") + "</button>"
     + '<button class="lst-sheet-btn" onclick="lstClearColSec(\'' + lid + '\',' + si + ',\'' + mid + '\')">清空该列</button>'
     + '<button class="lst-sheet-btn" onclick="lstMergeCol(\'' + lid + '\',\'' + mid + '\',' + si + ')">合并该列</button>'
-    + (merged ? '<button class="lst-sheet-btn" onclick="lstSplitCol(\'' + lid + '\',\'' + mid + '\',' + si + ')">拆分该列</button>' : ""));
+    + (merged ? '<button class="lst-sheet-btn" onclick="lstSplitCol(\'' + lid + '\',\'' + mid + '\',' + si + ')">拆分该列</button>' : ""), _anchor);
   return false;
 }
 function lstClearCol(lid, mid){
@@ -10837,7 +10885,7 @@ function lstNToggle(el){
 }
 
 /* ---------- 新建 / 编辑 ---------- */
-function lstNew(fromId){
+function lstNew(fromId, anchorEl){
   const st = loadLstState();
   const from = fromId ? lstFindList(st, fromId) : null;
   _lstTplFrom = from || null;
@@ -10859,7 +10907,8 @@ function lstNew(fromId){
       + st.temps.map(t => '<span class="lst-chip2" onclick="lstTplPick(\'' + t.id + '\')">' + escapeHtml(t.name) + '<span class="x2" onclick="event.stopPropagation();lstTplDel(\'' + t.id + '\')">✕</span></span>').join("") + "</div>";
   }
   h += '<button class="lst-sheet-btn pri" onclick="lstCreate()">创建</button>';
-  lstCenterOpen(h);
+  if(anchorEl) lstPopOpen(h, anchorEl, { form: true, width: 288 });
+  else lstCenterOpen(h);
   lstColorRow("lstNColors", _lstDraftColor, "lstNColorSet");
   lstNUserSummary();
 }
@@ -10903,7 +10952,7 @@ function lstCreate(){
 }
 
 /* ---------- ⋯ 菜单（顺序固定） ---------- */
-function lstMoreCur(){
+function lstMoreCur(anchorEl){
   const st = loadLstState();
   if(!st.lists.length) return;
   const arr = lstSorted(st);
@@ -10913,20 +10962,21 @@ function lstMoreCur(){
     const i = deck ? Math.round(deck.scrollLeft / Math.max(1, deck.clientWidth)) : 0;
     id = arr[Math.min(arr.length - 1, Math.max(0, i))].id;
   }
-  lstMore(id);
+  lstMore(id, anchorEl || document.querySelector('.lst-ico.mlauto'));
 }
-function lstMore(lid){
+function lstMore(lid, anchorEl){
+  window._lstMoreAnchor = anchorEl || document.querySelector('.lst-ico.mlauto') || null;
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
   const hidden = l.sections.some(s => s.hidden) || l.sections.some(s => (s.items || []).some(it => it.hidden));
   const hiddenCols = lstMembersOf(l, st).some(m => m.hidden);
   lstSheetOpen("<h4>" + escapeHtml(l.title || "清单") + '<span class="x" onclick="lstCloseAll()">✕</span></h4>'
     + '<button class="lst-sheet-btn" onclick="lstEditMeta(\'' + lid + '\')">编辑信息</button>'
     + '<button class="lst-sheet-btn" onclick="lstDup(\'' + lid + '\')">复制一份</button>'
-    + '<button class="lst-sheet-btn" onclick="lstCloseAll();lstNew(\'' + lid + '\')">套用新建</button>'
+    + '<button class="lst-sheet-btn" onclick="lstCloseAll();lstNew(\'' + lid + '\',window._lstMoreAnchor)">套用新建</button>'
     + '<button class="lst-sheet-btn" onclick="lstSaveTpl(\'' + lid + '\')">保存为模板</button>'
     + (hidden ? '<button class="lst-sheet-btn" onclick="lstUnhide(\'' + lid + '\')">显示已隐藏的行</button>' : "")
     + (hiddenCols ? '<button class="lst-sheet-btn" onclick="lstUnhideCols(\'' + lid + '\')">显示已隐藏的列</button>' : "")
-    + '<button class="lst-sheet-btn danger" onclick="lstDel(\'' + lid + '\')">删除这份清单</button>');
+    + '<button class="lst-sheet-btn danger" onclick="lstDel(\'' + lid + '\')">删除这份清单</button>', window._lstMoreAnchor);
 }
 function lstUnhide(lid){
   const st = loadLstState(), l = lstFindList(st, lid); if(!l) return;
@@ -11128,11 +11178,11 @@ function lstLpStart(ev){
     _lpTimer = null;
     _lpFired = true;
     try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
-    if(act === "row") lstRowMenu(null, lid, +el.getAttribute("data-si"), +el.getAttribute("data-ii"));
-    else if(act === "sec") lstSecMenu(null, lid, +el.getAttribute("data-si"));
-    else if(act === "member") lstMemberMenu(lid, el.getAttribute("data-mid"));
+    if(act === "row") lstRowMenu(null, lid, +el.getAttribute("data-si"), +el.getAttribute("data-ii"), el);
+    else if(act === "sec") lstSecMenu(null, lid, +el.getAttribute("data-si"), el);
+    else if(act === "member") lstMemberMenu(lid, el.getAttribute("data-mid"), el);
     else if(act === "cell") lstCellStartEdit(lid, +el.getAttribute("data-si"), +el.getAttribute("data-ii"), el.getAttribute("data-mid"));
-    else if(act === "colcel") lstColMenu(null, lid, +el.getAttribute("data-si"), el.getAttribute("data-mid"));
+    else if(act === "colcel") lstColMenu(null, lid, +el.getAttribute("data-si"), el.getAttribute("data-mid"), el);
     else if(act === "pick") lstInlineById(lid, el.getAttribute("data-f"), el);
   }, 430);
 }
