@@ -7040,7 +7040,10 @@ function openCacheConfirm(){
   ov.addEventListener("pointerdown", tryFocus, { once: true });
   ov.addEventListener("touchstart", tryFocus, { once: true, passive: true });
 }
-function closeCacheConfirm(){ document.getElementById("cacheConfirmModal").style.display = "none"; }
+function closeCacheConfirm(){
+  document.getElementById("cacheConfirmModal").style.display = "none";
+  setTimeout(() => { try{ if(typeof checkAnniToday === "function") checkAnniToday(); }catch(e){} }, 300);
+}
 
 /* 清空后的锁定态：页面上除登录弹窗外的任何点击，都先弹出登录 */
 document.addEventListener("click", function(e){
@@ -12620,6 +12623,7 @@ async function cloudPullAfterClear(){
     try{ resetAcctSelAll(); updateAcctPill(); renderCalendar(); }catch(e){}
     // 拉完顺带核对一次：本地缓存过的原图在云端是否还在、有没有被换成别的图（不匹配就清掉本地记录）
     scheduleVerifyFullCache();
+    setTimeout(() => { try{ if(typeof checkAnniToday === "function") checkAnniToday(); }catch(e){} }, 500);
   }
 }
 
@@ -13237,24 +13241,62 @@ function anniGreetDayKey(d){
 function anniGreetConsume(){
   const day = anniGreetDayKey();
   try{
-    let rec = null;
-    try{ rec = JSON.parse(localStorage.getItem(ANNI_GREET_KEY) || "null"); }catch(e){ rec = null; }
-    const n = (rec && rec.d === day) ? (Number(rec.n) || 0) : 0;
+    const n = anniGreetCountToday();
     if(n >= 2) return false;
     localStorage.setItem(ANNI_GREET_KEY, JSON.stringify({ d: day, n: n + 1 }));
     return true;
   }catch(e){ return true; }
 }
-function checkAnniToday(){
+function anniGreetCountToday(){
+  const day = anniGreetDayKey();
+  try{
+    const rec = JSON.parse(localStorage.getItem(ANNI_GREET_KEY) || "null");
+    return (rec && rec.d === day) ? (Number(rec.n) || 0) : 0;
+  }catch(e){ return 0; }
+}
+function anniGreetCanEnter(){
+  if(typeof isAuthGranted === "function" && !isAuthGranted()) return false;
+  if(document.body && document.body.classList.contains("jt-locked")) return false;
+  const cm = document.getElementById("cacheConfirmModal");
+  if(cm && getComputedStyle(cm).display !== "none") return false;
+  return true;
+}
+function anniTodayHit(){
   const today = new Date();
   const md = (today.getMonth()+1) + "-" + String(today.getDate()).padStart(2,"0");
-  const hit = loadAnniversaries().find(a => {
+  return loadAnniversaries().find(a => {
     const d = new Date(a.date);
     return (d.getMonth()+1) + "-" + String(d.getDate()).padStart(2,"0") === md;
   });
-  if(hit){
+}
+let _anniGreetTimer = null, _anniVisHooked = false;
+function checkAnniToday(){
+  // 必须已进入网页（非锁定、非登录弹窗遮挡）且当天还未弹满两次
+  if(!anniGreetCanEnter()) return;
+  if(_anniGreetTimer) return;
+  if(anniGreetCountToday() >= 2) return;
+  if(!anniTodayHit()) return;
+  _anniGreetTimer = setTimeout(() => {
+    _anniGreetTimer = null;
+    if(!anniGreetCanEnter()) return;
+    if(anniGreetCountToday() >= 2) return;
+    const hit = anniTodayHit(); if(!hit) return;
+    if(document.visibilityState === "hidden"){
+      if(!_anniVisHooked){
+        _anniVisHooked = true;
+        const onVis = () => {
+          if(document.visibilityState !== "hidden"){
+            document.removeEventListener("visibilitychange", onVis);
+            _anniVisHooked = false;
+            checkAnniToday();
+          }
+        };
+        document.addEventListener("visibilitychange", onVis);
+      }
+      return;
+    }
     if(!anniGreetConsume()) return;
-    setTimeout(() => launchFireworks(innerWidth/2, innerHeight*0.4, 60), 800);
+    launchFireworks(innerWidth/2, innerHeight*0.4, 60);
     const sweetWords = [
       "遇见你，是我这辈子最幸运的事。",
       "世界那么大，能遇见你真好。",
@@ -13270,8 +13312,8 @@ function checkAnniToday(){
       "牵了手的手，来世还要一起走。"
     ];
     const line = sweetWords[Math.floor(Math.random()*sweetWords.length)];
-    setTimeout(() => showAnniTodayReminder(hit, line), 1500);
-  }
+    showAnniTodayReminder(hit, line);
+  }, 1500);
 }
 function showAnniTodayReminder(hit, line){
   const m = document.getElementById("anniTodayModal");
