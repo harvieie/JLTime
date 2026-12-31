@@ -1408,12 +1408,12 @@ body.dark .lk-tip{color:#7c8494;}
 @media(hover:hover){.cal-head .cal-up-btn:active{background:#ffe3ee;}}
 /* 今天按钮：手动无背景 / 自动、不在今天时有背景 */
 #calTodayBtn{min-width:66px;justify-content:center;}
-#calTodayBtn.cal-today-manual{background:transparent!important;border-color:var(--line-soft,#ffd9e6)!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
-#calTodayBtn.cal-today-manual:hover,#calTodayBtn.cal-today-manual:focus,#calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:var(--line-mid,#ffb6cc)!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
+#calTodayBtn.cal-today-manual{background:transparent!important;border-color:transparent!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
+#calTodayBtn.cal-today-manual:hover,#calTodayBtn.cal-today-manual:focus,#calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:transparent!important;color:var(--on-tint,#d4407a)!important;box-shadow:none!important;}
 #calTodayBtn.cal-today-on{background:var(--tint,#fff0f6)!important;border-color:var(--line-soft,#ffd9e6)!important;color:var(--on-tint,#d4407a)!important;}
 #calTodayBtn.cal-today-on:hover,#calTodayBtn.cal-today-on:focus,#calTodayBtn.cal-today-on:active{background:var(--tint-2,#ffe3ee)!important;border-color:var(--line-mid,#ffd9e6)!important;color:var(--on-tint,#d4407a)!important;}
-body.dark #calTodayBtn.cal-today-manual{background:transparent!important;border-color:color-mix(in srgb,var(--line) 30%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
-body.dark #calTodayBtn.cal-today-manual:hover,body.dark #calTodayBtn.cal-today-manual:focus,body.dark #calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:color-mix(in srgb,var(--line) 42%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
+body.dark #calTodayBtn.cal-today-manual{background:transparent!important;border-color:transparent!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
+body.dark #calTodayBtn.cal-today-manual:hover,body.dark #calTodayBtn.cal-today-manual:focus,body.dark #calTodayBtn.cal-today-manual:active{background:transparent!important;border-color:transparent!important;color:var(--line-d,#ffd3e0)!important;box-shadow:none!important;}
 body.dark #calTodayBtn.cal-today-on{background:var(--tint-d2,#3a2a30)!important;border-color:color-mix(in srgb,var(--line) 30%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;}
 body.dark #calTodayBtn.cal-today-on:hover,body.dark #calTodayBtn.cal-today-on:focus,body.dark #calTodayBtn.cal-today-on:active{background:var(--tint-d,#4a2b36)!important;border-color:color-mix(in srgb,var(--line) 40%,#3a3e48)!important;color:var(--line-d,#ffd3e0)!important;}
 #calTodayBtn .cal-up-arr.down{font-size:12px;}
@@ -1470,8 +1470,7 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-chip b .lst-mq span{padding-right:26px;}
 .lst-chip b .lst-mq.run{animation:lstMq 6s linear infinite;}
 @keyframes lstMq{0%,14%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.lst-chip.place{align-items:center;text-align:center;}
-.lst-chip.place i,.lst-chip.place b{text-align:center;width:100%;}
+.lst-chip.place{text-align:left;}
 .lst-chip .lst-inline{font-size:11.5px;font-weight:700;}
 /* 表格 */
 .lst-sheet2{background:#fff;border:1px solid color-mix(in srgb, var(--lc,#eef1f6) 34%, #eef1f6);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(180,160,175,.09);}
@@ -9544,6 +9543,44 @@ function lstUpYes(){
 function lstUpNo(){ lstUpHide(); }
 /* 日历右上角上传箭头：长按触发 */
 let _calUpTimer = null, _calTodayLp = false, _calTouchTs = 0;
+let _calPastYearLast = 0;
+function calRandomPastToday(){
+  const t = new Date();
+  const mm = String(t.getMonth() + 1).padStart(2, "0");
+  const dd = String(t.getDate()).padStart(2, "0");
+  const mmdd = mm + "-" + dd, todayY = t.getFullYear();
+  const evYears = {};
+  try{
+    (loadEvents() || []).forEach(e => {
+      [e && e.date, e && e.end].forEach(v => {
+        const ds = String(v || "").slice(0, 10);
+        if(ds.length >= 10 && ds.slice(5, 10) === mmdd){
+          const y = +ds.slice(0, 4);
+          if(y && y < todayY) evYears[y] = 1;
+        }
+      });
+    });
+  }catch(e){}
+  let pool = Object.keys(evYears).map(Number);
+  if(!pool.length){
+    for(let y = todayY - 1; y >= todayY - 12; y--){
+      const dt = new Date(y, t.getMonth(), t.getDate());
+      if(dt.getFullYear() === y && dt.getMonth() === t.getMonth() && dt.getDate() === t.getDate()) pool.push(y);
+    }
+  }
+  const exclude = {};
+  exclude[todayY] = 1;
+  if(calY) exclude[calY] = 1;
+  if(_calPastYearLast) exclude[_calPastYearLast] = 1;
+  let pickPool = pool.filter(y => !exclude[y]);
+  if(!pickPool.length) pickPool = pool.filter(y => y !== calY);
+  if(!pickPool.length) pickPool = pool;
+  if(!pickPool.length) return;
+  const y = pickPool[Math.floor(Math.random() * pickPool.length)];
+  _calPastYearLast = y;
+  calY = y; calM = t.getMonth(); calSel = y + "-" + mm + "-" + dd;
+  renderCalendar();
+}
 function calUpDown(ev){
   const _isTouch = !!(ev && ev.type === "touchstart");
   if(_isTouch) _calTouchTs = Date.now();
@@ -9553,9 +9590,20 @@ function calUpDown(ev){
   _calUpTimer = setTimeout(() => {
     _calUpTimer = null;
     _calTodayLp = true;
-    if(!isAutoUpload()){
-      try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
-      try{ if(typeof wdUpload === "function") wdUpload("", true); }catch(e){}
+    try{ navigator.vibrate && navigator.vibrate(10); }catch(e){}
+    if(calOnToday()){
+      if(isAutoUpload()){
+        try{
+          openCacheConfirm();
+          const killClick = ev => { try{ ev.stopPropagation(); ev.preventDefault(); }catch(e){} };
+          document.addEventListener("click", killClick, true);
+          setTimeout(() => document.removeEventListener("click", killClick, true), 500);
+        }catch(e){}
+      }else{
+        try{ if(typeof wdUpload === "function") wdUpload("", true); }catch(e){}
+      }
+    }else{
+      try{ calRandomPastToday(); }catch(e){}
     }
     setTimeout(() => { _calTodayLp = false; }, 900);
   }, 600);
@@ -14614,15 +14662,15 @@ function renderCalTodayBtn(){
   btn.classList.toggle("cal-today-on", !on || auto);
   if(on){
     if(auto){
-      btn.innerHTML = '<span>自动</span><i class="cal-up-arr">↑</i>';
-      btn.setAttribute("aria-label", "自动上传已开启，点按切换为手动");
+      btn.innerHTML = '<span>自动</span>';
+      btn.setAttribute("aria-label", "自动上传已开启，点按切换为手动，长按打开登录弹窗");
     }else{
-      btn.innerHTML = '<span>手动</span><i class="cal-up-arr">↑</i>';
+      btn.innerHTML = '<span>手动</span>';
       btn.setAttribute("aria-label", "手动上传，点按切换为自动，长按上传");
     }
   }else{
-    btn.innerHTML = '<span>今天</span><i class="cal-up-arr down">↓</i>';
-    btn.setAttribute("aria-label", "回到今天");
+    btn.innerHTML = '<span>今天</span>';
+    btn.setAttribute("aria-label", "点按回到今天，长按随机跳到往年今天");
   }
 }
 function calBackToday(){
