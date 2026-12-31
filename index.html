@@ -1483,10 +1483,12 @@ body.dark .fun-chip.fun-fav{background:#2a2d34;border-color:color-mix(in srgb,va
 .lst-u-lab .cv.rot{transform:rotate(-90deg);}
 .lst-u-lab b{font-size:11.5px;color:color-mix(in srgb, var(--lc,#ff7aa2) 70%, #3b4657);font-weight:700;letter-spacing:1px;}
 .lst-u-lab em{font-style:normal;font-size:10px;color:#fff;background:var(--lc,#ff7aa2);border-radius:7px;padding:0 5px;line-height:15px;flex:none;font-weight:700;}
+.lst-u-lab .lst-ucnt{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--lc,#ff7aa2) 76%,#3b4657);line-height:1;flex:none;padding:0 2px;}
 .lst-u{display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 2px;min-width:0;cursor:pointer;}
 .lst-u .av{width:16px;height:16px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;overflow:hidden;}
 .lst-u .av img{width:100%;height:100%;object-fit:cover;}
-.lst-u .nm{font-size:11.5px;color:#3b4657;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lst-u .nm{font-size:11.5px;color:#3b4657;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.lst-u .lst-ucnt{font-style:normal;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--lc,#ff7aa2) 72%,#3b4657);line-height:1;flex:none;}
 .lst-u.add{color:color-mix(in srgb, var(--lc,#ff7aa2) 55%, #aab4c2);font-size:17px;font-weight:700;padding:0;}
 .lst-sec + .lst-sec{border-top:8px solid color-mix(in srgb, var(--lc,#ff9ab5) 7%, #f6f7fb);}
 .lst-sec-hd{background:color-mix(in srgb, var(--lc,#ff9ab5) 8%, #fbfcff);border-bottom:1px solid color-mix(in srgb, var(--lc,#ff9ab5) 18%, #f1f3f8);}
@@ -1673,6 +1675,7 @@ body.dark .lst-sheet2{background:#1f242e;border-color:color-mix(in srgb,var(--lc
 body.dark .lst-usrs{background:color-mix(in srgb,var(--lc,#ff9ab5) 26%,#1f242e);border-color:color-mix(in srgb,var(--lc,#ff9ab5) 35%,#2b323d);}
 body.dark .lst-u .nm{color:#eef2f8;}
 body.dark .lst-u-lab b{color:color-mix(in srgb,var(--lc,#ff9ab5) 60%,#fff);}
+body.dark .lst-u-lab .lst-ucnt,body.dark .lst-u .lst-ucnt{color:color-mix(in srgb,var(--lc,#ff9ab5) 62%,#eef2f8);}
 body.dark .lst-sec + .lst-sec{border-color:#232935;}
 body.dark .lst-sec-hd{background:color-mix(in srgb,var(--lc,#ff9ab5) 20%,#232935);border-color:color-mix(in srgb,var(--lc,#ff9ab5) 26%,#2b323d);}
 body.dark .lst-sec-hd .nm{color:#e6ecf5;}
@@ -9743,8 +9746,27 @@ function lstCardHtml(l, st){
     + '<span class="lst-chip date' + (dTxt ? "" : " empt") + (hit(l.date) ? " lst-marked" : "") + '" data-lp="pick" data-lid="' + l.id + '" data-f="date" onclick="lstChipTap(event,\'' + l.id + '\',\'date\',this)"><i>日期</i><b>' + H(dTxt || "选择日期") + '</b><s>▾</s></span>'
     + "</div>";
 
-  let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab" onclick="lstAllSecToggle(event,\'' + l.id + '\')" title="折叠/展开所有分类"><span class="cv' + (allSecCollapsed ? " rot" : "") + '">▾</span><b>用户</b></div>';
-  ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\',this)">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + "</span></div>"; });
+  // 用户行统计：左侧“用户”右边=下面所有物品数；每个用户名右侧=未点亮数（屏蔽/屏蔽符号行/屏蔽列/合并点亮都算已点亮）
+  let _lstTotalItems = 0;
+  const _lstUnlit = {};
+  ms.forEach(m => { _lstUnlit[m.id] = 0; });
+  (l.sections || []).forEach(s => {
+    if(!s || s.hidden) return;
+    const vis = (s.items || []).filter(it => !it.hidden);
+    _lstTotalItems += vis.length;
+    ms.forEach(m => {
+      if(lstColBlocked(s, m)) return;
+      const seenV = {};
+      vis.forEach(it => {
+        if(it.blocked) return;
+        const vg = lstVMergeOf(s, m.id, it.id);
+        if(vg){ if(seenV[vg.id]) return; seenV[vg.id] = 1; }
+        if(!lstCellVisOn(it, s, m)) _lstUnlit[m.id]++;
+      });
+    });
+  });
+  let usr = '<div class="lst-usrs" style="--g:' + g + '"><div class="lst-u-lab" onclick="lstAllSecToggle(event,\'' + l.id + '\')" title="折叠/展开所有分类"><span class="cv' + (allSecCollapsed ? " rot" : "") + '">▾</span><b>用户</b><em class="lst-ucnt">' + _lstTotalItems + '</em></div>';
+  ms.forEach(m => { usr += '<div class="lst-u" data-lp="member" data-lid="' + l.id + '" data-mid="' + m.id + '" onclick="lstMemberMenu(\'' + l.id + '\',\'' + m.id + '\',this)">' + lstAvatarHtml(m) + '<span class="nm' + (hit(m.name) ? " lst-marked" : "") + '">' + H(m.name) + '</span><em class="lst-ucnt">' + (_lstUnlit[m.id] || 0) + "</em></div>"; });
   if(!ms.length) usr += '<div class="lst-u" onclick="lstAddUserDrop(event,\'' + l.id + '\')"><span class="nm" style="color:#c3ccd8;">＋ 添加用户</span></div>';
   usr += '<div class="lst-u add" onclick="lstAddUserDrop(event,\'' + l.id + '\')" title="添加用户">＋</div></div>';
   let hcols = "";
