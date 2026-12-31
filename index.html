@@ -9646,6 +9646,32 @@ function lstItMerges(it){
 function lstMergeOf(it, mid){
   return lstItMerges(it).find(g => g.mids.indexOf(mid) >= 0) || null;
 }
+/* 单个条目在某成员列上的“显示上是否已点亮/已屏蔽”状态（合并格按整体判断） */
+function lstCellVisOn(it, sec, m){
+  if(!it || !m) return false;
+  const mid = m.id;
+  const vg = sec ? lstVMergeOf(sec, mid, it.id) : null;
+  if(vg){
+    const gs = vg.iids.map(id => (sec.items || []).find(x => x.id === id)).filter(Boolean);
+    const cs = gs.map(x => (x.cells || {})[mid] || {});
+    const vals = [];
+    cs.forEach(c => { const v = String(c.v == null ? "" : c.v).trim(); if(v && vals.indexOf(v) < 0) vals.push(v); });
+    const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
+    const dk = cs.length > 0 && cs.every(c => c.deep) && !isNA;
+    return isNA || dk;
+  }
+  const mg = lstMergeOf(it, mid);
+  if(mg){
+    const cs = mg.mids.map(id => (it.cells || {})[id] || {});
+    const vals = [];
+    cs.forEach(c => { const v = String(c.v == null ? "" : c.v).trim(); if(v && vals.indexOf(v) < 0) vals.push(v); });
+    const isNA = vals.length > 0 && vals.every(v => lstCellNA(v));
+    const dk = cs.length > 0 && cs.every(c => c.deep) && !isNA;
+    return isNA || dk;
+  }
+  const c = (it.cells || {})[mid] || {};
+  return lstCellNA(c.v) || !!c.deep;
+}
 function lstMergeLayout(it, ms){
   const out = {}, used = {};
   lstItMerges(it).forEach(g => {
@@ -9704,12 +9730,12 @@ function lstCardHtml(l, st){
     if(s.hidden) return;
     const vis = (s.items || []).filter(it => !it.hidden);
     const visActive = vis.filter(it => !it.blocked);
-    const secAll = visActive.length > 0 && ms.length > 0 && visActive.every(it => ms.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; }));
+    const secAll = visActive.length > 0 && ms.length > 0 && visActive.every(it => ms.every(m => lstCellVisOn(it, s, m)));
     let h = '<div class="lst-sec' + (s.collapsed ? " collapsed" : "") + '"><div class="lst-sec-hd" style="--g:' + g + '">'
       + '<div class="lab" style="grid-column:1;grid-row:1;" data-lp="sec" data-lid="' + l.id + '" data-si="' + si + '" onclick="lstSecToggle(\'' + l.id + '\',' + si + ')" oncontextmenu="return lstSecMenu(event,\'' + l.id + '\',' + si + ')"><span class="cv">▾</span><span class="nm' + (hit(s.name) ? " lst-marked" : "") + '">' + H(s.name) + "</span>"
       + '<span class="lst-dots">' + ms.map(m => '<i style="background:' + (m.color || lc) + '"></i>').join("") + "</span></div>";
     ms.forEach((m, _mi) => {
-      const on = visActive.length > 0 && visActive.every(it => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || !!c.deep; });
+      const on = visActive.length > 0 && visActive.every(it => lstCellVisOn(it, s, m));
       const mc = m.color || lc;
       const _cbhd = lstColBlocked(s, m);
       h += '<div class="lst-colck' + (on ? "__LCKON" + _mi + "__" : "") + (_cbhd ? " lst-cblocked" : "") + '__LCKCLS' + _mi + '__" style="--lc:' + mc + ';grid-column:' + (_mi + 2) + ';grid-row:1;" data-lp="colcel" data-lid="' + l.id + '" data-si="' + si + '" data-mid="' + m.id + '" onclick="lstColTap(\'' + l.id + '\',' + si + ',\'' + m.id + '\')" title="整列点亮/熄灭">' + (on ? "✓" : "") + '</div>__LCKHL' + _mi + "__";
@@ -9746,7 +9772,7 @@ function lstCardHtml(l, st){
       placed.forEach((px, pr) => {
         const it = px.it, ii = px.ii, r = pr + 1;
         const _rowMs = ms.filter(m => !lstColBlocked(s, m));
-        const rowAll = !it.blocked && _rowMs.length > 0 && _rowMs.every(m => { const c = (it.cells || {})[m.id] || {}; return lstCellNA(c.v) || c.deep; });
+        const rowAll = !it.blocked && _rowMs.length > 0 && _rowMs.every(m => lstCellVisOn(it, s, m));
         h += '<div class="lst-tr' + (it.blocked ? " blocked" : (it.done ? " done" : "")) + (hit(it.name) ? " lst-marked" : "") + '" style="--g:' + g + '">'
           + '<div class="nm" style="grid-column:1;grid-row:' + r + ';" data-lp="row" data-lid="' + l.id + '" data-si="' + si + '" data-ii="' + ii + '" onclick="lstNameTap(\'' + l.id + '\',' + si + "," + ii + ',event)" oncontextmenu="return lstRowMenu(event,\'' + l.id + '\',' + si + "," + ii + ')">' + H(it.name) + "</div>";
         const layout = lstMergeLayout(it, ms);
